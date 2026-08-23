@@ -8,15 +8,6 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._(); // prevents instantiation
 
-
-
-/// Central color system for the app.
-///
-/// These are the ONLY raw hex values that should exist in the codebase.
-/// Every widget should reference a constant from this file (or a
-/// `.withOpacity()` derivative of one) instead of hardcoding colors.
-
-
   // ---- Core palette -------------------------------------------------
   static const Color primary = Color(0xFF2563EB); // Primary Blue
   static const Color primaryDark = Color(0xFF1D4ED8); // Primary Blue Dark
@@ -52,8 +43,11 @@ class AppColors {
   static Color onPrimaryMuted = white.withOpacity(0.85);
   static Color heroOverlay = white.withOpacity(0.15); // notif button bg
 
-  // Soft shadow spec for the hero (black 8% opacity, blur 20, offset 0,10)
-  static Color heroShadow = black.withOpacity(0.08);
+  // Soft shadow spec for the hero — layered for more natural depth: a
+  // tighter, darker shadow close to the edge plus a softer, more spread
+  // one further out.
+  static Color heroShadow = black.withOpacity(0.10);
+  static Color heroShadow2 = black.withOpacity(0.06);
   // Lighter ambient shadow used on regular cards
   static Color cardShadow = textPrimary.withOpacity(0.06);
   static Color cardOutline = textPrimary.withOpacity(0.04);

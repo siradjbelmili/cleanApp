@@ -16,7 +16,7 @@ class AppSpacing {
 
   /// Spacing between major sections of the screen (hero -> bookings ->
   /// help -> trust badges).
-  static const double section = 28;
+  static const double section = 32;
 }
 
 class AppRadii {
