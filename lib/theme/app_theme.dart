@@ -16,7 +16,7 @@ class AppTheme {
       primaryColor: AppColors.primary,
       colorScheme: base.colorScheme.copyWith(
         primary: AppColors.primary,
-        surface: AppColors.white,
+        surface: AppColors.surface,
       ),
       textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme),
       appBarTheme: const AppBarTheme(

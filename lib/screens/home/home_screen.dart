@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../models/booking.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
@@ -8,6 +9,7 @@ import '../../widgets/home/promo_banner.dart';
 import '../../widgets/home/section_header.dart';
 import '../../widgets/home/support_card.dart';
 import '../../widgets/home/trust_badge_row.dart';
+
 
 /// TempClean Home screen.
 ///
@@ -26,14 +28,22 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // A scroll view + Column keeps the layout responsive: content
-      // reflows naturally on different screen heights/widths instead of
-      // relying on fixed absolute positions from the Figma canvas.
-      body: SafeArea(
-        bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Makes the status bar transparent with white icons/text so the
+      // hero's gradient reads as one continuous piece with the status bar
+      // instead of looking separated from it.
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light, // Android
+        statusBarBrightness: Brightness.dark, // iOS
+      ),
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        // No SafeArea(top: true) here on purpose — the hero gradient needs
+        // to extend behind the status bar. PromoBanner adds its own top
+        // inset internally using MediaQuery padding.
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: AppSpacing.section),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -46,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   // TODO: hook up booking flow later.
                 },
               ),
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.section),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 child: Column(
@@ -56,17 +66,17 @@ class _HomeScreenState extends State<HomeScreen> {
                       title: 'Réservations récentes',
                       actionLabel: 'Voir tout',
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.grouped),
                     BookingCard(booking: Booking.mock),
-                    const SizedBox(height: AppSpacing.xxl),
+                    const SizedBox(height: AppSpacing.section),
                     Text("Besoin d'aide ?", style: AppTextStyles.helpHeading),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.grouped),
                     SupportCard(
                       onContactTap: () {
                         // TODO: hook up support contact flow later.
                       },
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
+                    const SizedBox(height: AppSpacing.section),
                     const TrustBadgeRow(),
                   ],
                 ),
@@ -74,10 +84,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-      ),
-      bottomNavigationBar: AppBottomNav(
-        currentIndex: _navIndex,
-        onTap: (index) => setState(() => _navIndex = index),
+        bottomNavigationBar: AppBottomNav(
+          currentIndex: _navIndex,
+          onTap: (index) => setState(() => _navIndex = index),
+        ),
       ),
     );
   }

@@ -3,20 +3,19 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 
+
 /// The blue hero section at the top of the Home screen: greeting + bell
 /// icon, headline, CTA button, and the water-tank illustration.
 ///
+/// Renders behind the status bar (the status bar is made transparent with
+/// white icons in `home_screen.dart`) and carries a soft shadow on its
+/// own bottom edge so it reads as slightly elevated above the page.
+///
 /// NOTE on assets:
-/// - The water tank illustration in Figma is a custom raster image
-///   (node "ChatGPT Image Jul 5, 2026, 07_46_22 PM 1"). Export it from
-///   Figma as a PNG and place it at `assets/images/water_tank.png`
-///   (see pubspec_additions.md). Until that file exists, this widget
-///   shows a placeholder icon so the app still runs.
-/// - The wavy divider at the bottom of the banner is a custom SVG vector
-///   in Figma. It's approximated here with a rounded bottom corner. If
-///   you want the exact wave shape, export that "Vector" node as an SVG
-///   and swap in flutter_svg + a ClipPath, or ask me to build a
-///   CustomPainter for it.
+/// - The water tank illustration in Figma is a custom raster image.
+///   Export it from Figma as a PNG and place it at
+///   `assets/images/water_tank.png` (see SETUP_NOTES.md). Until that file
+///   exists, this widget shows a placeholder icon so the app still runs.
 class PromoBanner extends StatelessWidget {
   final String userName;
   final VoidCallback? onNotificationTap;
@@ -31,36 +30,51 @@ class PromoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final topInset = MediaQuery.of(context).padding.top;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-      decoration: const BoxDecoration(
-        color: AppColors.primary,
-        borderRadius: BorderRadius.only(
+      padding: const EdgeInsets.only(bottom: AppSpacing.section),
+      decoration: BoxDecoration(
+        // Linear gradient: #2563EB -> #1D4ED8, top-left to bottom-right.
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryDark],
+        ),
+        borderRadius: const BorderRadius.only(
           bottomLeft: Radius.circular(28),
           bottomRight: Radius.circular(28),
         ),
+        boxShadow: [
+          // Soft shadow under the hero only, so it looks slightly
+          // elevated above the page.
+          BoxShadow(
+            color: AppColors.heroShadow,
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: AppSpacing.lg),
+            // Room for the (now transparent) status bar so content starts
+            // right below it, keeping the hero's own top padding compact.
+            SizedBox(height: topInset + AppSpacing.sm),
             _TopBar(userName: userName, onNotificationTap: onNotificationTap),
             const SizedBox(height: AppSpacing.lg),
             Stack(
               clipBehavior: Clip.none,
               children: [
-                // Illustration, positioned similarly to the Figma layout.
                 Positioned(
                   right: -24,
-                  top: 20,
+                  top: 16,
                   child: _WaterTankIllustration(),
                 ),
                 Padding(
-                  // Leave room on the right so text doesn't run under the
-                  // illustration, matching the Figma proportions.
                   padding: const EdgeInsets.only(right: 90),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,9 +83,9 @@ class PromoBanner extends StatelessWidget {
                         "Besoin de nettoyer votre réservoir d'eau ?",
                         style: AppTextStyles.promoHeading,
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Réservez un nettoyage professionnel en quelques clics.',
+                        'Réservez un nettoyage professionnel maintenant.',
                         style: AppTextStyles.promoBody,
                       ),
                       const SizedBox(height: AppSpacing.lg),
@@ -114,17 +128,18 @@ class _NotificationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.15),
+      // Subtle circular container, same as before.
+      color: AppColors.heroOverlay,
       shape: const CircleBorder(),
       child: InkWell(
         onTap: onTap,
         customBorder: const CircleBorder(),
-        child: const Padding(
-          padding: EdgeInsets.all(11),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
           child: Icon(
             Icons.notifications_none_rounded,
-            color: Colors.white,
-            size: 18,
+            color: AppColors.onPrimary,
+            size: 17,
           ),
         ),
       ),
@@ -140,25 +155,25 @@ class _BookNowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.lg),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadii.lg),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xxl,
-            vertical: AppSpacing.lg,
+            horizontal: AppSpacing.xl,
+            vertical: AppSpacing.md,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('Réserver maintenant', style: AppTextStyles.ctaButton),
-              const SizedBox(width: AppSpacing.md),
+              const SizedBox(width: AppSpacing.sm),
               const Icon(
                 Icons.arrow_forward_rounded,
                 color: AppColors.primary,
-                size: 16,
+                size: 15,
               ),
             ],
           ),
@@ -170,29 +185,29 @@ class _BookNowButton extends StatelessWidget {
 
 /// Placeholder for the exported Figma illustration.
 ///
-/// Replace this widget's `Icon` fallback with:
-/// `Image.asset('assets/images/water_tank.png', width: 160, height: 160)`
+/// Replace this widget's fallback `Icon` with:
+/// `Image.asset('assets/images/water_tank.png', width: 150, height: 150)`
 /// once the asset has been added to the project.
 class _WaterTankIllustration extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const assetPath = 'assets/images/water_tank.png';
     return SizedBox(
-      width: 160,
-      height: 160,
+      width: 150,
+      height: 150,
       child: Image.asset(
         assetPath,
         errorBuilder: (context, error, stackTrace) {
           // Shown until water_tank.png is added to the project.
           return Container(
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
+              color: AppColors.onPrimaryMuted.withOpacity(0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.water_drop_rounded,
-              color: Colors.white,
-              size: 64,
+              color: AppColors.onPrimary,
+              size: 60,
             ),
           );
         },

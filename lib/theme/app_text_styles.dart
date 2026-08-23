@@ -2,12 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Text styles used across the app.
-///
-/// The Figma file uses "Plus Jakarta Sans" everywhere, so we pull it from
-/// Google Fonts once here instead of hardcoding font families all over the
-/// widget tree. If you'd rather bundle the font locally instead of using
-/// the google_fonts package, see the note in pubspec_additions.md.
+/// Text styles used across the app, built only from AppColors.
 class AppTextStyles {
   AppTextStyles._();
 
@@ -27,42 +22,42 @@ class AppTextStyles {
     );
   }
 
-  // Promo banner
+  // Hero
   static TextStyle greeting = _base(
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.bold,
-    color: AppColors.textOnPrimary,
+    color: AppColors.onPrimary,
   );
 
   static TextStyle promoHeading = _base(
-    fontSize: 19,
+    fontSize: 18,
     fontWeight: FontWeight.bold,
-    color: AppColors.textOnPrimary,
+    color: AppColors.onPrimary,
     height: 1.25,
   );
 
   static TextStyle promoBody = _base(
     fontSize: 12,
     fontWeight: FontWeight.normal,
-    color: AppColors.textOnPrimaryMuted,
-    height: 1.6,
+    color: AppColors.onPrimaryMuted,
+    height: 1.55,
   );
 
   static TextStyle ctaButton = _base(
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: FontWeight.bold,
     color: AppColors.primary,
   );
 
   // Section headers
   static TextStyle sectionTitle = _base(
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.bold,
-    color: AppColors.textHeading,
+    color: AppColors.textPrimary,
   );
 
   static TextStyle sectionLink = _base(
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: FontWeight.w600,
     color: AppColors.primary,
   );
@@ -71,7 +66,7 @@ class AppTextStyles {
   static TextStyle badgeText = _base(
     fontSize: 11,
     fontWeight: FontWeight.bold,
-    color: AppColors.statusSearchingText,
+    color: AppColors.statusSearching,
   );
 
   static TextStyle cardTitle = _base(
@@ -101,13 +96,13 @@ class AppTextStyles {
 
   // "Besoin d'aide" + support card
   static TextStyle helpHeading = _base(
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
 
   static TextStyle supportTitle = _base(
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
   );
@@ -116,14 +111,14 @@ class AppTextStyles {
     fontSize: 12,
     fontWeight: FontWeight.normal,
     color: AppColors.textSecondary,
-    height: 1.6,
+    height: 1.5,
   );
 
   static TextStyle supportSubtitleBold = _base(
     fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
-    height: 1.6,
+    height: 1.5,
   );
 
   static TextStyle contactButton = _base(
@@ -137,18 +132,18 @@ class AppTextStyles {
     fontSize: 10,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
-    height: 1.25,
+    height: 1.2,
   );
 
   // Bottom navigation
   static TextStyle navLabelActive = _base(
-    fontSize: 11,
-    fontWeight: FontWeight.w500,
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
     color: AppColors.primaryDark,
   );
 
   static TextStyle navLabelInactive = _base(
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: FontWeight.w500,
     color: AppColors.textMuted,
   );

@@ -12,25 +12,25 @@ class SupportCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(17.5),
+      padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
         border: Border.all(color: AppColors.border, width: 1.5),
       ),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 38,
+            height: 38,
             decoration: BoxDecoration(
-              color: AppColors.supportIconBg,
+              color: AppColors.statusConfirmedBg,
               borderRadius: BorderRadius.circular(AppRadii.xl),
             ),
             child: const Icon(
               Icons.headset_mic_outlined,
-              size: 18,
-              color: AppColors.supportIconColor,
+              size: 17,
+              color: AppColors.statusConfirmed,
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -46,7 +46,7 @@ class SupportCard extends StatelessWidget {
                     children: [
                       const TextSpan(text: 'Notre équipe est disponible '),
                       TextSpan(
-                        text: '7 j/7',
+                        text: '7j/7',
                         style: AppTextStyles.supportSubtitleBold,
                       ),
                       const TextSpan(text: ' pour vous aider.'),
@@ -58,7 +58,7 @@ class SupportCard extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.sm),
           Material(
-            color: AppColors.contactButtonBg,
+            color: AppColors.primaryBg,
             borderRadius: BorderRadius.circular(AppRadii.xl),
             child: InkWell(
               onTap: onContactTap,

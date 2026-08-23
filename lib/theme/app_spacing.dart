@@ -9,6 +9,14 @@ class AppSpacing {
   static const double lg = 16;
   static const double xl = 20;
   static const double xxl = 24;
+
+  /// Spacing between elements within the same group (e.g. a badge and the
+  /// title below it, or two chips next to each other).
+  static const double grouped = 12;
+
+  /// Spacing between major sections of the screen (hero -> bookings ->
+  /// help -> trust badges).
+  static const double section = 28;
 }
 
 class AppRadii {

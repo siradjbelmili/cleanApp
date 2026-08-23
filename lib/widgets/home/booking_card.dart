@@ -4,9 +4,11 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 
+
 /// Card summarizing a single booking: status badge, title, tag chips,
-/// location and date — matches the "Nettoyage + Maintenance" card in
-/// Figma, including its thin amber top accent.
+/// location and date — matches the "Nettoyage + maintenance" card in
+/// Figma, including its thin amber top accent. Shows a DATE only, never
+/// a time.
 class BookingCard extends StatelessWidget {
   final Booking booking;
   final VoidCallback? onTap;
@@ -16,27 +18,29 @@ class BookingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            border: Border.all(color: AppColors.shadowOutline),
-            boxShadow: const [
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            border: Border.all(color: AppColors.border, width: 1.5),
+            boxShadow: [
               BoxShadow(
-                color: AppColors.shadow,
+                color: AppColors.cardShadow,
                 blurRadius: 4,
-                offset: Offset(0, 1),
+                offset: const Offset(0, 1),
               ),
             ],
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Thin amber accent bar along the top of the card.
-              Container(height: 2, color: AppColors.statusSearchingAccent),
+              // Thin accent bar along the top, colored by booking status.
+              Container(height: 2, color: AppColors.statusSearching),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
@@ -55,15 +59,16 @@ class BookingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(booking.title, style: AppTextStyles.cardTitle),
-                    const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.grouped),
                     Wrap(
-                      spacing: AppSpacing.md,
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.xs,
                       children: booking.tags
                           .map((tag) => _TagChip(label: tag))
                           .toList(),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    const Divider(height: 1, color: AppColors.divider),
+                    const SizedBox(height: AppSpacing.grouped),
+                    Divider(height: 1, color: AppColors.border),
                     const SizedBox(height: AppSpacing.md),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -74,8 +79,8 @@ class BookingCard extends StatelessWidget {
                           style: AppTextStyles.metaTextMuted,
                         ),
                         _MetaItem(
-                          icon: Icons.access_time_rounded,
-                          label: booking.date,
+                          icon: Icons.calendar_today_outlined,
+                          label: booking.date, // date only, no time
                           style: AppTextStyles.metaTextDark,
                         ),
                       ],
@@ -111,7 +116,7 @@ class _StatusBadge extends StatelessWidget {
             width: 6,
             height: 6,
             decoration: const BoxDecoration(
-              color: AppColors.statusSearchingDot,
+              color: AppColors.statusSearching,
               shape: BoxShape.circle,
             ),
           ),
@@ -131,9 +136,9 @@ class _TagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: AppColors.chipBackground,
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Text(label, style: AppTextStyles.chipText),
