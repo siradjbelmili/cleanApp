@@ -215,5 +215,25 @@
   "continueButton": "Continuer",
   "@continueButton": {
     "description": "Primary CTA button at the bottom of the reservation form."
+  },
+
+  "leaveReservationTitle": "Quitter la réservation ?",
+  "@leaveReservationTitle": {
+    "description": "Title of the confirmation dialog shown before leaving the reservation form."
+  },
+
+  "leaveReservationMessage": "Les modifications apportées seront perdues.",
+  "@leaveReservationMessage": {
+    "description": "Message of the confirmation dialog shown before leaving the reservation form."
+  },
+
+  "stayOnReservation": "Rester",
+  "@stayOnReservation": {
+    "description": "Action that closes the leave-reservation confirmation dialog."
+  },
+
+  "leaveReservation": "Quitter",
+  "@leaveReservation": {
+    "description": "Action that confirms leaving the reservation form."
   }
 }

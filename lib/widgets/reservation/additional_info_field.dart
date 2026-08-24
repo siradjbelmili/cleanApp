@@ -27,6 +27,8 @@ class AdditionalInfoField extends StatelessWidget {
             child: TextField(
               controller: controller,
               maxLines: 4,
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               style: AppTextStyles.inputText,
               decoration: InputDecoration(
                 hintText: l10n.additionalInfoPlaceholder,

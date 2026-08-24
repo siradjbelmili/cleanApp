@@ -44,6 +44,8 @@ class AddressField extends StatelessWidget {
               Expanded(
                 child: TextField(
                   controller: controller,
+                  onTapOutside: (_) =>
+                      FocusManager.instance.primaryFocus?.unfocus(),
                   style: AppTextStyles.inputText,
                   decoration: InputDecoration(
                     hintText: l10n.addressPlaceholder,
@@ -79,7 +81,10 @@ class AddressField extends StatelessWidget {
                     color: AppColors.primary,
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Text(l10n.useCurrentLocation, style: AppTextStyles.outlineButtonLabel),
+                  Text(
+                    l10n.useCurrentLocation,
+                    style: AppTextStyles.outlineButtonLabel,
+                  ),
                 ],
               ),
             ),

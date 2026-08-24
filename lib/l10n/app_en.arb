@@ -43,5 +43,9 @@
   "additionalInfoHint": "Ces informations aideront le technicien à mieux préparer son intervention.",
   "estimatedPriceLabel": "Prix estimé",
   "paymentAfterService": "Paiement après le service",
-  "continueButton": "Continuer"
+  "continueButton": "Continuer",
+  "leaveReservationTitle": "Leave reservation?",
+  "leaveReservationMessage": "Any changes you made will be lost.",
+  "stayOnReservation": "Stay",
+  "leaveReservation": "Leave"
 }

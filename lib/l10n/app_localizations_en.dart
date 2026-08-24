@@ -139,4 +139,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get continueButton => 'Continuer';
+
+  @override
+  String get leaveReservationTitle => 'Leave reservation?';
+
+  @override
+  String get leaveReservationMessage => 'Any changes you made will be lost.';
+
+  @override
+  String get stayOnReservation => 'Stay';
+
+  @override
+  String get leaveReservation => 'Leave';
 }

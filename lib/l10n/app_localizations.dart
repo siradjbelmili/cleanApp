@@ -351,6 +351,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Continuer'**
   String get continueButton;
+
+  /// Title of the confirmation dialog shown before leaving the reservation form.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter la réservation ?'**
+  String get leaveReservationTitle;
+
+  /// Message of the confirmation dialog shown before leaving the reservation form.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les modifications apportées seront perdues.'**
+  String get leaveReservationMessage;
+
+  /// Action that closes the leave-reservation confirmation dialog.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rester'**
+  String get stayOnReservation;
+
+  /// Action that confirms leaving the reservation form.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quitter'**
+  String get leaveReservation;
 }
 
 class _AppLocalizationsDelegate
