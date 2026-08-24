@@ -6,7 +6,7 @@ import '../../theme/app_text_styles.dart';
 
 /// The "Adresse" field: a text input with a pin icon, plus an outlined
 /// "Utiliser ma position actuelle" button underneath.
-class AddressField extends StatelessWidget {
+class AddressField extends StatefulWidget {
   final TextEditingController controller;
   final VoidCallback? onUseCurrentLocation;
 
@@ -15,6 +15,30 @@ class AddressField extends StatelessWidget {
     required this.controller,
     this.onUseCurrentLocation,
   });
+
+  @override
+  State<AddressField> createState() => _AddressFieldState();
+}
+
+class _AddressFieldState extends State<AddressField> {
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +54,10 @@ class AddressField extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            border: Border.all(color: AppColors.border, width: 1.5),
+            border: Border.all(
+              color: _focusNode.hasFocus ? AppColors.primary : AppColors.border,
+              width: 1.5,
+            ),
             borderRadius: BorderRadius.circular(AppRadii.lg),
           ),
           child: Row(
@@ -43,7 +70,8 @@ class AddressField extends StatelessWidget {
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: TextField(
-                  controller: controller,
+                  controller: widget.controller,
+                  focusNode: _focusNode,
                   onTapOutside: (_) =>
                       FocusManager.instance.primaryFocus?.unfocus(),
                   style: AppTextStyles.inputText,
@@ -64,7 +92,7 @@ class AddressField extends StatelessWidget {
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadii.lg),
           child: InkWell(
-            onTap: onUseCurrentLocation,
+            onTap: widget.onUseCurrentLocation,
             borderRadius: BorderRadius.circular(AppRadii.lg),
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),

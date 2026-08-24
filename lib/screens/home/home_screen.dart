@@ -57,8 +57,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 },
                 onBookNowTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (context) => const ReservationScreen(),
+                    PageRouteBuilder<void>(
+                      opaque: false,
+                      transitionDuration: const Duration(milliseconds: 420),
+                      reverseTransitionDuration: const Duration(
+                        milliseconds: 340,
+                      ),
+                      pageBuilder: (context, animation, secondaryAnimation) =>
+                          const ReservationScreen(),
+                      transitionsBuilder:
+                          (context, animation, secondaryAnimation, child) {
+                            final slideAnimation = CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutCubic,
+                            );
+                            return SlideTransition(
+                              position: Tween<Offset>(
+                                begin: const Offset(1, 0),
+                                end: Offset.zero,
+                              ).animate(slideAnimation),
+                              child: child,
+                            );
+                          },
                     ),
                   );
                 },

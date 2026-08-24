@@ -13,7 +13,7 @@ import '../../widgets/reservation/orientation_selector.dart';
 import '../../widgets/reservation/photo_upload_box.dart';
 import '../../widgets/reservation/reservation_bottom_bar.dart';
 import '../../widgets/reservation/segmented_toggle.dart';
-import '../../widgets/reservation/service_option_card.dart';
+import '../../widgets/reservation/service_options_section.dart';
 
 /// The Reservation form screen ("Réserver un nettoyage").
 ///
@@ -30,17 +30,61 @@ class ReservationScreen extends StatefulWidget {
 class _ReservationScreenState extends State<ReservationScreen> {
   final _addressController = TextEditingController();
   final _notesController = TextEditingController();
+  final _bacheCapacityController = TextEditingController();
 
   TankType _tankType = TankType.citerne;
   TankOrientation _orientation = TankOrientation.verticale;
   String _capacity = '2 000 L';
-  int _selectedServiceIndex =
-      0; // "Nettoyage et désinfection" pre-selected, matching Figma
+  Set<ServiceKind> _selectedServices = {ServiceKind.nettoyage};
+  FilterType? _selectedFilterType;
+
+  List<ServiceOption> _serviceOptions(AppLocalizations l10n) {
+    final common = ServiceOption(
+      kind: ServiceKind.nettoyage,
+      title: l10n.cleaningService,
+      subtitle: l10n.cleaningServiceSubtitle,
+      icon: Icons.auto_awesome_outlined,
+    );
+    final options = [
+      common,
+      ServiceOption(
+        kind: ServiceKind.installationFiltre,
+        title: l10n.filterService,
+        subtitle: l10n.filterServiceSubtitle,
+        icon: Icons.filter_alt_outlined,
+        isExpandable: true,
+      ),
+      ServiceOption(
+        kind: ServiceKind.maintenancePompe,
+        title: l10n.pumpService,
+        subtitle: l10n.pumpServiceSubtitle,
+        icon: Icons.build_outlined,
+      ),
+    ];
+    if (_tankType == TankType.bacheAEau) {
+      options.addAll([
+        ServiceOption(
+          kind: ServiceKind.peinture,
+          title: l10n.paintingService,
+          subtitle: l10n.paintingServiceSubtitle,
+          icon: Icons.format_paint_outlined,
+        ),
+        ServiceOption(
+          kind: ServiceKind.installationTampon,
+          title: l10n.tamponService,
+          subtitle: l10n.tamponServiceSubtitle,
+          icon: Icons.build_outlined,
+        ),
+      ]);
+    }
+    return options;
+  }
 
   @override
   void dispose() {
     _addressController.dispose();
     _notesController.dispose();
+    _bacheCapacityController.dispose();
     super.dispose();
   }
 
@@ -170,30 +214,65 @@ class _ReservationScreenState extends State<ReservationScreen> {
                               ],
                               selectedIndex: _tankType.index,
                               onChanged: (index) {
-                                setState(
-                                  () => _tankType = TankType.values[index],
-                                );
+                                setState(() {
+                                  _tankType = TankType.values[index];
+                                  _selectedServices = {ServiceKind.nettoyage};
+                                  _selectedFilterType = null;
+                                });
                               },
                             ),
                           ),
                           const SizedBox(height: AppSpacing.section),
 
-                          FormSection(
-                            label: l10n.orientationLabel,
-                            child: OrientationSelector(
-                              selected: _orientation,
-                              onChanged: (value) =>
-                                  setState(() => _orientation = value),
-                              verticaleLabel: l10n.orientationVerticale,
-                              horizontaleLabel: l10n.orientationHorizontale,
-                            ),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 240),
+                            reverseDuration: const Duration(milliseconds: 180),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            transitionBuilder: (child, animation) {
+                              return FadeTransition(
+                                opacity: animation,
+                                child: SizeTransition(
+                                  sizeFactor: animation,
+                                  alignment: Alignment.topCenter,
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: _tankType == TankType.citerne
+                                ? Column(
+                                    key: const ValueKey(TankType.citerne),
+                                    children: [
+                                      FormSection(
+                                        label: l10n.orientationLabel,
+                                        child: OrientationSelector(
+                                          selected: _orientation,
+                                          onChanged: (value) => setState(
+                                            () => _orientation = value,
+                                          ),
+                                          verticaleLabel:
+                                              l10n.orientationVerticale,
+                                          horizontaleLabel:
+                                              l10n.orientationHorizontale,
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        height: AppSpacing.section,
+                                      ),
+                                    ],
+                                  )
+                                : const SizedBox(
+                                    key: ValueKey(TankType.bacheAEau),
+                                  ),
                           ),
-                          const SizedBox(height: AppSpacing.section),
 
                           FormSection(
                             label: l10n.capacityLabel,
                             child: CapacityDropdownField(
                               selectedLabel: _capacity,
+                              isTextField: _tankType == TankType.bacheAEau,
+                              controller: _bacheCapacityController,
+                              hintText: 'Exemple: 2 000',
                               onSelected: (value) =>
                                   setState(() => _capacity = value),
                             ),
@@ -202,31 +281,46 @@ class _ReservationScreenState extends State<ReservationScreen> {
 
                           FormSection(
                             label: l10n.serviceLabel,
-                            child: Column(
-                              children: List.generate(
-                                ServiceOption.mockOptions.length,
-                                (index) {
-                                  final service =
-                                      ServiceOption.mockOptions[index];
-                                  return Padding(
-                                    padding: EdgeInsets.only(
-                                      bottom:
-                                          index ==
-                                              ServiceOption.mockOptions.length -
-                                                  1
-                                          ? 0
-                                          : AppSpacing.sm,
-                                    ),
-                                    child: ServiceOptionCard(
-                                      service: service,
-                                      isSelected:
-                                          index == _selectedServiceIndex,
-                                      onTap: () => setState(
-                                        () => _selectedServiceIndex = index,
-                                      ),
-                                    ),
-                                  );
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              switchInCurve: Curves.easeOutCubic,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                              child: ServiceOptionsSection(
+                                key: ValueKey(_tankType),
+                                options: _serviceOptions(l10n),
+                                selectedServices: _selectedServices,
+                                selectedFilterType: _selectedFilterType,
+                                filterTypeLabels: {
+                                  FilterType.simple: l10n.simpleFilter,
+                                  FilterType.double: l10n.doubleFilter,
+                                  FilterType.triple: l10n.tripleFilter,
                                 },
+                                onServiceChanged: (kind) {
+                                  if (kind == ServiceKind.nettoyage) return;
+                                  setState(() {
+                                    final next = {..._selectedServices};
+                                    if (next.contains(kind)) {
+                                      next.remove(kind);
+                                      if (kind ==
+                                          ServiceKind.installationFiltre) {
+                                        _selectedFilterType = null;
+                                      }
+                                    } else {
+                                      next.add(kind);
+                                      if (kind ==
+                                          ServiceKind.installationFiltre) {
+                                        _selectedFilterType = FilterType.simple;
+                                      }
+                                    }
+                                    _selectedServices = next;
+                                  });
+                                },
+                                onFilterTypeChanged: (type) =>
+                                    setState(() => _selectedFilterType = type),
                               ),
                             ),
                           ),

@@ -286,6 +286,84 @@ abstract class AppLocalizations {
   /// **'Prestation souhaitée'**
   String get serviceLabel;
 
+  /// No description provided for @cleaningService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nettoyage et désinfection'**
+  String get cleaningService;
+
+  /// No description provided for @cleaningServiceSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nettoyage complet du réservoir'**
+  String get cleaningServiceSubtitle;
+
+  /// No description provided for @filterService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Installation d\'un filtre'**
+  String get filterService;
+
+  /// No description provided for @filterServiceSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pose et raccordement d\'un filtre à eau'**
+  String get filterServiceSubtitle;
+
+  /// No description provided for @pumpService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenance de la pompe'**
+  String get pumpService;
+
+  /// No description provided for @pumpServiceSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification et entretien du système de pompage.'**
+  String get pumpServiceSubtitle;
+
+  /// No description provided for @paintingService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Peinture'**
+  String get paintingService;
+
+  /// No description provided for @paintingServiceSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Peinture et protection du réservoir'**
+  String get paintingServiceSubtitle;
+
+  /// No description provided for @tamponService.
+  ///
+  /// In fr, this message translates to:
+  /// **'Installation d\'un tampon'**
+  String get tamponService;
+
+  /// No description provided for @tamponServiceSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pose et installation d\'un tampon'**
+  String get tamponServiceSubtitle;
+
+  /// No description provided for @simpleFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtre simple'**
+  String get simpleFilter;
+
+  /// No description provided for @doubleFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtre double'**
+  String get doubleFilter;
+
+  /// No description provided for @tripleFilter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Filtre triple'**
+  String get tripleFilter;
+
   /// Section label above the photo upload box.
   ///
   /// In fr, this message translates to:

@@ -10,11 +10,17 @@ import '../../theme/app_text_styles.dart';
 /// backend, just local state.
 class CapacityDropdownField extends StatelessWidget {
   final String selectedLabel;
+  final bool isTextField;
+  final TextEditingController? controller;
+  final String? hintText;
   final ValueChanged<String> onSelected;
 
   const CapacityDropdownField({
     super.key,
     required this.selectedLabel,
+    this.isTextField = false,
+    this.controller,
+    this.hintText,
     required this.onSelected,
   });
 
@@ -44,7 +50,11 @@ class CapacityDropdownField extends StatelessWidget {
                 ListTile(
                   title: Text(option.label, style: AppTextStyles.inputText),
                   trailing: option.label == selectedLabel
-                      ? const Icon(Icons.check, color: AppColors.primary, size: 18)
+                      ? const Icon(
+                          Icons.check,
+                          color: AppColors.primary,
+                          size: 18,
+                        )
                       : null,
                   onTap: () => Navigator.of(sheetContext).pop(option.label),
                 ),
@@ -62,6 +72,35 @@ class CapacityDropdownField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isTextField) {
+      return TextField(
+        controller: controller,
+        onChanged: onSelected,
+        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        style: AppTextStyles.inputText,
+        keyboardType: TextInputType.text,
+        decoration: InputDecoration(
+          hintText: hintText,
+          hintStyle: AppTextStyles.inputPlaceholder,
+          suffixText: 'L',
+          suffixStyle: AppTextStyles.inputText,
+          filled: true,
+          fillColor: AppColors.surface,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: AppColors.border, width: 1.5),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+        ),
+      );
+    }
     return Material(
       color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadii.lg),

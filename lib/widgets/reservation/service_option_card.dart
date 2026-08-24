@@ -4,9 +4,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 
-/// A single row in the "Prestation souhaitée" list. Behaves like a radio
-/// button — selecting one is meant to be exclusive (handled by the
-/// parent via [isSelected] + [onTap]).
+/// A single multi-select row in the "Prestation souhaitée" list.
 class ServiceOptionCard extends StatelessWidget {
   final ServiceOption service;
   final bool isSelected;

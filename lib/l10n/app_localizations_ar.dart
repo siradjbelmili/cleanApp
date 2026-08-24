@@ -105,6 +105,46 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serviceLabel => 'Prestation souhaitée';
 
   @override
+  String get cleaningService => 'Nettoyage et désinfection';
+
+  @override
+  String get cleaningServiceSubtitle => 'Nettoyage complet du réservoir';
+
+  @override
+  String get filterService => 'Installation d\'un filtre';
+
+  @override
+  String get filterServiceSubtitle => 'Pose et raccordement d\'un filtre à eau';
+
+  @override
+  String get pumpService => 'Maintenance de la pompe';
+
+  @override
+  String get pumpServiceSubtitle =>
+      'Vérification et entretien du système de pompage.';
+
+  @override
+  String get paintingService => 'Peinture';
+
+  @override
+  String get paintingServiceSubtitle => 'Peinture et protection du réservoir';
+
+  @override
+  String get tamponService => 'Installation d\'un tampon';
+
+  @override
+  String get tamponServiceSubtitle => 'Pose et installation d\'un tampon';
+
+  @override
+  String get simpleFilter => 'Filtre simple';
+
+  @override
+  String get doubleFilter => 'Filtre double';
+
+  @override
+  String get tripleFilter => 'Filtre triple';
+
+  @override
   String get photosLabel => 'Photos du réservoir';
 
   @override

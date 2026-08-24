@@ -4,10 +4,34 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 
-class AdditionalInfoField extends StatelessWidget {
+class AdditionalInfoField extends StatefulWidget {
   final TextEditingController controller;
 
   const AdditionalInfoField({super.key, required this.controller});
+
+  @override
+  State<AdditionalInfoField> createState() => _AdditionalInfoFieldState();
+}
+
+class _AdditionalInfoFieldState extends State<AdditionalInfoField> {
+  final _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChange);
+  }
+
+  void _handleFocusChange() {
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +40,10 @@ class AdditionalInfoField extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        border: Border.all(color: AppColors.border, width: 1.5),
+        border: Border.all(
+          color: _focusNode.hasFocus ? AppColors.primary : AppColors.border,
+          width: 1.5,
+        ),
         borderRadius: BorderRadius.circular(AppRadii.lg),
       ),
       child: Column(
@@ -25,7 +52,8 @@ class AdditionalInfoField extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
             child: TextField(
-              controller: controller,
+              controller: widget.controller,
+              focusNode: _focusNode,
               maxLines: 4,
               onTapOutside: (_) =>
                   FocusManager.instance.primaryFocus?.unfocus(),

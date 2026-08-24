@@ -161,6 +161,19 @@
   "@serviceLabel": {
     "description": "Section label above the list of selectable services."
   },
+  "cleaningService": "Nettoyage et désinfection",
+  "cleaningServiceSubtitle": "Nettoyage complet du réservoir",
+  "filterService": "Installation d'un filtre",
+  "filterServiceSubtitle": "Pose et raccordement d'un filtre à eau",
+  "pumpService": "Maintenance de la pompe",
+  "pumpServiceSubtitle": "Vérification et entretien du système de pompage.",
+  "paintingService": "Peinture",
+  "paintingServiceSubtitle": "Peinture et protection du réservoir",
+  "tamponService": "Installation d'un tampon",
+  "tamponServiceSubtitle": "Pose et installation d'un tampon",
+  "simpleFilter": "Filtre simple",
+  "doubleFilter": "Filtre double",
+  "tripleFilter": "Filtre triple",
 
   "photosLabel": "Photos du réservoir",
   "@photosLabel": {
