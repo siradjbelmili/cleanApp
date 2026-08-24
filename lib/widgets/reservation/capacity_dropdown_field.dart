@@ -30,36 +30,41 @@ class CapacityDropdownField extends StatelessWidget {
     final result = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: AppColors.surface,
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadii.lg)),
       ),
       builder: (sheetContext) {
         return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Text(
-                  l10n.capacityPickerTitle,
-                  style: AppTextStyles.formSectionLabel,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.72,
+            ),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Text(
+                    l10n.capacityPickerTitle,
+                    style: AppTextStyles.formSectionLabel,
+                  ),
                 ),
-              ),
-              for (final option in CapacityOption.mockOptions)
-                ListTile(
-                  title: Text(option.label, style: AppTextStyles.inputText),
-                  trailing: option.label == selectedLabel
-                      ? const Icon(
-                          Icons.check,
-                          color: AppColors.primary,
-                          size: 18,
-                        )
-                      : null,
-                  onTap: () => Navigator.of(sheetContext).pop(option.label),
-                ),
-              const SizedBox(height: AppSpacing.md),
-            ],
+                for (final option in CapacityOption.mockOptions)
+                  ListTile(
+                    title: Text(option.label, style: AppTextStyles.inputText),
+                    trailing: option.label == selectedLabel
+                        ? const Icon(
+                            Icons.check,
+                            color: AppColors.primary,
+                            size: 18,
+                          )
+                        : null,
+                    onTap: () => Navigator.of(sheetContext).pop(option.label),
+                  ),
+                const SizedBox(height: AppSpacing.md),
+              ],
+            ),
           ),
         );
       },

@@ -191,4 +191,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get leaveReservation => 'Leave';
+
+  @override
+  String get appDisplayName => 'TempClean';
+
+  @override
+  String get welcomeTitle => 'Bienvenue 👋';
+
+  @override
+  String get welcomeSubtitle =>
+      'Connectez-vous avec votre numéro de téléphone pour continuer.';
+
+  @override
+  String get phoneNumberLabel => 'Numéro de téléphone';
+
+  @override
+  String get phoneNumberPlaceholder => '5X XX XX XX';
+
+  @override
+  String get legalPrefix => 'En continuant, vous acceptez nos ';
+
+  @override
+  String get legalTerms => 'Conditions d\'utilisation';
+
+  @override
+  String get legalAnd => ' et notre ';
+
+  @override
+  String get legalPrivacy => 'Politique de confidentialité';
+
+  @override
+  String get otpTitle => 'Vérification du numéro';
+
+  @override
+  String get otpSubtitlePrefix => 'Entrez le code à 4 chiffres envoyé au';
+
+  @override
+  String get confirmButton => 'Confirmer';
+
+  @override
+  String get resendPrompt => 'Vous n\'avez pas reçu le code ?';
+
+  @override
+  String get resendCode => 'Renvoyer le code';
+
+  @override
+  String get contactSupportLink => 'Contacter le support';
 }

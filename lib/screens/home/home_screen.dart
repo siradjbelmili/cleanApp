@@ -94,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       actionLabel: l10n.seeAll,
                     ),
                     const SizedBox(height: AppSpacing.grouped),
-                    BookingCard(booking: Booking.mock),
+                    const BookingCard(booking: Booking.mock),
                     const SizedBox(height: AppSpacing.section),
                     Text(l10n.needHelpTitle, style: AppTextStyles.helpHeading),
                     const SizedBox(height: AppSpacing.grouped),

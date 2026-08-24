@@ -60,5 +60,20 @@
   "leaveReservationTitle": "Quitter la réservation ?",
   "leaveReservationMessage": "Les modifications apportées seront perdues.",
   "stayOnReservation": "Rester",
-  "leaveReservation": "Quitter"
+  "leaveReservation": "Quitter",
+  "appDisplayName": "TempClean",
+  "welcomeTitle": "Bienvenue 👋",
+  "welcomeSubtitle": "Connectez-vous avec votre numéro de téléphone pour continuer.",
+  "phoneNumberLabel": "Numéro de téléphone",
+  "phoneNumberPlaceholder": "5X XX XX XX",
+  "legalPrefix": "En continuant, vous acceptez nos ",
+  "legalTerms": "Conditions d'utilisation",
+  "legalAnd": " et notre ",
+  "legalPrivacy": "Politique de confidentialité",
+  "otpTitle": "Vérification du numéro",
+  "otpSubtitlePrefix": "Entrez le code à 4 chiffres envoyé au",
+  "confirmButton": "Confirmer",
+  "resendPrompt": "Vous n'avez pas reçu le code ?",
+  "resendCode": "Renvoyer le code",
+  "contactSupportLink": "Contacter le support"
 }

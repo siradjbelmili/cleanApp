@@ -453,6 +453,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Quitter'**
   String get leaveReservation;
+
+  /// Application name shown on the auth splash screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'TempClean'**
+  String get appDisplayName;
+
+  /// Heading on the welcome auth screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue 👋'**
+  String get welcomeTitle;
+
+  /// Subtitle on the welcome auth screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous avec votre numéro de téléphone pour continuer.'**
+  String get welcomeSubtitle;
+
+  /// Label above the phone number field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
+  String get phoneNumberLabel;
+
+  /// Placeholder in the phone number field.
+  ///
+  /// In fr, this message translates to:
+  /// **'5X XX XX XX'**
+  String get phoneNumberPlaceholder;
+
+  /// Introductory text for the legal consent footer.
+  ///
+  /// In fr, this message translates to:
+  /// **'En continuant, vous acceptez nos '**
+  String get legalPrefix;
+
+  /// Terms of service link text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Conditions d\'utilisation'**
+  String get legalTerms;
+
+  /// Connector between the legal links.
+  ///
+  /// In fr, this message translates to:
+  /// **' et notre '**
+  String get legalAnd;
+
+  /// Privacy policy link text.
+  ///
+  /// In fr, this message translates to:
+  /// **'Politique de confidentialité'**
+  String get legalPrivacy;
+
+  /// Heading on the OTP verification screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vérification du numéro'**
+  String get otpTitle;
+
+  /// Introductory text above the OTP phone number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez le code à 4 chiffres envoyé au'**
+  String get otpSubtitlePrefix;
+
+  /// OTP confirmation button label.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get confirmButton;
+
+  /// Prompt above the resend-code action.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous n\'avez pas reçu le code ?'**
+  String get resendPrompt;
+
+  /// Resend-code action label.
+  ///
+  /// In fr, this message translates to:
+  /// **'Renvoyer le code'**
+  String get resendCode;
+
+  /// Support link on the OTP screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacter le support'**
+  String get contactSupportLink;
 }
 
 class _AppLocalizationsDelegate

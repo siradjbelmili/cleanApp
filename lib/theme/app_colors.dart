@@ -66,4 +66,7 @@ class AppColors {
   // Glow shadow under the "Continuer" gradient button on the Reservation
   // screen (matches Figma's rgba(37,99,235,0.3)).
   static Color primaryGlow = primary.withValues(alpha: 0.3);
+
+  // Muted primary for the disabled auth confirmation button.
+  static Color disabledPrimary = primary.withValues(alpha: 0.35);
 }

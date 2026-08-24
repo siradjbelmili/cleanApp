@@ -248,5 +248,36 @@
   "leaveReservation": "Quitter",
   "@leaveReservation": {
     "description": "Action that confirms leaving the reservation form."
-  }
+  },
+
+  "appDisplayName": "TempClean",
+  "@appDisplayName": {"description": "Application name shown on the auth splash screen."},
+  "welcomeTitle": "Bienvenue 👋",
+  "@welcomeTitle": {"description": "Heading on the welcome auth screen."},
+  "welcomeSubtitle": "Connectez-vous avec votre numéro de téléphone pour continuer.",
+  "@welcomeSubtitle": {"description": "Subtitle on the welcome auth screen."},
+  "phoneNumberLabel": "Numéro de téléphone",
+  "@phoneNumberLabel": {"description": "Label above the phone number field."},
+  "phoneNumberPlaceholder": "5X XX XX XX",
+  "@phoneNumberPlaceholder": {"description": "Placeholder in the phone number field."},
+  "legalPrefix": "En continuant, vous acceptez nos ",
+  "@legalPrefix": {"description": "Introductory text for the legal consent footer."},
+  "legalTerms": "Conditions d'utilisation",
+  "@legalTerms": {"description": "Terms of service link text."},
+  "legalAnd": " et notre ",
+  "@legalAnd": {"description": "Connector between the legal links."},
+  "legalPrivacy": "Politique de confidentialité",
+  "@legalPrivacy": {"description": "Privacy policy link text."},
+  "otpTitle": "Vérification du numéro",
+  "@otpTitle": {"description": "Heading on the OTP verification screen."},
+  "otpSubtitlePrefix": "Entrez le code à 4 chiffres envoyé au",
+  "@otpSubtitlePrefix": {"description": "Introductory text above the OTP phone number."},
+  "confirmButton": "Confirmer",
+  "@confirmButton": {"description": "OTP confirmation button label."},
+  "resendPrompt": "Vous n'avez pas reçu le code ?",
+  "@resendPrompt": {"description": "Prompt above the resend-code action."},
+  "resendCode": "Renvoyer le code",
+  "@resendCode": {"description": "Resend-code action label."},
+  "contactSupportLink": "Contacter le support",
+  "@contactSupportLink": {"description": "Support link on the OTP screen."}
 }

@@ -74,34 +74,42 @@ class PromoBanner extends StatelessWidget {
             SizedBox(height: topInset + AppSpacing.sm),
             _TopBar(userName: userName, onNotificationTap: onNotificationTap),
             const SizedBox(height: AppSpacing.section), // was AppSpacing.lg
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned(
-                  right: -24,
-                  top: 25,
-                  child: _WaterTankIllustration(),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(right: 142),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.heroHeadline,
-                        style: AppTextStyles.promoHeading,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final compact = constraints.maxWidth < 340;
+                final illustrationWidth = compact ? 124.0 : 150.0;
+                final contentRightPadding = compact ? 112.0 : 142.0;
+
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned(
+                      right: compact ? -18 : -24,
+                      top: compact ? 34 : 25,
+                      child: _WaterTankIllustration(size: illustrationWidth),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(right: contentRightPadding),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.heroHeadline,
+                            style: AppTextStyles.promoHeading,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Text(
+                            AppLocalizations.of(context)!.heroSubtitle,
+                            style: AppTextStyles.promoBody,
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          _BookNowButton(onTap: onBookNowTap),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.md), // was AppSpacing.sm
-                      Text(
-                        AppLocalizations.of(context)!.heroSubtitle,
-                        style: AppTextStyles.promoBody,
-                      ),
-                      const SizedBox(height: AppSpacing.xl), // was AppSpacing.lg
-                      _BookNowButton(onTap: onBookNowTap),
-                    ],
-                  ),
-                ),
-              ],
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),
@@ -165,31 +173,35 @@ class _BookNowButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadii.lg),
-      child: InkWell(
-        onTap: onTap,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Material(
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xl,
-            vertical: AppSpacing.md,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.heroCta,
-                style: AppTextStyles.ctaButton,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              const Icon(
-                Icons.arrow_forward_rounded,
-                color: AppColors.primary,
-                size: 15,
-              ),
-            ],
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.md,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  AppLocalizations.of(context)!.heroCta,
+                  style: AppTextStyles.ctaButton,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: AppColors.primary,
+                  size: 15,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -203,12 +215,16 @@ class _BookNowButton extends StatelessWidget {
 /// `Image.asset('assets/images/water_tank.png', width: 150, height: 150)`
 /// once the asset has been added to the project.
 class _WaterTankIllustration extends StatelessWidget {
+  final double size;
+
+  const _WaterTankIllustration({this.size = 150});
+
   @override
   Widget build(BuildContext context) {
     const assetPath = 'assets/images/water_tank.png';
     return SizedBox(
-      width: 150,
-      height: 150,
+      width: size,
+      height: size,
       child: Image.asset(
         assetPath,
         errorBuilder: (context, error, stackTrace) {
@@ -221,7 +237,7 @@ class _WaterTankIllustration extends StatelessWidget {
             child: Icon(
               Icons.water_drop_rounded,
               color: AppColors.onPrimary,
-              size: 60,
+              size: size * 0.4,
             ),
           );
         },
