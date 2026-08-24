@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_text_styles.dart';
+
+/// The "Adresse" field: a text input with a pin icon, plus an outlined
+/// "Utiliser ma position actuelle" button underneath.
+class AddressField extends StatelessWidget {
+  final TextEditingController controller;
+  final VoidCallback? onUseCurrentLocation;
+
+  const AddressField({
+    super.key,
+    required this.controller,
+    this.onUseCurrentLocation,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            border: Border.all(color: AppColors.border, width: 1.5),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.location_on_outlined,
+                size: 16,
+                color: AppColors.textSecondary,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: TextField(
+                  controller: controller,
+                  style: AppTextStyles.inputText,
+                  decoration: InputDecoration(
+                    hintText: l10n.addressPlaceholder,
+                    hintStyle: AppTextStyles.inputPlaceholder,
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Material(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadii.lg),
+          child: InkWell(
+            onTap: onUseCurrentLocation,
+            borderRadius: BorderRadius.circular(AppRadii.lg),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.primary, width: 1.5),
+                borderRadius: BorderRadius.circular(AppRadii.lg),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.near_me_outlined,
+                    size: 13,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(l10n.useCurrentLocation, style: AppTextStyles.outlineButtonLabel),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

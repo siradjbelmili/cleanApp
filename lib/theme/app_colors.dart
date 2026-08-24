@@ -24,6 +24,14 @@ class AppColors {
   static const Color statusCancelled = Color(0xFFEF4444); // Annulé
   static const Color statusCompleted = Color(0xFF8B5CF6); // Terminé
 
+  // Added for the Reservation screen — a few extra neutral shades the
+  // Home screen never needed (placeholder text, a slightly stronger
+  // border for form controls, and a muted neutral surface for tracks
+  // like the segmented control).
+  static const Color textPlaceholder = Color(0xFF94A3B8); // input placeholders, hints
+  static const Color borderMedium = Color(0xFFCBD5E1); // unselected radio outline, dashed upload border
+  static const Color surfaceMuted = Color(0xFFF1F5F9); // segmented control track, "Optionnel" badge bg
+
   // ---- Semantic aliases ----------------------------------------------
   static const Color white = Colors.white;
   static const Color black = Colors.black;
@@ -39,7 +47,7 @@ class AppColors {
   static Color primaryBg = primary.withOpacity(0.08);
   static Color primaryDarkBg = primaryDark.withOpacity(0.10);
 
-  static Color onPrimary = white; // text/icons on the blue hero
+  static const Color onPrimary = white; // text/icons on the blue hero
   static Color onPrimaryMuted = white.withOpacity(0.85);
   static Color heroOverlay = white.withOpacity(0.15); // notif button bg
 
@@ -54,4 +62,8 @@ class AppColors {
   // A more visible card border than `border` alone — `border` (#E2E8F0)
   // is very close to white and can read as invisible on some screens.
   static Color cardBorderVisible = textSecondary.withOpacity(0.22);
+
+  // Glow shadow under the "Continuer" gradient button on the Reservation
+  // screen (matches Figma's rgba(37,99,235,0.3)).
+  static Color primaryGlow = primary.withOpacity(0.3);
 }

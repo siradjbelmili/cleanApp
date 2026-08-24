@@ -147,4 +147,154 @@ class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.textMuted,
   );
+
+  // ---- Reservation screen ---------------------------------------------
+
+  static TextStyle screenHeaderTitle = _base(
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
+    color: AppColors.onPrimary,
+  );
+
+  /// Bold section label above each form field (e.g. "Adresse",
+  /// "Type de réservoir").
+  static TextStyle formSectionLabel = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+    letterSpacing: -0.325,
+  );
+
+  static TextStyle inputText = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle inputPlaceholder = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPlaceholder,
+  );
+
+  static TextStyle outlineButtonLabel = _base(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+    color: AppColors.primary,
+  );
+
+  static TextStyle segmentActive = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle segmentInactive = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle orientationLabelSelected = _base(
+    fontSize: 12,
+    fontWeight: FontWeight.bold,
+    color: AppColors.primary,
+  );
+
+  static TextStyle orientationLabelUnselected = _base(
+    fontSize: 12,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle dropdownValue = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle serviceCardTitle = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle serviceCardSubtitle = _base(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+    height: 1.4,
+  );
+
+  static TextStyle uploadTitle = _base(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPrimary,
+  );
+
+  static TextStyle uploadHint = _base(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPlaceholder,
+  );
+
+  static TextStyle optionalBadge = _base(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textPlaceholder,
+  );
+
+  static TextStyle textAreaPlaceholder = _base(
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPlaceholder,
+    height: 1.55,
+  );
+
+  static TextStyle helperHint = _base(
+    fontSize: 10,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPlaceholder,
+    height: 1.4,
+  );
+
+  static TextStyle priceLabel = _base(
+    fontSize: 10.5,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textPlaceholder,
+    letterSpacing: 1.05,
+  );
+
+  static TextStyle priceValue = _base(
+    fontSize: 28,
+    fontWeight: FontWeight.w800,
+    color: AppColors.textPrimary,
+    letterSpacing: -0.7,
+  );
+
+  static TextStyle priceCurrency = _base(
+    fontSize: 14,
+    fontWeight: FontWeight.bold,
+    color: AppColors.textSecondary,
+  );
+
+  static TextStyle paymentTag = _base(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: AppColors.statusConfirmed,
+  );
+
+  static TextStyle continueButtonLabel = _base(
+    fontSize: 15,
+    fontWeight: FontWeight.bold,
+    color: AppColors.onPrimary,
+    letterSpacing: -0.375,
+  );
+
+  static TextStyle sectionHelperText = _base(
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: AppColors.textSecondary,
+    height: 1.4,
+  );
 }

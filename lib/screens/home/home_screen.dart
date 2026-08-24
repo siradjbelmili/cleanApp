@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/booking.dart';
+import '../reservation/reservation_screen.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/home/app_bottom_nav.dart';
@@ -55,7 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   // TODO: hook up notifications screen/backend later.
                 },
                 onBookNowTap: () {
-                  // TODO: hook up booking flow later.
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => const ReservationScreen(),
+                    ),
+                  );
                 },
               ),
               const SizedBox(height: AppSpacing.section),
