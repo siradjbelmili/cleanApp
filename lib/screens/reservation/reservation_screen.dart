@@ -34,7 +34,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
 
   TankType _tankType = TankType.citerne;
   TankOrientation _orientation = TankOrientation.verticale;
-  String _capacity = '2 000 L';
+  String _capacity = '500 - 1 000 L';
   Set<ServiceKind> _selectedServices = {ServiceKind.nettoyage};
   FilterType? _selectedFilterType;
 

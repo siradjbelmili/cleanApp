@@ -23,11 +23,9 @@ class CapacityOption {
   const CapacityOption(this.label);
 
   static const List<CapacityOption> mockOptions = [
-    CapacityOption('1 000 L'),
-    CapacityOption('1 500 L'),
-    CapacityOption('2 000 L'),
-    CapacityOption('3 000 L'),
-    CapacityOption('5 000 L'),
+    CapacityOption('500 - 1 000 L'),
+    CapacityOption('1 500 - 5 000 L'),
+    CapacityOption('6 000 - 10 000 L'),
   ];
 }
 
