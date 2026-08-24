@@ -19,7 +19,7 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  static const _resendSeconds = 30; // Resend countdown duration
+  static const _resendSeconds = 30;
 
   String _code = '';
   final ValueNotifier<int> _secondsLeft = ValueNotifier(_resendSeconds);
@@ -106,91 +106,105 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: Column(
-                  children: [
-                    const SizedBox(height: AppSpacing.lg),
-                    const AppLogoBadge(),
-                    const SizedBox(height: AppSpacing.lg),
-                    Text(l10n.otpTitle, style: AppTextStyles.otpHeading),
-                    const SizedBox(height: AppSpacing.sm),
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 288),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xl,
+                      ),
                       child: Column(
                         children: [
-                          Text(
-                            l10n.otpSubtitlePrefix,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.authSubtitle,
+                          const SizedBox(height: AppSpacing.lg),
+                          const AppLogoBadge(size: 64),
+                          const SizedBox(height: AppSpacing.lg),
+                          Text(l10n.otpTitle, style: AppTextStyles.otpHeading),
+                          const SizedBox(height: AppSpacing.sm),
+                          ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 288),
+                            child: Column(
+                              children: [
+                                Text(
+                                  l10n.otpSubtitlePrefix,
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.authSubtitle,
+                                ),
+                                Text(
+                                  '${widget.phoneNumber.isEmpty ? '+213 5X XX XX 03' : widget.phoneNumber}.',
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.authSubtitleBold,
+                                ),
+                              ],
+                            ),
                           ),
-                          Text(
-                            '${widget.phoneNumber.isEmpty ? '+213 5X XX XX 03' : widget.phoneNumber}.',
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.authSubtitleBold,
+                          const SizedBox(height: AppSpacing.section),
+                          OtpCodeInput(
+                            onChanged: (code) => setState(() => _code = code),
                           ),
+                          const SizedBox(height: AppSpacing.section),
+                          Material(
+                            color: _isCodeComplete
+                                ? AppColors.primary
+                                : AppColors.disabledPrimary,
+                            borderRadius: BorderRadius.circular(AppRadii.lg),
+                            child: InkWell(
+                              onTap: _isCodeComplete ? _onConfirm : null,
+                              borderRadius: BorderRadius.circular(AppRadii.lg),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: AppSpacing.md,
+                                  ),
+                                  child: Text(
+                                    l10n.confirmButton,
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.continueButtonLabel,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          ValueListenableBuilder<int>(
+                            valueListenable: _secondsLeft,
+                            builder: (context, secondsLeft, child) {
+                              return Column(
+                                children: [
+                                  Text(
+                                    l10n.resendPrompt,
+                                    style: AppTextStyles.resendPrompt,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  GestureDetector(
+                                    onTap: _onResend,
+                                    child: Text(
+                                      secondsLeft > 0
+                                          ? '${l10n.resendCode}   ${_formattedTime(secondsLeft)}'
+                                          : l10n.resendCode,
+                                      style: secondsLeft > 0
+                                          ? AppTextStyles.resendTimer
+                                          : AppTextStyles.resendActive,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
                         ],
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.section),
-                    OtpCodeInput(
-                      onChanged: (code) => setState(() => _code = code),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(
+                      left: AppSpacing.xl,
+                      right: AppSpacing.xl,
+                      bottom: AppSpacing.lg,
                     ),
-                    const SizedBox(height: AppSpacing.section),
-                    Material(
-                      color: _isCodeComplete
-                          ? AppColors.primary
-                          : AppColors.disabledPrimary,
-                      borderRadius: BorderRadius.circular(AppRadii.lg),
-                      child: InkWell(
-                        onTap: _isCodeComplete ? _onConfirm : null,
-                        borderRadius: BorderRadius.circular(AppRadii.lg),
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                            ),
-                            child: Text(
-                              l10n.confirmButton,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.continueButtonLabel,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    ValueListenableBuilder<int>(
-                      valueListenable: _secondsLeft,
-                      builder: (context, secondsLeft, child) {
-                        return Column(
-                          children: [
-                            Text(
-                              l10n.resendPrompt,
-                              style: AppTextStyles.resendPrompt,
-                            ),
-                            const SizedBox(height: 2),
-                            GestureDetector(
-                              onTap: _onResend,
-                              child: Text(
-                                secondsLeft > 0
-                                    ? '${l10n.resendCode}   ${_formattedTime(secondsLeft)}'
-                                    : l10n.resendCode,
-                                style: secondsLeft > 0
-                                    ? AppTextStyles.resendTimer
-                                    : AppTextStyles.resendActive,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    HelpFooter(),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
-                ),
+                    child: HelpFooter(),
+                  ),
+                ],
               ),
             ),
           ],

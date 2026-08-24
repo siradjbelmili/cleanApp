@@ -308,99 +308,99 @@ class AppTextStyles {
   );
 
   static TextStyle welcomeHeading = _base(
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
-    letterSpacing: -0.52,
+    letterSpacing: -0.44,
   );
 
   static TextStyle otpHeading = _base(
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: FontWeight.bold,
     color: AppColors.textPrimary,
-    letterSpacing: -0.48,
+    letterSpacing: -0.44,
   );
 
   static TextStyle authSubtitle = _base(
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: FontWeight.normal,
     color: AppColors.textSecondary,
     height: 1.55,
   );
 
   static TextStyle authSubtitleBold = _base(
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     height: 1.55,
   );
 
   static TextStyle inputFieldLabel = _base(
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
     letterSpacing: 0.13,
   );
 
   static TextStyle phoneCountryCode = _base(
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: FontWeight.w600,
     color: AppColors.textPrimary,
   );
 
   static TextStyle legalText = _base(
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: FontWeight.normal,
     color: AppColors.textPlaceholder,
     height: 1.6,
   );
 
   static TextStyle legalLink = _base(
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: FontWeight.w600,
     color: AppColors.primary,
     height: 1.6,
   );
 
   static TextStyle otpDigit = _base(
-    fontSize: 22,
+    fontSize: 19,
     fontWeight: FontWeight.w800,
     color: AppColors.textPrimary,
   );
 
   static TextStyle resendPrompt = _base(
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: FontWeight.normal,
     color: AppColors.textPlaceholder,
   );
 
   static TextStyle resendTimer = _base(
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textPlaceholder,
   );
 
   static TextStyle resendTimerValue = _base(
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
     letterSpacing: 0.56,
   );
 
   static TextStyle resendActive = _base(
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.primary,
   );
 
   static TextStyle helpFooterText = _base(
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: FontWeight.normal,
     color: AppColors.textPlaceholder,
   );
 
   static TextStyle helpFooterLink = _base(
-    fontSize: 14,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     color: AppColors.textSecondary,
   );

@@ -53,8 +53,8 @@ class _OtpCodeInputState extends State<OtpCodeInput> {
             right: index == _digitCount - 1 ? 0 : AppSpacing.md,
           ),
           child: SizedBox(
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             child: TextField(
               controller: _controllers[index],
               focusNode: _focusNodes[index],

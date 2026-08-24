@@ -17,6 +17,7 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final _phoneController = TextEditingController();
+  bool _legalAccepted = false;
 
   @override
   void dispose() {
@@ -25,10 +26,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 
   void _onContinue() {
+    if (!_legalAccepted) return;
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => OtpVerificationScreen(phoneNumber: _phoneController.text),
+        builder: (context) =>
+            OtpVerificationScreen(phoneNumber: _phoneController.text),
       ),
     );
   }
@@ -89,13 +92,17 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ],
                       ),
                       child: Material(
-                        color: AppColors.primary,
+                        color: _legalAccepted
+                            ? AppColors.primary
+                            : AppColors.disabledPrimary,
                         borderRadius: BorderRadius.circular(AppRadii.lg),
                         child: InkWell(
-                          onTap: _onContinue,
+                          onTap: _legalAccepted ? _onContinue : null,
                           borderRadius: BorderRadius.circular(AppRadii.lg),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.md,
+                            ),
                             child: Text(
                               l10n.continueButton,
                               textAlign: TextAlign.center,
@@ -106,7 +113,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    LegalFooterText(),
+                    LegalFooterText(
+                      isAccepted: _legalAccepted,
+                      onAcceptanceChanged: (value) {
+                        setState(() => _legalAccepted = value ?? false);
+                      },
+                    ),
                   ],
                 ),
               ),
