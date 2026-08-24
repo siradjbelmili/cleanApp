@@ -1,0 +1,219 @@
+{
+  "@@locale": "fr",
+
+  "heroGreeting": "Bonjour, {userName} 👋",
+  "@heroGreeting": {
+    "description": "Greeting at the top of the Home screen hero, with the user's first name.",
+    "placeholders": {
+      "userName": {
+        "type": "String",
+        "example": "Siradj"
+      }
+    }
+  },
+
+  "heroHeadline": "Besoin de nettoyer votre réservoir d'eau ?",
+  "@heroHeadline": {
+    "description": "Main headline in the Home screen hero banner."
+  },
+
+  "heroSubtitle": "Réservez un nettoyage professionnel en quelques clics.",
+  "@heroSubtitle": {
+    "description": "Subtext under the hero headline."
+  },
+
+  "heroCta": "Réserver maintenant",
+  "@heroCta": {
+    "description": "Call-to-action button label in the hero banner."
+  },
+
+  "recentBookingsTitle": "Réservations récentes",
+  "@recentBookingsTitle": {
+    "description": "Section header title above the recent bookings list on Home."
+  },
+
+  "seeAll": "Voir tout",
+  "@seeAll": {
+    "description": "Link/button to view all items in a section (used generically across screens)."
+  },
+
+  "needHelpTitle": "Besoin d'aide ?",
+  "@needHelpTitle": {
+    "description": "Heading above the support/help card on Home."
+  },
+
+  "supportTitle": "Contacter le support",
+  "@supportTitle": {
+    "description": "Title inside the support card."
+  },
+
+  "supportSubtitlePrefix": "Notre équipe est disponible ",
+  "@supportSubtitlePrefix": {
+    "description": "First part of the support card subtitle, before the bold '7j/7'."
+  },
+
+  "supportSubtitleBold": "7j/7",
+  "@supportSubtitleBold": {
+    "description": "Bold middle part of the support card subtitle."
+  },
+
+  "supportSubtitleSuffix": " pour vous aider.",
+  "@supportSubtitleSuffix": {
+    "description": "Last part of the support card subtitle, after the bold '7j/7'."
+  },
+
+  "contactButton": "Contacter",
+  "@contactButton": {
+    "description": "Button label to contact support."
+  },
+
+  "trustVerifiedTechs": "Techniciens vérifiés",
+  "@trustVerifiedTechs": {
+    "description": "Trust badge label: verified technicians."
+  },
+
+  "trustCertifiedWater": "Eau certifiée",
+  "@trustCertifiedWater": {
+    "description": "Trust badge label: certified water."
+  },
+
+  "trustPunctual": "Ponctuel garanti",
+  "@trustPunctual": {
+    "description": "Trust badge label: guaranteed punctuality."
+  },
+
+  "navHome": "Accueil",
+  "@navHome": {
+    "description": "Bottom navigation label: Home tab."
+  },
+
+  "navReservations": "Réservations",
+  "@navReservations": {
+    "description": "Bottom navigation label: Reservations tab."
+  },
+
+  "navProfile": "Profil",
+  "@navProfile": {
+    "description": "Bottom navigation label: Profile tab."
+  },
+
+  "reservationTitle": "Réserver un nettoyage",
+  "@reservationTitle": {
+    "description": "Header title on the Reservation form screen."
+  },
+
+  "addressLabel": "Adresse",
+  "@addressLabel": {
+    "description": "Section label above the address input."
+  },
+
+  "addressPlaceholder": "Ex: 12 Rue Didouche Mourad, Alger",
+  "@addressPlaceholder": {
+    "description": "Placeholder text inside the address input."
+  },
+
+  "useCurrentLocation": "Utiliser ma position actuelle",
+  "@useCurrentLocation": {
+    "description": "Button to auto-fill the address using device location."
+  },
+
+  "tankTypeLabel": "Type de réservoir",
+  "@tankTypeLabel": {
+    "description": "Section label above the tank type segmented control."
+  },
+
+  "tankTypeCiterne": "Citerne",
+  "@tankTypeCiterne": {
+    "description": "Tank type option: Citerne."
+  },
+
+  "tankTypeBacheAEau": "Bâche à eau",
+  "@tankTypeBacheAEau": {
+    "description": "Tank type option: Bâche à eau."
+  },
+
+  "orientationLabel": "Orientation du réservoir",
+  "@orientationLabel": {
+    "description": "Section label above the orientation selector."
+  },
+
+  "orientationVerticale": "Verticale",
+  "@orientationVerticale": {
+    "description": "Tank orientation option: vertical."
+  },
+
+  "orientationHorizontale": "Horizontale",
+  "@orientationHorizontale": {
+    "description": "Tank orientation option: horizontal."
+  },
+
+  "capacityLabel": "Capacité du réservoir",
+  "@capacityLabel": {
+    "description": "Section label above the capacity dropdown."
+  },
+
+  "capacityPickerTitle": "Choisir la capacité",
+  "@capacityPickerTitle": {
+    "description": "Title of the bottom sheet used to pick a tank capacity."
+  },
+
+  "serviceLabel": "Prestation souhaitée",
+  "@serviceLabel": {
+    "description": "Section label above the list of selectable services."
+  },
+
+  "photosLabel": "Photos du réservoir",
+  "@photosLabel": {
+    "description": "Section label above the photo upload box."
+  },
+
+  "photosHelper": "Ajoutez des photos de l'intérieur et de l'extérieur du réservoir",
+  "@photosHelper": {
+    "description": "Helper text under the photos section label."
+  },
+
+  "addPhotos": "Ajouter des photos",
+  "@addPhotos": {
+    "description": "Main label inside the photo upload box."
+  },
+
+  "photosMaxHint": "Jusqu'à 5 photos",
+  "@photosMaxHint": {
+    "description": "Hint text inside the photo upload box about the max count."
+  },
+
+  "additionalInfoLabel": "Informations complémentaires",
+  "@additionalInfoLabel": {
+    "description": "Section label above the additional info text area."
+  },
+
+  "optionalBadge": "Optionnel",
+  "@optionalBadge": {
+    "description": "Small badge marking a field as optional."
+  },
+
+  "additionalInfoPlaceholder": "Décrivez votre réservoir ou signalez tout problème particulier...",
+  "@additionalInfoPlaceholder": {
+    "description": "Placeholder inside the additional info text area."
+  },
+
+  "additionalInfoHint": "Ces informations aideront le technicien à mieux préparer son intervention.",
+  "@additionalInfoHint": {
+    "description": "Helper hint under the additional info text area."
+  },
+
+  "estimatedPriceLabel": "Prix estimé",
+  "@estimatedPriceLabel": {
+    "description": "Label above the estimated price in the bottom bar."
+  },
+
+  "paymentAfterService": "Paiement après le service",
+  "@paymentAfterService": {
+    "description": "Tag next to the price indicating payment happens after service."
+  },
+
+  "continueButton": "Continuer",
+  "@continueButton": {
+    "description": "Primary CTA button at the bottom of the reservation form."
+  }
+}

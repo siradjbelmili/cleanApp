@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
@@ -11,8 +12,13 @@ class SupportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -21,54 +27,54 @@ class SupportCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 32,
+            height: 32,
             decoration: BoxDecoration(
               color: AppColors.statusConfirmedBg,
-              borderRadius: BorderRadius.circular(AppRadii.xl),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
             ),
             child: const Icon(
               Icons.headset_mic_outlined,
-              size: 17,
+              size: 15,
               color: AppColors.statusConfirmed,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Contacter le support', style: AppTextStyles.supportTitle),
-                const SizedBox(height: 2),
+                Text(l10n.supportTitle, style: AppTextStyles.supportTitle),
+                const SizedBox(height: 1),
                 RichText(
                   text: TextSpan(
                     style: AppTextStyles.supportSubtitle,
                     children: [
-                      const TextSpan(text: 'Notre équipe est disponible '),
+                      TextSpan(text: l10n.supportSubtitlePrefix),
                       TextSpan(
-                        text: '7j/7',
+                        text: l10n.supportSubtitleBold,
                         style: AppTextStyles.supportSubtitleBold,
                       ),
-                      const TextSpan(text: ' pour vous aider.'),
+                      TextSpan(text: l10n.supportSubtitleSuffix),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.sm),
+          const SizedBox(width: AppSpacing.xs),
           Material(
             color: AppColors.primaryBg,
-            borderRadius: BorderRadius.circular(AppRadii.xl),
+            borderRadius: BorderRadius.circular(AppRadii.lg),
             child: InkWell(
               onTap: onContactTap,
-              borderRadius: BorderRadius.circular(AppRadii.xl),
+              borderRadius: BorderRadius.circular(AppRadii.lg),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
+                  horizontal: 10,
+                  vertical: 6,
                 ),
-                child: Text('Contacter', style: AppTextStyles.contactButton),
+                child: Text(l10n.contactButton, style: AppTextStyles.contactButton),
               ),
             ),
           ),

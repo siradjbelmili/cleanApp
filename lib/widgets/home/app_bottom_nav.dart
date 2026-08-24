@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-
 
 class _NavItemData {
   final IconData icon;
@@ -19,14 +19,24 @@ class AppBottomNav extends StatelessWidget {
 
   const AppBottomNav({super.key, this.currentIndex = 0, this.onTap});
 
-  static const List<_NavItemData> _items = [
-    _NavItemData(icon: Icons.home_rounded, label: 'Accueil'),
-    _NavItemData(icon: Icons.calendar_today_outlined, label: 'Réservations'),
-    _NavItemData(icon: Icons.person_outline_rounded, label: 'Profil'),
-  ];
+  // Was a static const list — moved into a method because the labels now
+  // come from AppLocalizations, which needs a BuildContext to resolve
+  // the current language.
+  List<_NavItemData> _items(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      _NavItemData(icon: Icons.home_rounded, label: l10n.navHome),
+      _NavItemData(
+        icon: Icons.calendar_today_outlined,
+        label: l10n.navReservations,
+      ),
+      _NavItemData(icon: Icons.person_outline_rounded, label: l10n.navProfile),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
+    final items = _items(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.white,
@@ -38,8 +48,8 @@ class AppBottomNav extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 2),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: List.generate(_items.length, (index) {
-              final item = _items[index];
+            children: List.generate(items.length, (index) {
+              final item = items[index];
               final isActive = index == currentIndex;
               return _NavButton(
                 item: item,

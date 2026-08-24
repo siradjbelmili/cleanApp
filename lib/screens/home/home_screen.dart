@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/booking.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
@@ -9,7 +10,6 @@ import '../../widgets/home/promo_banner.dart';
 import '../../widgets/home/section_header.dart';
 import '../../widgets/home/support_card.dart';
 import '../../widgets/home/trust_badge_row.dart';
-
 
 /// TempClean Home screen.
 ///
@@ -28,6 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Makes the status bar transparent with white icons/text so the
       // hero's gradient reads as one continuous piece with the status bar
@@ -62,14 +64,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SectionHeader(
-                      title: 'Réservations récentes',
-                      actionLabel: 'Voir tout',
+                    SectionHeader(
+                      title: l10n.recentBookingsTitle,
+                      actionLabel: l10n.seeAll,
                     ),
                     const SizedBox(height: AppSpacing.grouped),
                     BookingCard(booking: Booking.mock),
                     const SizedBox(height: AppSpacing.section),
-                    Text("Besoin d'aide ?", style: AppTextStyles.helpHeading),
+                    Text(l10n.needHelpTitle, style: AppTextStyles.helpHeading),
                     const SizedBox(height: AppSpacing.grouped),
                     SupportCard(
                       onContactTap: () {

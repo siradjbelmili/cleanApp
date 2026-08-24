@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_text_styles.dart';
-
 
 class _TrustBadgeData {
   final IconData icon;
@@ -23,32 +23,38 @@ class _TrustBadgeData {
 class TrustBadgeRow extends StatelessWidget {
   const TrustBadgeRow({super.key});
 
-  static List<_TrustBadgeData> get _badges => [
-        _TrustBadgeData(
-          icon: Icons.verified_outlined,
-          iconColor: AppColors.statusConfirmed,
-          backgroundColor: AppColors.statusConfirmedBg,
-          label: 'Techniciens vérifiés',
-        ),
-        _TrustBadgeData(
-          icon: Icons.water_drop_outlined,
-          iconColor: AppColors.infoAccent,
-          backgroundColor: AppColors.infoAccentBg,
-          label: 'Eau certifiée',
-        ),
-        _TrustBadgeData(
-          icon: Icons.schedule_outlined,
-          iconColor: AppColors.primaryDark,
-          backgroundColor: AppColors.primaryDarkBg,
-          label: 'Ponctuel garanti',
-        ),
-      ];
+  // Was a static const list — moved into a method because the labels now
+  // come from AppLocalizations, which needs a BuildContext to resolve
+  // the current language.
+  List<_TrustBadgeData> _badges(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return [
+      _TrustBadgeData(
+        icon: Icons.verified_outlined,
+        iconColor: AppColors.statusConfirmed,
+        backgroundColor: AppColors.statusConfirmedBg,
+        label: l10n.trustVerifiedTechs,
+      ),
+      _TrustBadgeData(
+        icon: Icons.water_drop_outlined,
+        iconColor: AppColors.infoAccent,
+        backgroundColor: AppColors.infoAccentBg,
+        label: l10n.trustCertifiedWater,
+      ),
+      _TrustBadgeData(
+        icon: Icons.schedule_outlined,
+        iconColor: AppColors.primaryDark,
+        backgroundColor: AppColors.primaryDarkBg,
+        label: l10n.trustPunctual,
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: _badges
+      children: _badges(context)
           .map((badge) => Expanded(child: _TrustBadge(data: badge)))
           .toList(),
     );
