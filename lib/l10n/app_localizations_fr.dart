@@ -148,7 +148,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les modifications apportées seront perdues.';
 
   @override
-  String get stayOnReservation => 'Rester';
+  String get stayOnReservation => 'Annuler';
 
   @override
   String get leaveReservation => 'Quitter';

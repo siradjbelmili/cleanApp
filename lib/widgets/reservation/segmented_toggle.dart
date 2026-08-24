@@ -39,7 +39,7 @@ class SegmentedToggle extends StatelessWidget {
                   boxShadow: isSelected
                       ? [
                           BoxShadow(
-                            color: AppColors.textPrimary.withOpacity(0.12),
+                            color: AppColors.textPrimary.withValues(alpha: 0.12),
                             blurRadius: 1.5,
                             offset: const Offset(0, 1),
                           ),

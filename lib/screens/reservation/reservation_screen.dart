@@ -76,19 +76,39 @@ class _ReservationScreenState extends State<ReservationScreen> {
             l10n.leaveReservationMessage,
             style: AppTextStyles.sectionHelperText,
           ),
+          actionsPadding: EdgeInsets.zero,
           actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(
-                l10n.stayOnReservation,
-                style: AppTextStyles.outlineButtonLabel,
-              ),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(
-                l10n.leaveReservation,
-                style: AppTextStyles.ctaButton,
+            SizedBox(
+              width: double.infinity,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        l10n.stayOnReservation,
+                        style: AppTextStyles.segmentInactive,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text(
+                        l10n.leaveReservation,
+                        style: AppTextStyles.ctaButton,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

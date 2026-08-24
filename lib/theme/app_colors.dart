@@ -38,32 +38,32 @@ class AppColors {
   // Not part of the provided palette board — kept only for the inactive
   // bottom-nav icon/label, which needs a neutral gray between border and
   // textSecondary. Derived by dimming textSecondary rather than a new hex.
-  static Color textMuted = textSecondary.withOpacity(0.62);
+  static Color textMuted = textSecondary.withValues(alpha: 0.62);
 
   // ---- Opacity-derived helpers (all built from the palette above) ----
-  static Color statusSearchingBg = statusSearching.withOpacity(0.14);
-  static Color statusConfirmedBg = statusConfirmed.withOpacity(0.12);
-  static Color infoAccentBg = infoAccent.withOpacity(0.12);
-  static Color primaryBg = primary.withOpacity(0.08);
-  static Color primaryDarkBg = primaryDark.withOpacity(0.10);
+  static Color statusSearchingBg = statusSearching.withValues(alpha: 0.14);
+  static Color statusConfirmedBg = statusConfirmed.withValues(alpha: 0.12);
+  static Color infoAccentBg = infoAccent.withValues(alpha: 0.12);
+  static Color primaryBg = primary.withValues(alpha: 0.08);
+  static Color primaryDarkBg = primaryDark.withValues(alpha: 0.10);
 
   static const Color onPrimary = white; // text/icons on the blue hero
-  static Color onPrimaryMuted = white.withOpacity(0.85);
-  static Color heroOverlay = white.withOpacity(0.15); // notif button bg
+  static Color onPrimaryMuted = white.withValues(alpha: 0.85);
+  static Color heroOverlay = white.withValues(alpha: 0.15); // notif button bg
 
   // Soft shadow spec for the hero — layered for more natural depth: a
   // tighter, darker shadow close to the edge plus a softer, more spread
   // one further out.
-  static Color heroShadow = black.withOpacity(0.10);
-  static Color heroShadow2 = black.withOpacity(0.06);
+  static Color heroShadow = black.withValues(alpha: 0.10);
+  static Color heroShadow2 = black.withValues(alpha: 0.06);
   // Lighter ambient shadow used on regular cards
-  static Color cardShadow = textPrimary.withOpacity(0.06);
-  static Color cardOutline = textPrimary.withOpacity(0.04);
+  static Color cardShadow = textPrimary.withValues(alpha: 0.06);
+  static Color cardOutline = textPrimary.withValues(alpha: 0.04);
   // A more visible card border than `border` alone — `border` (#E2E8F0)
   // is very close to white and can read as invisible on some screens.
-  static Color cardBorderVisible = textSecondary.withOpacity(0.22);
+  static Color cardBorderVisible = textSecondary.withValues(alpha: 0.22);
 
   // Glow shadow under the "Continuer" gradient button on the Reservation
   // screen (matches Figma's rgba(37,99,235,0.3)).
-  static Color primaryGlow = primary.withOpacity(0.3);
+  static Color primaryGlow = primary.withValues(alpha: 0.3);
 }

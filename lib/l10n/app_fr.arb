@@ -227,7 +227,7 @@
     "description": "Message of the confirmation dialog shown before leaving the reservation form."
   },
 
-  "stayOnReservation": "Rester",
+  "stayOnReservation": "Annuler",
   "@stayOnReservation": {
     "description": "Action that closes the leave-reservation confirmation dialog."
   },

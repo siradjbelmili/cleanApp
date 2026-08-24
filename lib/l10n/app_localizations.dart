@@ -367,7 +367,7 @@ abstract class AppLocalizations {
   /// Action that closes the leave-reservation confirmation dialog.
   ///
   /// In fr, this message translates to:
-  /// **'Rester'**
+  /// **'Annuler'**
   String get stayOnReservation;
 
   /// Action that confirms leaving the reservation form.

@@ -215,7 +215,7 @@ class _WaterTankIllustration extends StatelessWidget {
           // Shown until water_tank.png is added to the project.
           return Container(
             decoration: BoxDecoration(
-              color: AppColors.onPrimaryMuted.withOpacity(0.15),
+              color: AppColors.onPrimaryMuted.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
