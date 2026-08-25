@@ -463,13 +463,13 @@ abstract class AppLocalizations {
   /// Heading on the welcome auth screen.
   ///
   /// In fr, this message translates to:
-  /// **'Bienvenue 👋'**
+  /// **'Connectez-vous à TempClean'**
   String get welcomeTitle;
 
   /// Subtitle on the welcome auth screen.
   ///
   /// In fr, this message translates to:
-  /// **'Connectez-vous avec votre numéro de téléphone pour continuer.'**
+  /// **'Entrez votre numéro pour continuer.'**
   String get welcomeSubtitle;
 
   /// Label above the phone number field.
@@ -543,6 +543,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Contacter le support'**
   String get contactSupportLink;
+
+  /// No description provided for @nameTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quel est votre prénom ?'**
+  String get nameTitle;
+
+  /// No description provided for @nameSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous l\'utiliserons pour personnaliser votre expérience.'**
+  String get nameSubtitle;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prénom'**
+  String get nameLabel;
+
+  /// No description provided for @namePlaceholder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre nom ici'**
+  String get namePlaceholder;
 }
 
 class _AppLocalizationsDelegate

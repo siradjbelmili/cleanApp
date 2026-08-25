@@ -238,4 +238,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get contactSupportLink => 'Contacter le support';
+
+  @override
+  String get nameTitle => 'ما اسمك الأول؟';
+
+  @override
+  String get nameSubtitle => 'سنستخدمه لتخصيص تجربتك.';
+
+  @override
+  String get nameLabel => 'اسمك الأول';
+
+  @override
+  String get namePlaceholder => 'أدخل اسمك هنا';
 }

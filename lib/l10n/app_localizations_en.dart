@@ -237,4 +237,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactSupportLink => 'Contacter le support';
+
+  @override
+  String get nameTitle => 'What is your first name?';
+
+  @override
+  String get nameSubtitle => 'We will use it to personalize your experience.';
+
+  @override
+  String get nameLabel => 'Your first name';
+
+  @override
+  String get namePlaceholder => 'Enter your name here';
 }

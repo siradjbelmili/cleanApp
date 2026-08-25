@@ -252,9 +252,9 @@
 
   "appDisplayName": "TempClean",
   "@appDisplayName": {"description": "Application name shown on the auth splash screen."},
-  "welcomeTitle": "Bienvenue 👋",
+  "welcomeTitle": "Connectez-vous à TempClean",
   "@welcomeTitle": {"description": "Heading on the welcome auth screen."},
-  "welcomeSubtitle": "Connectez-vous avec votre numéro de téléphone pour continuer.",
+  "welcomeSubtitle": "Entrez votre numéro pour continuer.",
   "@welcomeSubtitle": {"description": "Subtitle on the welcome auth screen."},
   "phoneNumberLabel": "Numéro de téléphone",
   "@phoneNumberLabel": {"description": "Label above the phone number field."},
@@ -279,5 +279,9 @@
   "resendCode": "Renvoyer le code",
   "@resendCode": {"description": "Resend-code action label."},
   "contactSupportLink": "Contacter le support",
-  "@contactSupportLink": {"description": "Support link on the OTP screen."}
+  "@contactSupportLink": {"description": "Support link on the OTP screen."},
+  "nameTitle": "Quel est votre prénom ?",
+  "nameSubtitle": "Nous l'utiliserons pour personnaliser votre expérience.",
+  "nameLabel": "Votre prénom",
+  "namePlaceholder": "Entrez votre nom ici"
 }

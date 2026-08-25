@@ -75,5 +75,9 @@
   "confirmButton": "Confirmer",
   "resendPrompt": "Vous n'avez pas reçu le code ?",
   "resendCode": "Renvoyer le code",
-  "contactSupportLink": "Contacter le support"
+  "contactSupportLink": "Contacter le support",
+  "nameTitle": "ما اسمك الأول؟",
+  "nameSubtitle": "سنستخدمه لتخصيص تجربتك.",
+  "nameLabel": "اسمك الأول",
+  "namePlaceholder": "أدخل اسمك هنا"
 }

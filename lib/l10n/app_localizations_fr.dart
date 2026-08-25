@@ -197,11 +197,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appDisplayName => 'TempClean';
 
   @override
-  String get welcomeTitle => 'Bienvenue 👋';
+  String get welcomeTitle => 'Connectez-vous à TempClean';
 
   @override
-  String get welcomeSubtitle =>
-      'Connectez-vous avec votre numéro de téléphone pour continuer.';
+  String get welcomeSubtitle => 'Entrez votre numéro pour continuer.';
 
   @override
   String get phoneNumberLabel => 'Numéro de téléphone';
@@ -238,4 +237,17 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get contactSupportLink => 'Contacter le support';
+
+  @override
+  String get nameTitle => 'Quel est votre prénom ?';
+
+  @override
+  String get nameSubtitle =>
+      'Nous l\'utiliserons pour personnaliser votre expérience.';
+
+  @override
+  String get nameLabel => 'Votre prénom';
+
+  @override
+  String get namePlaceholder => 'Entrez votre nom ici';
 }

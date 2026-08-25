@@ -18,7 +18,9 @@ import '../../widgets/home/trust_badge_row.dart';
 /// visual styling lives in `theme/` and `widgets/` so this file stays easy
 /// to read and change.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final String userName;
+
+  const HomeScreen({super.key, required this.userName});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -51,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PromoBanner(
-                userName: 'Siradj',
+                userName: widget.userName,
                 onNotificationTap: () {
                   // TODO: hook up notifications screen/backend later.
                 },
