@@ -79,5 +79,21 @@
   "nameTitle": "ما اسمك الأول؟",
   "nameSubtitle": "سنستخدمه لتخصيص تجربتك.",
   "nameLabel": "اسمك الأول",
-  "namePlaceholder": "أدخل اسمك هنا"
+  "namePlaceholder": "أدخل اسمك هنا",
+  "summaryTitle": "ملخص",
+  "summaryReservoirLabel": "الخزان",
+  "summaryTypeRow": "النوع",
+  "summaryOrientationRow": "الاتجاه",
+  "summaryCapacityRow": "السعة",
+  "summaryServicesLabel": "الخدمات المختارة",
+  "summaryNoPhotos": "لم تتم إضافة صور",
+  "summaryNoNotes": "لا توجد معلومات إضافية",
+  "summaryNoAddress": "لم يتم تحديد العنوان",
+  "summaryConfirmButton": "تأكيد الحجز",
+  "summaryEditButton": "تعديل حجزي",
+  "confirmationTitle": "لقد استلمنا طلبك",
+  "confirmationBodyLine1": "يبحث فريقنا حاليًا عن المزود الأنسب لطلبك.",
+  "confirmationBodyLine2": "ستتلقى إشعارًا بمجرد معالجة حجزك.",
+  "confirmationTrackButton": "تتبع حجزي",
+  "confirmationHomeButton": "العودة إلى الرئيسية"
 }

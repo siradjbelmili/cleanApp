@@ -9,11 +9,13 @@ import '../../theme/app_text_styles.dart';
 class AddressField extends StatefulWidget {
   final TextEditingController controller;
   final VoidCallback? onUseCurrentLocation;
+  final bool hasError;
 
   const AddressField({
     super.key,
     required this.controller,
     this.onUseCurrentLocation,
+    this.hasError = false,
   });
 
   @override
@@ -55,7 +57,11 @@ class _AddressFieldState extends State<AddressField> {
           decoration: BoxDecoration(
             color: AppColors.surface,
             border: Border.all(
-              color: _focusNode.hasFocus ? AppColors.primary : AppColors.border,
+              color: widget.hasError
+                  ? AppColors.statusCancelled
+                  : _focusNode.hasFocus
+                      ? AppColors.primary
+                      : AppColors.border,
               width: 1.5,
             ),
             borderRadius: BorderRadius.circular(AppRadii.lg),

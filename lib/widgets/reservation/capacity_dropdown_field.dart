@@ -13,6 +13,7 @@ class CapacityDropdownField extends StatelessWidget {
   final bool isTextField;
   final TextEditingController? controller;
   final String? hintText;
+  final bool hasError;
   final ValueChanged<String> onSelected;
 
   const CapacityDropdownField({
@@ -21,6 +22,7 @@ class CapacityDropdownField extends StatelessWidget {
     this.isTextField = false,
     this.controller,
     this.hintText,
+    this.hasError = false,
     required this.onSelected,
   });
 

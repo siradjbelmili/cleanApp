@@ -249,4 +249,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get namePlaceholder => 'Enter your name here';
+
+  @override
+  String get summaryTitle => 'Summary';
+
+  @override
+  String get summaryReservoirLabel => 'RESERVOIR';
+
+  @override
+  String get summaryTypeRow => 'Type';
+
+  @override
+  String get summaryOrientationRow => 'Orientation';
+
+  @override
+  String get summaryCapacityRow => 'Capacity';
+
+  @override
+  String get summaryServicesLabel => 'SELECTED SERVICES';
+
+  @override
+  String get summaryNoPhotos => 'No photos added';
+
+  @override
+  String get summaryNoNotes => 'No additional information';
+
+  @override
+  String get summaryNoAddress => 'No address provided';
+
+  @override
+  String get summaryConfirmButton => 'Confirm reservation';
+
+  @override
+  String get summaryEditButton => 'Edit my reservation';
+
+  @override
+  String get confirmationTitle => 'We have received\nyour request';
+
+  @override
+  String get confirmationBodyLine1 =>
+      'Our team is currently looking for the most suitable provider for your request.';
+
+  @override
+  String get confirmationBodyLine2 =>
+      'You will receive a notification as soon as your reservation is handled.';
+
+  @override
+  String get confirmationTrackButton => 'Track my reservation';
+
+  @override
+  String get confirmationHomeButton => 'Back to home';
 }

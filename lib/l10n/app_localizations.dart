@@ -325,13 +325,13 @@ abstract class AppLocalizations {
   /// No description provided for @paintingService.
   ///
   /// In fr, this message translates to:
-  /// **'Peinture'**
+  /// **'Peinture résine'**
   String get paintingService;
 
   /// No description provided for @paintingServiceSubtitle.
   ///
   /// In fr, this message translates to:
-  /// **'Peinture et protection du réservoir'**
+  /// **'Peinture de protection du réservoir (fourniture et pose)'**
   String get paintingServiceSubtitle;
 
   /// No description provided for @tamponService.
@@ -567,6 +567,102 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Entrez votre nom ici'**
   String get namePlaceholder;
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récapitulatif'**
+  String get summaryTitle;
+
+  /// No description provided for @summaryReservoirLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'RÉSERVOIR'**
+  String get summaryReservoirLabel;
+
+  /// No description provided for @summaryTypeRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type'**
+  String get summaryTypeRow;
+
+  /// No description provided for @summaryOrientationRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Orientation'**
+  String get summaryOrientationRow;
+
+  /// No description provided for @summaryCapacityRow.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité'**
+  String get summaryCapacityRow;
+
+  /// No description provided for @summaryServicesLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'SERVICES SÉLECTIONNÉS'**
+  String get summaryServicesLabel;
+
+  /// No description provided for @summaryNoPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune photo ajoutée'**
+  String get summaryNoPhotos;
+
+  /// No description provided for @summaryNoNotes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune information ajoutée'**
+  String get summaryNoNotes;
+
+  /// No description provided for @summaryNoAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse non renseignée'**
+  String get summaryNoAddress;
+
+  /// No description provided for @summaryConfirmButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la réservation'**
+  String get summaryConfirmButton;
+
+  /// No description provided for @summaryEditButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier ma réservation'**
+  String get summaryEditButton;
+
+  /// No description provided for @confirmationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous avons bien reçu\nvotre demande'**
+  String get confirmationTitle;
+
+  /// No description provided for @confirmationBodyLine1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notre équipe recherche actuellement le prestataire le plus adapté à votre demande.'**
+  String get confirmationBodyLine1;
+
+  /// No description provided for @confirmationBodyLine2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez une notification dès que votre réservation sera prise en charge.'**
+  String get confirmationBodyLine2;
+
+  /// No description provided for @confirmationTrackButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre ma réservation'**
+  String get confirmationTrackButton;
+
+  /// No description provided for @confirmationHomeButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à l\'accueil'**
+  String get confirmationHomeButton;
 }
 
 class _AppLocalizationsDelegate

@@ -124,10 +124,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Vérification et entretien du système de pompage.';
 
   @override
-  String get paintingService => 'Peinture';
+  String get paintingService => 'Peinture résine';
 
   @override
-  String get paintingServiceSubtitle => 'Peinture et protection du réservoir';
+  String get paintingServiceSubtitle =>
+      'Peinture de protection du réservoir (fourniture et pose)';
 
   @override
   String get tamponService => 'Installation d\'un tampon';
@@ -250,4 +251,54 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get namePlaceholder => 'Entrez votre nom ici';
+
+  @override
+  String get summaryTitle => 'Récapitulatif';
+
+  @override
+  String get summaryReservoirLabel => 'RÉSERVOIR';
+
+  @override
+  String get summaryTypeRow => 'Type';
+
+  @override
+  String get summaryOrientationRow => 'Orientation';
+
+  @override
+  String get summaryCapacityRow => 'Capacité';
+
+  @override
+  String get summaryServicesLabel => 'SERVICES SÉLECTIONNÉS';
+
+  @override
+  String get summaryNoPhotos => 'Aucune photo ajoutée';
+
+  @override
+  String get summaryNoNotes => 'Aucune information ajoutée';
+
+  @override
+  String get summaryNoAddress => 'Adresse non renseignée';
+
+  @override
+  String get summaryConfirmButton => 'Confirmer la réservation';
+
+  @override
+  String get summaryEditButton => 'Modifier ma réservation';
+
+  @override
+  String get confirmationTitle => 'Nous avons bien reçu\nvotre demande';
+
+  @override
+  String get confirmationBodyLine1 =>
+      'Notre équipe recherche actuellement le prestataire le plus adapté à votre demande.';
+
+  @override
+  String get confirmationBodyLine2 =>
+      'Vous recevrez une notification dès que votre réservation sera prise en charge.';
+
+  @override
+  String get confirmationTrackButton => 'Suivre ma réservation';
+
+  @override
+  String get confirmationHomeButton => 'Retour à l\'accueil';
 }

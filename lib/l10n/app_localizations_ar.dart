@@ -250,4 +250,53 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get namePlaceholder => 'أدخل اسمك هنا';
+
+  @override
+  String get summaryTitle => 'ملخص';
+
+  @override
+  String get summaryReservoirLabel => 'الخزان';
+
+  @override
+  String get summaryTypeRow => 'النوع';
+
+  @override
+  String get summaryOrientationRow => 'الاتجاه';
+
+  @override
+  String get summaryCapacityRow => 'السعة';
+
+  @override
+  String get summaryServicesLabel => 'الخدمات المختارة';
+
+  @override
+  String get summaryNoPhotos => 'لم تتم إضافة صور';
+
+  @override
+  String get summaryNoNotes => 'لا توجد معلومات إضافية';
+
+  @override
+  String get summaryNoAddress => 'لم يتم تحديد العنوان';
+
+  @override
+  String get summaryConfirmButton => 'تأكيد الحجز';
+
+  @override
+  String get summaryEditButton => 'تعديل حجزي';
+
+  @override
+  String get confirmationTitle => 'لقد استلمنا طلبك';
+
+  @override
+  String get confirmationBodyLine1 =>
+      'يبحث فريقنا حاليًا عن المزود الأنسب لطلبك.';
+
+  @override
+  String get confirmationBodyLine2 => 'ستتلقى إشعارًا بمجرد معالجة حجزك.';
+
+  @override
+  String get confirmationTrackButton => 'تتبع حجزي';
+
+  @override
+  String get confirmationHomeButton => 'العودة إلى الرئيسية';
 }
