@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/reservation_options.dart';
 import '../../models/reservation_pricing.dart';
@@ -44,21 +43,6 @@ class _ReservationScreenState extends State<ReservationScreen> {
   Set<ServiceKind> _selectedServices = {ServiceKind.nettoyage};
   FilterType? _selectedFilterType;
   bool _showValidationWarnings = false;
-  final List<XFile> _selectedPhotos = [];
-
-  Future<void> _pickPhotos() async {
-    final picker = ImagePicker();
-    final images = await picker.pickMultiImage();
-
-    if (!mounted || images.isEmpty) return;
-
-    setState(() {
-      _selectedPhotos
-        ..clear()
-        ..addAll(images);
-      _showValidationWarnings = false;
-    });
-  }
 
   List<ServiceOption> _serviceOptions(AppLocalizations l10n) {
     final common = ServiceOption(
@@ -152,10 +136,6 @@ class _ReservationScreenState extends State<ReservationScreen> {
             _paintWidthController.text.trim().isEmpty ||
             _paintHeightController.text.trim().isEmpty)) {
       missing.add('Dimensions de peinture requises');
-    }
-
-    if (_selectedPhotos.isEmpty) {
-      missing.add('Photos requises');
     }
 
     return missing;
@@ -575,25 +555,13 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                   ),
                                 ),
                                 PhotoUploadBox(
-                                  onTap: _pickPhotos,
-                                  hasError: _showValidationWarnings &&
-                                      _selectedPhotos.isEmpty,
-                                  selectedCount: _selectedPhotos.length,
+                                  onTap: () {
+                                    // TODO: wire up an image picker package later.
+                                  },
                                 ),
                               ],
                             ),
                           ),
-                          if (_showValidationWarnings &&
-                              _selectedPhotos.isEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.sm),
-                              child: Text(
-                                'Photos requises',
-                                style: AppTextStyles.sectionHelperText.copyWith(
-                                  color: AppColors.statusCancelled,
-                                ),
-                              ),
-                            ),
                           const SizedBox(height: AppSpacing.section),
 
                           FormSection(

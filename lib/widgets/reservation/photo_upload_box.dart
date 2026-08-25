@@ -4,28 +4,20 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 
-/// Dashed-border tap target for adding photos from the gallery.
+/// Dashed-border tap target for adding photos. No image picker is wired
+/// up yet (that needs a new package + backend), so [onTap] is a TODO
+/// hook for later.
 class PhotoUploadBox extends StatelessWidget {
   final VoidCallback? onTap;
-  final bool hasError;
-  final int selectedCount;
 
-  const PhotoUploadBox({
-    super.key,
-    this.onTap,
-    this.hasError = false,
-    this.selectedCount = 0,
-  });
+  const PhotoUploadBox({super.key, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final hasSelection = selectedCount > 0;
-
     return GestureDetector(
       onTap: onTap,
       child: DottedBorderBox(
-        hasError: hasError,
         child: Container(
           height: 170,
           alignment: Alignment.center,
@@ -46,12 +38,7 @@ class PhotoUploadBox extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                hasSelection
-                    ? '$selectedCount ${selectedCount > 1 ? 'photos ajoutées' : 'photo ajoutée'}'
-                    : l10n.addPhotos,
-                style: AppTextStyles.uploadTitle,
-              ),
+              Text(l10n.addPhotos, style: AppTextStyles.uploadTitle),
               const SizedBox(height: AppSpacing.xs),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -62,12 +49,7 @@ class PhotoUploadBox extends StatelessWidget {
                     color: AppColors.textPlaceholder,
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    hasSelection
-                        ? 'Ajouter d’autres photos'
-                        : l10n.photosMaxHint,
-                    style: AppTextStyles.uploadHint,
-                  ),
+                  Text(l10n.photosMaxHint, style: AppTextStyles.uploadHint),
                 ],
               ),
             ],
@@ -82,18 +64,13 @@ class PhotoUploadBox extends StatelessWidget {
 /// dashed border and we're avoiding a new dependency for one box.
 class DottedBorderBox extends StatelessWidget {
   final Widget child;
-  final bool hasError;
 
-  const DottedBorderBox({
-    super.key,
-    required this.child,
-    this.hasError = false,
-  });
+  const DottedBorderBox({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      painter: _DashedBorderPainter(hasError: hasError),
+      painter: _DashedBorderPainter(),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadii.lg),
         child: Container(color: AppColors.surface, child: child),
@@ -103,10 +80,6 @@ class DottedBorderBox extends StatelessWidget {
 }
 
 class _DashedBorderPainter extends CustomPainter {
-  final bool hasError;
-
-  const _DashedBorderPainter({this.hasError = false});
-
   @override
   void paint(Canvas canvas, Size size) {
     final radius = Radius.circular(AppRadii.lg);
@@ -116,7 +89,7 @@ class _DashedBorderPainter extends CustomPainter {
     );
 
     final paint = Paint()
-      ..color = hasError ? AppColors.statusCancelled : AppColors.borderMedium
+      ..color = AppColors.borderMedium
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.3;
 
