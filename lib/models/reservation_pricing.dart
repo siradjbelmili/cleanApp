@@ -6,7 +6,7 @@ import '../models/reservation_options.dart';
 /// from the client and are recalculated live as the user changes the form.
 class ReservationPricing {
   static const int filterInstallation = 2500;
-  static const int pumpMaintenance = 4500;
+  static const int pumpMaintenance = 3500;
   static const int tamponInstallation = 4000;
   static const int paintingPerSquareMeter = 1850;
 
@@ -72,14 +72,13 @@ class ReservationPricing {
     final length = _parseDouble(paintLength);
     final width = _parseDouble(paintWidth);
     final height = _parseDouble(paintHeight);
-    final totalSurface = 2*(length + width + height);
+    final totalSurface = 2 * (length + width + height);
     return (totalSurface * paintingPerSquareMeter).round();
   }
 
   static int _parseLiters(String value) {
-    final cleaned = value
-        .replaceAll(RegExp(r'[^0-9]'), '')
-        .trim();
+    final firstRangeValue = value.split('-').first;
+    final cleaned = firstRangeValue.replaceAll(RegExp(r'[^0-9]'), '').trim();
     if (cleaned.isEmpty) return 0;
     return int.tryParse(cleaned) ?? 0;
   }

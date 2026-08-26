@@ -10,6 +10,7 @@ class ServiceOptionsSection extends StatelessWidget {
   final Set<ServiceKind> selectedServices;
   final FilterType? selectedFilterType;
   final Map<FilterType, String> filterTypeLabels;
+  final Widget? paintingDetails;
   final ValueChanged<ServiceKind> onServiceChanged;
   final ValueChanged<FilterType> onFilterTypeChanged;
 
@@ -19,6 +20,7 @@ class ServiceOptionsSection extends StatelessWidget {
     required this.selectedServices,
     required this.selectedFilterType,
     required this.filterTypeLabels,
+    this.paintingDetails,
     required this.onServiceChanged,
     required this.onFilterTypeChanged,
   });
@@ -33,6 +35,35 @@ class ServiceOptionsSection extends StatelessWidget {
             isSelected: selectedServices.contains(options[index].kind),
             onTap: () => onServiceChanged(options[index].kind),
           ),
+            if (options[index].kind == ServiceKind.peinture &&
+              paintingDetails != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            ClipRect(
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeInOutCubic,
+                alignment: Alignment.topCenter,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 190),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => SizeTransition(
+                    sizeFactor: animation,
+                    alignment: Alignment.topCenter,
+                    child: child,
+                  ),
+                  child: selectedServices.contains(ServiceKind.peinture)
+                      ? KeyedSubtree(
+                          key: const ValueKey('painting-details-open'),
+                          child: paintingDetails!,
+                        )
+                      : const SizedBox(
+                          key: ValueKey('painting-details-closed'),
+                        ),
+                ),
+              ),
+            ),
+          ],
           if (options[index].isExpandable) ...[
             const SizedBox(height: AppSpacing.sm),
             ClipRect(
@@ -48,8 +79,11 @@ class ServiceOptionsSection extends StatelessWidget {
                       : const Duration(milliseconds: 120),
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) =>
-                      FadeTransition(opacity: animation, child: child),
+                  transitionBuilder: (child, animation) => SizeTransition(
+                    sizeFactor: animation,
+                    alignment: Alignment.topCenter,
+                    child: child,
+                  ),
                   child: selectedServices.contains(options[index].kind)
                       ? _FilterTypeChoices(
                           key: const ValueKey('filter-choices-open'),

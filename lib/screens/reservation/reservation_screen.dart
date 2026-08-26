@@ -15,6 +15,7 @@ import '../../widgets/reservation/photo_upload_box.dart';
 import '../../widgets/reservation/reservation_bottom_bar.dart';
 import '../../widgets/reservation/segmented_toggle.dart';
 import '../../widgets/reservation/service_options_section.dart';
+import 'address_search_screen.dart';
 import 'reservation_summary_screen.dart';
 
 /// The Reservation form screen ("Réserver un nettoyage").
@@ -43,6 +44,8 @@ class _ReservationScreenState extends State<ReservationScreen> {
   Set<ServiceKind> _selectedServices = {ServiceKind.nettoyage};
   FilterType? _selectedFilterType;
   bool _showValidationWarnings = false;
+  bool _showPaintMeasurementWarnings = false;
+  bool _paintMeasurementsConfirmed = false;
 
   List<ServiceOption> _serviceOptions(AppLocalizations l10n) {
     final common = ServiceOption(
@@ -69,7 +72,6 @@ class _ReservationScreenState extends State<ReservationScreen> {
     ];
     if (_tankType == TankType.bacheAEau) {
       options.addAll([
-        
         ServiceOption(
           kind: ServiceKind.installationTampon,
           title: l10n.tamponService,
@@ -99,16 +101,20 @@ class _ReservationScreenState extends State<ReservationScreen> {
   }
 
   int get _estimatedPrice => ReservationPricing.calculateTotal(
-        tankType: _tankType,
-        capacity: _tankType == TankType.bacheAEau
-            ? _bacheCapacityController.text
-            : _capacity,
-        selectedServices: _selectedServices,
-        selectedFilterType: _selectedFilterType,
-        paintLength: _paintLengthController.text,
-        paintWidth: _paintWidthController.text,
-        paintHeight: _paintHeightController.text,
-      );
+    tankType: _tankType,
+    capacity: _tankType == TankType.bacheAEau
+        ? _bacheCapacityController.text
+        : _capacity,
+    selectedServices: _selectedServices,
+    selectedFilterType: _selectedFilterType,
+    paintLength: _paintMeasurementsConfirmed
+        ? _paintLengthController.text
+        : null,
+    paintWidth: _paintMeasurementsConfirmed ? _paintWidthController.text : null,
+    paintHeight: _paintMeasurementsConfirmed
+        ? _paintHeightController.text
+        : null,
+  );
 
   List<String> get _missingFields {
     final missing = <String>[];
@@ -132,7 +138,8 @@ class _ReservationScreenState extends State<ReservationScreen> {
     }
 
     if (_selectedServices.contains(ServiceKind.peinture) &&
-        (_paintLengthController.text.trim().isEmpty ||
+        (!_paintMeasurementsConfirmed ||
+            _paintLengthController.text.trim().isEmpty ||
             _paintWidthController.text.trim().isEmpty ||
             _paintHeightController.text.trim().isEmpty)) {
       missing.add('Dimensions de peinture requises');
@@ -143,8 +150,132 @@ class _ReservationScreenState extends State<ReservationScreen> {
 
   bool get _hasMissingFields => _missingFields.isNotEmpty;
 
-  void _useCurrentLocation() {
-    // TODO: hook up device geolocation + reverse geocoding later.
+  void _confirmPaintMeasurements() {
+    final hasAllMeasurements =
+        _paintLengthController.text.trim().isNotEmpty &&
+        _paintWidthController.text.trim().isNotEmpty &&
+        _paintHeightController.text.trim().isNotEmpty;
+
+    FocusScope.of(context).unfocus();
+    setState(() {
+      _paintMeasurementsConfirmed = hasAllMeasurements;
+      _showPaintMeasurementWarnings = !hasAllMeasurements;
+    });
+  }
+
+  void _onPaintMeasurementChanged() {
+    if (_paintMeasurementsConfirmed) {
+      setState(() => _paintMeasurementsConfirmed = false);
+    }
+  }
+
+  Widget _paintingDetails() {
+    final hasMissingMeasurement =
+        (_showValidationWarnings || _showPaintMeasurementWarnings) &&
+        (!_paintMeasurementsConfirmed ||
+            _paintLengthController.text.trim().isEmpty ||
+            _paintWidthController.text.trim().isEmpty ||
+            _paintHeightController.text.trim().isEmpty);
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(
+          color: hasMissingMeasurement
+              ? AppColors.statusCancelled
+              : AppColors.border,
+          width: 1.5,
+        ),
+        borderRadius: BorderRadius.circular(AppRadii.lg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Dimensions du revêtement',
+            style: AppTextStyles.formSectionLabel,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _MeasurementInput(
+                  controller: _paintLengthController,
+                  label: 'Longueur',
+                  hasError:
+                      (_showValidationWarnings ||
+                          _showPaintMeasurementWarnings) &&
+                      _paintLengthController.text.trim().isEmpty,
+                  onChanged: _onPaintMeasurementChanged,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _MeasurementInput(
+                  controller: _paintWidthController,
+                  label: 'Largeur',
+                  hasError:
+                      (_showValidationWarnings ||
+                          _showPaintMeasurementWarnings) &&
+                      _paintWidthController.text.trim().isEmpty,
+                  onChanged: _onPaintMeasurementChanged,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _MeasurementInput(
+                  controller: _paintHeightController,
+                  label: 'Hauteur',
+                  hasError:
+                      (_showValidationWarnings ||
+                          _showPaintMeasurementWarnings) &&
+                      _paintHeightController.text.trim().isEmpty,
+                  onChanged: _onPaintMeasurementChanged,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Align(
+            alignment: Alignment.centerRight,
+            child: FilledButton.icon(
+              onPressed: _confirmPaintMeasurements,
+              icon: Icon(
+                _paintMeasurementsConfirmed ? Icons.check_circle : Icons.check,
+                size: 16,
+              ),
+              label: Text(
+                _paintMeasurementsConfirmed ? 'Confirmé' : 'Confirmer',
+              ),
+              style: FilledButton.styleFrom(
+                backgroundColor: _paintMeasurementsConfirmed
+                    ? AppColors.statusConfirmed
+                    : AppColors.primary,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openAddressSearch() async {
+    final address = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) =>
+            AddressSearchScreen(initialAddress: _addressController.text),
+      ),
+    );
+
+    if (address != null && mounted) {
+      setState(() => _addressController.text = address);
+    }
   }
 
   bool _isLeaveDialogOpen = false;
@@ -273,15 +404,18 @@ class _ReservationScreenState extends State<ReservationScreen> {
                             label: l10n.addressLabel,
                             child: AddressField(
                               controller: _addressController,
-                              onUseCurrentLocation: _useCurrentLocation,
-                              hasError: _showValidationWarnings &&
+                              onTap: _openAddressSearch,
+                              hasError:
+                                  _showValidationWarnings &&
                                   _addressController.text.trim().isEmpty,
                             ),
                           ),
                           if (_showValidationWarnings &&
                               _addressController.text.trim().isEmpty)
                             Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.sm),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.sm,
+                              ),
                               child: Text(
                                 'Adresse requise',
                                 style: AppTextStyles.sectionHelperText.copyWith(
@@ -359,7 +493,8 @@ class _ReservationScreenState extends State<ReservationScreen> {
                               isTextField: _tankType == TankType.bacheAEau,
                               controller: _bacheCapacityController,
                               hintText: 'Exemple: 2 000',
-                              hasError: _showValidationWarnings &&
+                              hasError:
+                                  _showValidationWarnings &&
                                   _tankType == TankType.bacheAEau &&
                                   _bacheCapacityController.text.trim().isEmpty,
                               onSelected: (value) {
@@ -374,7 +509,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
                               _tankType == TankType.bacheAEau &&
                               _bacheCapacityController.text.trim().isEmpty)
                             Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.sm),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.sm,
+                              ),
                               child: Text(
                                 'Capacité requise',
                                 style: AppTextStyles.sectionHelperText.copyWith(
@@ -399,6 +536,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                 options: _serviceOptions(l10n),
                                 selectedServices: _selectedServices,
                                 selectedFilterType: _selectedFilterType,
+                                paintingDetails: _paintingDetails(),
                                 filterTypeLabels: {
                                   FilterType.simple: l10n.simpleFilter,
                                   FilterType.double: l10n.doubleFilter,
@@ -410,12 +548,18 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                     final next = {..._selectedServices};
                                     if (next.contains(kind)) {
                                       next.remove(kind);
+                                      if (kind == ServiceKind.peinture) {
+                                        _paintMeasurementsConfirmed = false;
+                                      }
                                       if (kind ==
                                           ServiceKind.installationFiltre) {
                                         _selectedFilterType = null;
                                       }
                                     } else {
                                       next.add(kind);
+                                      if (kind == ServiceKind.peinture) {
+                                        _paintMeasurementsConfirmed = false;
+                                      }
                                       if (kind ==
                                           ServiceKind.installationFiltre) {
                                         _selectedFilterType = FilterType.simple;
@@ -425,21 +569,23 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                     _showValidationWarnings = false;
                                   });
                                 },
-                                onFilterTypeChanged: (type) =>
-                                    setState(() {
-                                      _selectedFilterType = type;
-                                      _showValidationWarnings = false;
-                                    }),
+                                onFilterTypeChanged: (type) => setState(() {
+                                  _selectedFilterType = type;
+                                  _showValidationWarnings = false;
+                                }),
                               ),
                             ),
                           ),
                           if (_showValidationWarnings &&
                               (_selectedServices.isEmpty ||
                                   (_selectedServices.contains(
-                                          ServiceKind.installationFiltre) &&
+                                        ServiceKind.installationFiltre,
+                                      ) &&
                                       _selectedFilterType == null)))
                             Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.sm),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.sm,
+                              ),
                               child: Text(
                                 _selectedServices.isEmpty
                                     ? 'Sélectionnez au moins un service'
@@ -449,88 +595,18 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                 ),
                               ),
                             ),
-                          if (_selectedServices.contains(ServiceKind.peinture))
-                            Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.md),
-                              child: Container(
-                                padding: const EdgeInsets.all(AppSpacing.lg),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surface,
-                                  border: Border.all(
-                                    color: _showValidationWarnings &&
-                                            (_paintLengthController.text
-                                                        .trim()
-                                                        .isEmpty ||
-                                                    _paintWidthController.text
-                                                        .trim()
-                                                        .isEmpty ||
-                                                    _paintHeightController.text
-                                                        .trim()
-                                                        .isEmpty)
-                                        ? AppColors.statusCancelled
-                                        : AppColors.border,
-                                    width: 1.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadii.lg,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Text(
-                                      'Dimensions du revêtement',
-                                      style: AppTextStyles.formSectionLabel,
-                                    ),
-                                    const SizedBox(height: AppSpacing.md),
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: _MeasurementInput(
-                                            controller: _paintLengthController,
-                                            label: 'Longueur (m)',
-                                            hasError: _showValidationWarnings &&
-                                                _paintLengthController.text
-                                                    .trim()
-                                                    .isEmpty,
-                                          ),
-                                        ),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        Expanded(
-                                          child: _MeasurementInput(
-                                            controller: _paintWidthController,
-                                            label: 'Largeur (m)',
-                                            hasError: _showValidationWarnings &&
-                                                _paintWidthController.text
-                                                    .trim()
-                                                    .isEmpty,
-                                          ),
-                                        ),
-                                        const SizedBox(width: AppSpacing.sm),
-                                        Expanded(
-                                          child: _MeasurementInput(
-                                            controller: _paintHeightController,
-                                            label: 'Hauteur (m)',
-                                            hasError: _showValidationWarnings &&
-                                                _paintHeightController.text
-                                                    .trim()
-                                                    .isEmpty,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
                           if (_showValidationWarnings &&
-                              _selectedServices.contains(ServiceKind.peinture) &&
-                              (_paintLengthController.text.trim().isEmpty ||
+                              _selectedServices.contains(
+                                ServiceKind.peinture,
+                              ) &&
+                              (!_paintMeasurementsConfirmed ||
+                                  _paintLengthController.text.trim().isEmpty ||
                                   _paintWidthController.text.trim().isEmpty ||
                                   _paintHeightController.text.trim().isEmpty))
                             Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.sm),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.sm,
+                              ),
                               child: Text(
                                 'Dimensions de peinture requises',
                                 style: AppTextStyles.sectionHelperText.copyWith(
@@ -598,7 +674,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
                           vertical: AppSpacing.md,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.statusCancelled.withValues(alpha: 0.08),
+                          color: AppColors.statusCancelled.withValues(
+                            alpha: 0.08,
+                          ),
                           borderRadius: BorderRadius.circular(AppRadii.lg),
                           border: Border.all(
                             color: AppColors.statusCancelled,
@@ -633,27 +711,55 @@ class _ReservationScreenState extends State<ReservationScreen> {
   }
 }
 
-class _MeasurementInput extends StatelessWidget {
+class _MeasurementInput extends StatefulWidget {
   final TextEditingController controller;
   final String label;
   final bool hasError;
+  final VoidCallback onChanged;
 
   const _MeasurementInput({
     required this.controller,
     required this.label,
     required this.hasError,
+    required this.onChanged,
   });
+
+  @override
+  State<_MeasurementInput> createState() => _MeasurementInputState();
+}
+
+class _MeasurementInputState extends State<_MeasurementInput> {
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode = FocusNode()..addListener(_onFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChanged)
+      ..dispose();
+    super.dispose();
+  }
+
+  void _onFocusChanged() => setState(() {});
 
   @override
   Widget build(BuildContext context) {
     return TextField(
-      controller: controller,
-      onChanged: (_) => FocusScope.of(context).unfocus(),
+      controller: widget.controller,
+      focusNode: _focusNode,
+      onChanged: (_) => widget.onChanged(),
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       style: AppTextStyles.inputText,
       decoration: InputDecoration(
-        hintText: label,
+        hintText: widget.label,
         hintStyle: AppTextStyles.inputPlaceholder,
+        suffixText: _focusNode.hasFocus ? 'm' : null,
+        suffixStyle: AppTextStyles.inputText,
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
@@ -663,14 +769,18 @@ class _MeasurementInput extends StatelessWidget {
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
           borderSide: BorderSide(
-            color: hasError ? AppColors.statusCancelled : AppColors.border,
+            color: widget.hasError
+                ? AppColors.statusCancelled
+                : AppColors.border,
             width: 1.5,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppRadii.lg),
           borderSide: BorderSide(
-            color: hasError ? AppColors.statusCancelled : AppColors.primary,
+            color: widget.hasError
+                ? AppColors.statusCancelled
+                : AppColors.primary,
             width: 1.5,
           ),
         ),

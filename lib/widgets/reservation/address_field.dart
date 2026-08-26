@@ -4,17 +4,16 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
 
-/// The "Adresse" field: a text input with a pin icon, plus an outlined
-/// "Utiliser ma position actuelle" button underneath.
+/// A read-only address field that opens the address search screen.
 class AddressField extends StatefulWidget {
   final TextEditingController controller;
-  final VoidCallback? onUseCurrentLocation;
+  final VoidCallback? onTap;
   final bool hasError;
 
   const AddressField({
     super.key,
     required this.controller,
-    this.onUseCurrentLocation,
+    this.onTap,
     this.hasError = false,
   });
 
@@ -60,8 +59,8 @@ class _AddressFieldState extends State<AddressField> {
               color: widget.hasError
                   ? AppColors.statusCancelled
                   : _focusNode.hasFocus
-                      ? AppColors.primary
-                      : AppColors.border,
+                  ? AppColors.primary
+                  : AppColors.border,
               width: 1.5,
             ),
             borderRadius: BorderRadius.circular(AppRadii.lg),
@@ -78,8 +77,8 @@ class _AddressFieldState extends State<AddressField> {
                 child: TextField(
                   controller: widget.controller,
                   focusNode: _focusNode,
-                  onTapOutside: (_) =>
-                      FocusManager.instance.primaryFocus?.unfocus(),
+                  readOnly: true,
+                  onTap: widget.onTap,
                   style: AppTextStyles.inputText,
                   decoration: InputDecoration(
                     hintText: l10n.addressPlaceholder,
@@ -91,37 +90,6 @@ class _AddressFieldState extends State<AddressField> {
                 ),
               ),
             ],
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadii.lg),
-          child: InkWell(
-            onTap: widget.onUseCurrentLocation,
-            borderRadius: BorderRadius.circular(AppRadii.lg),
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.primary, width: 1.5),
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.near_me_outlined,
-                    size: 13,
-                    color: AppColors.primary,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    l10n.useCurrentLocation,
-                    style: AppTextStyles.outlineButtonLabel,
-                  ),
-                ],
-              ),
-            ),
           ),
         ),
       ],

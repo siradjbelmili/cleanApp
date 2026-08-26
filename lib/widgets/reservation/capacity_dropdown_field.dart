@@ -83,7 +83,6 @@ class CapacityDropdownField extends StatelessWidget {
       return TextField(
         controller: controller,
         onChanged: onSelected,
-        onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
         style: AppTextStyles.inputText,
         keyboardType: TextInputType.text,
         decoration: InputDecoration(
