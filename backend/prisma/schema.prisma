@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────
+
+enum UserRole {
+  CLIENT
+  WORKER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum TankType {
+  CITERNE
+  BACHE_A_EAU
+}
+
+enum TankOrientation {
+  VERTICALE
+  HORIZONTALE
+}
+
+enum FilterType {
+  SIMPLE
+  DOUBLE
+  TRIPLE
+}
+
+/// The four user-facing reservation statuses. Do not add more — internal
+/// events/sub-states belong on WorkerRequest or as future audit records,
+/// not here.
+enum ReservationStatus {
+  EN_RECHERCHE
+  CONFIRMEE
+  TERMINEE
+  ANNULEE
+}
+
+/// Internal lifecycle of a single worker's request for a reservation.
+/// Not shown to clients; a reservation's own status is derived separately.
+enum WorkerRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+/// Distinguishes the three distinct photo moments in the product flow:
+/// client-submitted photos at booking time, and the worker's before/after
+/// photos at job execution.
+enum PhotoType {
+  RESERVATION
+  BEFORE
+  AFTER
+}
+
+/// How a reservation's location was captured. Kept flexible since the
+/// Flutter UX for this isn't finalized yet (text search today, current
+/// location and/or map pin later).
+enum LocationSource {
+  MANUAL_ADDRESS
+  CURRENT_LOCATION
+  MAP_PIN
+}
+
+enum OtpPurpose {
+  LOGIN
+}
+
+// ─── Reference data ─────────────────────────────────────────────────────
+
+/// Algeria's 58 wilayas. Kept as a table (not a hardcoded enum) so the
+/// list can be corrected/extended without a schema migration, and so we
+/// can store localized names alongside the app's fr/ar/en localization.
+model Wilaya {
+  id     Int    @id @default(autoincrement())
+  code   String @unique
+  nameFr String
+  nameAr String
+  nameEn String
+
+  workerProfiles WorkerProfile[]
+  reservations   Reservation[]
+
+  @@index([nameFr])
+}
+
+/// A selectable cleaning service. Configurable instead of hardcoded, per
+/// product requirements — though the actual price *formula* for each
+/// service (especially NETTOYAGE's tank-dependent tiers, and PEINTURE's
+/// dimension-based rate) lives in application code, mirroring the
+/// existing Flutter logic exactly. flatPrice/unitRate below cover the
+/// services with simple, configurable pricing (FILTRE/POMPE/TAMPON/
+/// PEINTURE); NETTOYAGE leaves both null since its price depends on
+/// tank type + capacity, not a flat/unit rate.
+model CleaningService {
+  id        String  @id @default(uuid())
+  key       String  @unique
+  name      String
+  flatPrice Int?
+  unitRate  Int?
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  reservationServices ReservationCleaningService[]
+}
+
+// ─── Core domain ─────────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  phone     String   @unique
+  role      UserRole
+  fullName  String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workerProfile        WorkerProfile?
+  reservationsAsClient Reservation[]      @relation("ClientReservations")
+  reservationsAsWorker Reservation[]      @relation("WorkerReservations")
+  workerRequests       WorkerRequest[]
+  ratingsGiven         Rating[]           @relation("ClientRatings")
+  ratingsReceived      Rating[]           @relation("WorkerRatings")
+  uploadedPhotos       ReservationPhoto[]
+  sessions             Session[]
+
+  @@index([role])
+}
+
+model OtpChallenge {
+  id            String    @id @default(uuid())
+  phone         String
+  purpose       OtpPurpose
+  codeHash      String
+  salt          String
+  expiresAt     DateTime
+  attempts      Int       @default(0)
+  maxAttempts   Int
+  consumedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  lastSentAt    DateTime
+  requestIpHash String?
+  deviceHash    String?
+
+  @@index([phone, purpose, createdAt])
+  @@index([expiresAt])
+}
+
+model Session {
+  id           String    @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id])
+  refreshHash  String    @unique
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime
+  lastUsedAt   DateTime?
+  revokedAt    DateTime?
+  replacedById String?
+  deviceHash   String?
+  userAgent    String?
+  ipHash       String?
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model WorkerProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  wilayaId    Int
+  wilaya      Wilaya   @relation(fields: [wilayaId], references: [id])
+  isVerified  Boolean  @default(false)
+  isAvailable Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([wilayaId, isVerified, isAvailable])
+}
+
+model Reservation {
+  id       String  @id @default(uuid())
+  clientId String
+  client   User    @relation("ClientReservations", fields: [clientId], references: [id])
+  workerId String?
+  worker   User?   @relation("WorkerReservations", fields: [workerId], references: [id])
+
+  // Tank info — embedded directly (no reusable Tank entity), matching
+  // the current UI, which always captures this fresh per reservation.
+  tankType        TankType
+  tankOrientation TankOrientation? // only meaningful for CITERNE
+  capacityLabel   String // as selected/typed in the UI, e.g. "1 500 - 5 000 L" or a raw liters value for BACHE_A_EAU
+  capacityLiters  Int // parsed server-side from capacityLabel using the same rule as the Flutter app; never trusted from the client directly
+
+  // Optional service sub-selections (kept on Reservation, not the join
+  // table, since each reservation only ever has one of each — matches
+  // the single-controller-set state model already in the Flutter form).
+  filterType  FilterType? // selected only — does not currently affect price, matching Flutter's existing behavior
+  paintLength Decimal?    @db.Decimal(6, 2)
+  paintWidth  Decimal?    @db.Decimal(6, 2)
+  paintHeight Decimal?    @db.Decimal(6, 2)
+
+  // Location — kept flexible for a future map/current-location UX.
+  address        String
+  latitude       Decimal?       @db.Decimal(9, 6)
+  longitude      Decimal?       @db.Decimal(9, 6)
+  locationSource LocationSource @default(MANUAL_ADDRESS)
+  wilayaId       Int
+  wilaya         Wilaya         @relation(fields: [wilayaId], references: [id])
+
+  additionalInfo String?
+  price          Int // server-calculated total, authoritative — never trusted from the client
+  status         ReservationStatus @default(EN_RECHERCHE)
+  scheduledAt    DateTime?
+  cancelReason   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  services       ReservationCleaningService[]
+  photos         ReservationPhoto[]
+  workerRequests WorkerRequest[]
+  rating         Rating?
+
+  @@index([clientId])
+  @@index([workerId])
+  @@index([status, wilayaId])
+}
+
+model ReservationCleaningService {
+  reservationId  String
+  reservation    Reservation     @relation(fields: [reservationId], references: [id])
+  serviceId      String
+  service        CleaningService @relation(fields: [serviceId], references: [id])
+  priceAtBooking Int // snapshot of this service's contribution to the total at booking time
+
+  @@id([reservationId, serviceId])
+}
+
+/// Client-submitted tank photos (required at booking) and worker
+/// before/after photos (required for job completion). The "required"
+/// rule itself (at least one photo of the relevant type) is enforced at
+/// the API layer, not as a database constraint.
+model ReservationPhoto {
+  id            String      @id @default(uuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  uploadedById  String
+  uploadedBy    User        @relation(fields: [uploadedById], references: [id])
+  type          PhotoType
+  storageKey    String // generated storage reference — never a raw client-supplied filename
+  createdAt     DateTime    @default(now())
+
+  @@index([reservationId, type])
+}
+
+/// Tracks each individual worker's request lifecycle for a reservation.
+/// Deliberately separate from Reservation.status (see enum comment).
+model WorkerRequest {
+  id            String              @id @default(uuid())
+  reservationId String
+  reservation   Reservation         @relation(fields: [reservationId], references: [id])
+  workerId      String
+  worker        User                @relation(fields: [workerId], references: [id])
+  status        WorkerRequestStatus @default(PENDING)
+  createdAt     DateTime            @default(now())
+  respondedAt   DateTime?
+
+  @@unique([reservationId, workerId])
+  @@index([workerId, status])
+}
+
+model Rating {
+  id            String      @id @default(uuid())
+  reservationId String      @unique
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  clientId      String
+  client        User        @relation("ClientRatings", fields: [clientId], references: [id])
+  workerId      String
+  worker        User        @relation("WorkerRatings", fields: [workerId], references: [id])
+  score         Int
+  comment       String?
+  createdAt     DateTime    @default(now())
+}
