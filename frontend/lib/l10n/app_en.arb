@@ -71,7 +71,7 @@
   "legalAnd": " et notre ",
   "legalPrivacy": "Politique de confidentialité",
   "otpTitle": "Vérification du numéro",
-  "otpSubtitlePrefix": "Entrez le code à 4 chiffres envoyé au",
+  "otpSubtitlePrefix": "Enter the 6-digit code sent to",
   "confirmButton": "Confirmer",
   "resendPrompt": "Vous n'avez pas reçu le code ?",
   "resendCode": "Renvoyer le code",
@@ -95,5 +95,67 @@
   "confirmationBodyLine1": "Our team is currently looking for the most suitable provider for your request.",
   "confirmationBodyLine2": "You will receive a notification as soon as your reservation is handled.",
   "confirmationTrackButton": "Track my reservation",
-  "confirmationHomeButton": "Back to home"
+  "confirmationHomeButton": "Back to home",
+  "reservationsTitle": "My reservations",
+  "@reservationsTitle": {"description": "Title of the Reservations history screen header."},
+  "reservationsCount": "{count} reservations",
+  "@reservationsCount": {
+    "description": "Reservation count badge in the reservations header.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "reservationFilterToutes": "All",
+  "@reservationFilterToutes": {"description": "Filter chip: all reservations."},
+  "reservationFilterEnRecherche": "Searching",
+  "@reservationFilterEnRecherche": {"description": "Filter chip: searching."},
+  "reservationFilterConfirmees": "Confirmed",
+  "@reservationFilterConfirmees": {"description": "Filter chip: confirmed."},
+  "reservationFilterTerminees": "Completed",
+  "@reservationFilterTerminees": {"description": "Filter chip: completed."},
+  "reservationFilterAnnulees": "Cancelled",
+  "@reservationFilterAnnulees": {"description": "Filter chip: cancelled."},
+  "reservationStatusSearching": "Searching",
+  "@reservationStatusSearching": {"description": "Status badge: searching."},
+  "reservationStatusConfirmed": "Confirmed",
+  "@reservationStatusConfirmed": {"description": "Status badge: confirmed."},
+  "reservationStatusCompleted": "Completed",
+  "@reservationStatusCompleted": {"description": "Status badge: completed."},
+  "reservationStatusCancelled": "Cancelled",
+  "@reservationStatusCancelled": {"description": "Status badge: cancelled."},
+  "profileHello": "Hello,",
+  "@profileHello": {"description": "Greeting line at the top of the Profile screen."},
+  "profilePersonalInfo": "Personal information",
+  "@profilePersonalInfo": {"description": "Profile menu item: personal information."},
+  "profileLanguage": "Language",
+  "@profileLanguage": {"description": "Profile menu item: language selection."},
+  "profileAccountTitle": "My account",
+  "@profileAccountTitle": {"description": "Section title for account-related menu items."},
+  "profileMyReservations": "My reservations",
+  "@profileMyReservations": {"description": "Profile menu item: my reservations."},
+  "profileSettings": "Settings",
+  "@profileSettings": {"description": "Profile menu item: settings."},
+  "profileHelp": "Help",
+  "@profileHelp": {"description": "Profile menu item: help."},
+  "profileAbout": "About",
+  "@profileAbout": {"description": "Profile menu item: about."},
+  "profileLogout": "Log out",
+  "@profileLogout": {"description": "Profile button: log out of the account."},
+  "profileVersion": "Version {version}",
+  "@profileVersion": {
+    "description": "App version label at the bottom of the Profile screen.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "reservationScheduledCleaning": "Scheduled cleaning",
+  "@reservationScheduledCleaning": {"description": "Label preceding the scheduled cleaning date/time on a confirmed reservation."},
+  "reservationCleanedOn": "Cleaned on",
+  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."}
 }

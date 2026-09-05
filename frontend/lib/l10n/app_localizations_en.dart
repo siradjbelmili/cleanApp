@@ -224,7 +224,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get otpTitle => 'Vérification du numéro';
 
   @override
-  String get otpSubtitlePrefix => 'Entrez le code à 4 chiffres envoyé au';
+  String get otpSubtitlePrefix => 'Enter the 6-digit code sent to';
 
   @override
   String get confirmButton => 'Confirmer';
@@ -299,4 +299,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirmationHomeButton => 'Back to home';
+
+  @override
+  String get reservationsTitle => 'My reservations';
+
+  @override
+  String reservationsCount(int count) {
+    return '$count reservations';
+  }
+
+  @override
+  String get reservationFilterToutes => 'All';
+
+  @override
+  String get reservationFilterEnRecherche => 'Searching';
+
+  @override
+  String get reservationFilterConfirmees => 'Confirmed';
+
+  @override
+  String get reservationFilterTerminees => 'Completed';
+
+  @override
+  String get reservationFilterAnnulees => 'Cancelled';
+
+  @override
+  String get reservationStatusSearching => 'Searching';
+
+  @override
+  String get reservationStatusConfirmed => 'Confirmed';
+
+  @override
+  String get reservationStatusCompleted => 'Completed';
+
+  @override
+  String get reservationStatusCancelled => 'Cancelled';
+
+  @override
+  String get profileHello => 'Hello,';
+
+  @override
+  String get profilePersonalInfo => 'Personal information';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileAccountTitle => 'My account';
+
+  @override
+  String get profileMyReservations => 'My reservations';
+
+  @override
+  String get profileSettings => 'Settings';
+
+  @override
+  String get profileHelp => 'Help';
+
+  @override
+  String get profileAbout => 'About';
+
+  @override
+  String get profileLogout => 'Log out';
+
+  @override
+  String profileVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get reservationScheduledCleaning => 'Scheduled cleaning';
+
+  @override
+  String get reservationCleanedOn => 'Cleaned on';
 }

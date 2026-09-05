@@ -6,6 +6,7 @@ import '../theme/app_text_styles.dart';
 import '../widgets/auth/app_logo_badge.dart';
 import '../widgets/auth/legal_footer_text.dart';
 import '../widgets/auth/phone_number_field.dart';
+import '../services/auth_api_service.dart';
 import 'otp_verification_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
@@ -18,6 +19,8 @@ class WelcomeScreen extends StatefulWidget {
 class _WelcomeScreenState extends State<WelcomeScreen> {
   final _phoneController = TextEditingController();
   bool _legalAccepted = false;
+  bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -25,15 +28,57 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     super.dispose();
   }
 
-  void _onContinue() {
-    if (!_legalAccepted) return;
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) =>
-            OtpVerificationScreen(phoneNumber: _phoneController.text),
-      ),
-    );
+  Future<void> _onContinue() async {
+    if (!_legalAccepted || _isLoading) return;
+
+    final rawPhone = _phoneController.text.trim();
+    final digitsOnly = rawPhone.replaceAll(RegExp(r'\s'), '');
+
+    if (digitsOnly.length != 9) {
+      setState(() {
+        _errorMessage = 'Veuillez entrer un numéro de téléphone valide.';
+      });
+      return;
+    }
+
+    final normalizedPhone = '+213$digitsOnly';
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final otpResult = await AuthApiService().requestOtp(normalizedPhone);
+      if (!mounted) return;
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => OtpVerificationScreen(
+            phoneNumber: normalizedPhone,
+            challengeId: otpResult.challengeId,
+            resendCooldownSeconds: otpResult.resendCooldownSeconds,
+          ),
+        ),
+      );
+    } on AuthApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
@@ -79,6 +124,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     PhoneNumberField(controller: _phoneController),
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        _errorMessage!,
+                        style: AppTextStyles.authSubtitle.copyWith(
+                          color: AppColors.statusCancelled,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.lg),
                     Container(
                       decoration: BoxDecoration(
@@ -92,22 +147,33 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         ],
                       ),
                       child: Material(
-                        color: _legalAccepted
+                        color: _legalAccepted && !_isLoading
                             ? AppColors.primary
                             : AppColors.disabledPrimary,
                         borderRadius: BorderRadius.circular(AppRadii.lg),
                         child: InkWell(
-                          onTap: _legalAccepted ? _onContinue : null,
+                          onTap: _legalAccepted && !_isLoading
+                              ? _onContinue
+                              : null,
                           borderRadius: BorderRadius.circular(AppRadii.lg),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               vertical: AppSpacing.md,
                             ),
-                            child: Text(
-                              l10n.continueButton,
-                              textAlign: TextAlign.center,
-                              style: AppTextStyles.continueButtonLabel,
-                            ),
+                            child: _isLoading
+                                ? const SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.onPrimary,
+                                    ),
+                                  )
+                                : Text(
+                                    l10n.continueButton,
+                                    textAlign: TextAlign.center,
+                                    style: AppTextStyles.continueButtonLabel,
+                                  ),
                           ),
                         ),
                       ),

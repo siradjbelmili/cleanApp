@@ -225,7 +225,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get otpTitle => 'Vérification du numéro';
 
   @override
-  String get otpSubtitlePrefix => 'Entrez le code à 4 chiffres envoyé au';
+  String get otpSubtitlePrefix => 'Entrez le code à 6 chiffres envoyé au';
 
   @override
   String get confirmButton => 'Confirmer';
@@ -301,4 +301,77 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get confirmationHomeButton => 'Retour à l\'accueil';
+
+  @override
+  String get reservationsTitle => 'Mes réservations';
+
+  @override
+  String reservationsCount(int count) {
+    return '$count réservations';
+  }
+
+  @override
+  String get reservationFilterToutes => 'Toutes';
+
+  @override
+  String get reservationFilterEnRecherche => 'En recherche';
+
+  @override
+  String get reservationFilterConfirmees => 'Confirmées';
+
+  @override
+  String get reservationFilterTerminees => 'Terminées';
+
+  @override
+  String get reservationFilterAnnulees => 'Annulées';
+
+  @override
+  String get reservationStatusSearching => 'En recherche';
+
+  @override
+  String get reservationStatusConfirmed => 'Confirmée';
+
+  @override
+  String get reservationStatusCompleted => 'Terminée';
+
+  @override
+  String get reservationStatusCancelled => 'Annulée';
+
+  @override
+  String get profileHello => 'Bonjour,';
+
+  @override
+  String get profilePersonalInfo => 'Informations personnelles';
+
+  @override
+  String get profileLanguage => 'Langue';
+
+  @override
+  String get profileAccountTitle => 'Mon compte';
+
+  @override
+  String get profileMyReservations => 'Mes réservations';
+
+  @override
+  String get profileSettings => 'Paramètres';
+
+  @override
+  String get profileHelp => 'Aide';
+
+  @override
+  String get profileAbout => 'À propos';
+
+  @override
+  String get profileLogout => 'Déconnexion';
+
+  @override
+  String profileVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get reservationScheduledCleaning => 'Nettoyage prévu';
+
+  @override
+  String get reservationCleanedOn => 'Nettoyé le';
 }

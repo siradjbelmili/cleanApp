@@ -14,80 +14,55 @@ class OtpCodeInput extends StatefulWidget {
 }
 
 class _OtpCodeInputState extends State<OtpCodeInput> {
-  static const _digitCount = 4;
+  static const _digitCount = 6;
 
-  final _controllers = List.generate(
-    _digitCount,
-    (_) => TextEditingController(),
-  );
-  final _focusNodes = List.generate(_digitCount, (_) => FocusNode());
+  final _controller = TextEditingController();
+  final _focusNode = FocusNode();
 
   @override
   void dispose() {
-    for (final controller in _controllers) {
-      controller.dispose();
-    }
-    for (final node in _focusNodes) {
-      node.dispose();
-    }
+    _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
-  }
-
-  void _handleChanged(int index, String value) {
-    if (value.isNotEmpty && index < _digitCount - 1) {
-      _focusNodes[index + 1].requestFocus();
-    }
-    if (value.isEmpty && index > 0) {
-      _focusNodes[index - 1].requestFocus();
-    }
-    widget.onChanged(_controllers.map((controller) => controller.text).join());
   }
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(_digitCount, (index) {
-        return Padding(
-          padding: EdgeInsets.only(
-            right: index == _digitCount - 1 ? 0 : AppSpacing.md,
-          ),
-          child: SizedBox(
-            width: 52,
-            height: 52,
-            child: TextField(
-              controller: _controllers[index],
-              focusNode: _focusNodes[index],
-              textAlign: TextAlign.center,
-              keyboardType: TextInputType.number,
-              maxLength: 1,
-              style: AppTextStyles.otpDigit,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              decoration: InputDecoration(
-                counterText: '',
-                filled: true,
-                fillColor: AppColors.background,
-                contentPadding: EdgeInsets.zero,
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.md),
-                  borderSide: const BorderSide(
-                    color: AppColors.border,
-                    width: 1.5,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(AppRadii.md),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 2,
-                  ),
-                ),
-              ),
-              onChanged: (value) => _handleChanged(index, value),
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focusNode,
+        textAlign: TextAlign.center,
+        keyboardType: TextInputType.number,
+        style: AppTextStyles.otpDigit,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(_digitCount),
+        ],
+        decoration: InputDecoration(
+          counterText: '',
+          filled: true,
+          fillColor: AppColors.background,
+          contentPadding: EdgeInsets.zero,
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            borderSide: const BorderSide(
+              color: AppColors.border,
+              width: 1.5,
             ),
           ),
-        );
-      }),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppRadii.md),
+            borderSide: const BorderSide(
+              color: AppColors.primary,
+              width: 2,
+            ),
+          ),
+        ),
+        onChanged: widget.onChanged,
+      ),
     );
   }
 }

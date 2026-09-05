@@ -1,10 +1,15 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
+import '../services/auth_api_service.dart';
+import '../services/auth_state.dart';
+import '../services/token_storage.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../widgets/auth/app_logo_badge.dart';
 import 'welcome_screen.dart';
+import 'home/home_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -17,12 +22,37 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
-      if (!mounted) return;
+    _restoreOrContinue();
+  }
+
+  Future<void> _restoreOrContinue() async {
+    await Future.delayed(const Duration(seconds: 2));
+
+    if (!mounted) return;
+
+    final authState = AuthState(
+      tokenStorage: SecureTokenStorage(),
+      apiService: AuthApiService(),
+    );
+
+    final session = await authState.restoreSession();
+
+    if (!mounted) return;
+
+    if (session != null && session.fullName != null) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (context) => HomeScreen(
+            userName: session.fullName!,
+            accessToken: session.tokens.accessToken,
+          ),
+        ),
+      );
+    } else {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => const WelcomeScreen()),
       );
-    });
+    }
   }
 
   @override

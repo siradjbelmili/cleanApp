@@ -35,7 +35,7 @@ class ServiceOptionsSection extends StatelessWidget {
             isSelected: selectedServices.contains(options[index].kind),
             onTap: () => onServiceChanged(options[index].kind),
           ),
-            if (options[index].kind == ServiceKind.peinture &&
+          if (options[index].kind == ServiceKind.peinture &&
               paintingDetails != null) ...[
             const SizedBox(height: AppSpacing.sm),
             ClipRect(

@@ -4,35 +4,51 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../services/auth_api_service.dart';
+import '../services/token_storage.dart';
 import '../widgets/auth/app_logo_badge.dart';
 import '../widgets/auth/help_footer.dart';
 import '../widgets/auth/otp_code_input.dart';
+import 'home/home_screen.dart';
 import 'name_screen.dart';
 
 class OtpVerificationScreen extends StatefulWidget {
   final String phoneNumber;
+  final String challengeId;
+  final int resendCooldownSeconds;
 
-  const OtpVerificationScreen({super.key, required this.phoneNumber});
+  const OtpVerificationScreen({
+    super.key,
+    required this.phoneNumber,
+    required this.challengeId,
+    this.resendCooldownSeconds = 60,
+  });
 
   @override
   State<OtpVerificationScreen> createState() => _OtpVerificationScreenState();
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  static const _resendSeconds = 30;
+  late String _challengeId;
+  late int _resendCooldownSeconds;
 
   String _code = '';
-  final ValueNotifier<int> _secondsLeft = ValueNotifier(_resendSeconds);
+  bool _isLoading = false;
+  bool _isResending = false;
+  String? _errorMessage;
+  final ValueNotifier<int> _secondsLeft = ValueNotifier(0);
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
+    _challengeId = widget.challengeId;
+    _resendCooldownSeconds = widget.resendCooldownSeconds;
     _startResendTimer();
   }
 
   void _startResendTimer() {
-    _secondsLeft.value = _resendSeconds;
+    _secondsLeft.value = _resendCooldownSeconds;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsLeft.value == 0) {
@@ -50,19 +66,102 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     super.dispose();
   }
 
-  bool get _isCodeComplete => _code.length == 4;
+  bool get _isCodeComplete => _code.length == 6;
 
-  void _onConfirm() {
-    if (!_isCodeComplete) return;
+  Future<void> _onConfirm() async {
+    if (!_isCodeComplete || _isLoading) return;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const NameScreen()),
-    );
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final result = await AuthApiService().verifyOtp(
+        phone: widget.phoneNumber,
+        challengeId: _challengeId,
+        code: _code,
+      );
+
+      await SecureTokenStorage().savePhone(widget.phoneNumber);
+
+      if (!mounted) return;
+
+      switch (result) {
+        case VerifyOtpAuthenticated(:final tokens, :final userName):
+          await SecureTokenStorage().saveTokens(tokens);
+          if (!mounted) return;
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => HomeScreen(
+                userName: userName ?? '',
+                accessToken: tokens.accessToken,
+              ),
+            ),
+          );
+        case VerifyOtpNeedsRegistration(:final registrationProof):
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => NameScreen(
+                phoneNumber: widget.phoneNumber,
+                registrationProof: registrationProof,
+              ),
+            ),
+          );
+      }
+    } on AuthApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
-  void _onResend() {
-    if (_secondsLeft.value > 0) return;
-    _startResendTimer();
+  Future<void> _onResend() async {
+    if (_isResending || _secondsLeft.value > 0) return;
+
+    setState(() {
+      _isResending = true;
+      _errorMessage = null;
+    });
+
+    try {
+      final result = await AuthApiService().requestOtp(widget.phoneNumber);
+      if (!mounted) return;
+      setState(() {
+        _challengeId = result.challengeId;
+        _code = '';
+        _resendCooldownSeconds = result.resendCooldownSeconds;
+      });
+      _startResendTimer();
+    } on AuthApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = error.message;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isResending = false;
+        });
+      }
+    }
   }
 
   String _formattedTime(int totalSeconds) {
@@ -156,6 +255,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                             child: Column(
                               children: [
                                 OtpCodeInput(
+                                  key: ValueKey(_challengeId),
                                   onChanged: (code) {
                                     final wasComplete = _isCodeComplete;
                                     _code = code;
@@ -164,16 +264,28 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                     }
                                   },
                                 ),
+                                if (_errorMessage != null) ...[
+                                  const SizedBox(height: AppSpacing.sm),
+                                  Text(
+                                    _errorMessage!,
+                                    style: AppTextStyles.authSubtitle.copyWith(
+                                      color: AppColors.statusCancelled,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                                 const SizedBox(height: AppSpacing.lg),
                                 Material(
-                                  color: _isCodeComplete
+                                  color: _isCodeComplete && !_isLoading
                                       ? AppColors.primary
                                       : AppColors.disabledPrimary,
                                   borderRadius: BorderRadius.circular(
                                     AppRadii.lg,
                                   ),
                                   child: InkWell(
-                                    onTap: _isCodeComplete ? _onConfirm : null,
+                                    onTap: _isCodeComplete && !_isLoading
+                                        ? _onConfirm
+                                        : null,
                                     borderRadius: BorderRadius.circular(
                                       AppRadii.lg,
                                     ),
@@ -183,12 +295,23 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                         padding: const EdgeInsets.symmetric(
                                           vertical: AppSpacing.md,
                                         ),
-                                        child: Text(
-                                          l10n.confirmButton,
-                                          textAlign: TextAlign.center,
-                                          style:
-                                              AppTextStyles.continueButtonLabel,
-                                        ),
+                                        child: _isLoading
+                                            ? const SizedBox(
+                                                height: 20,
+                                                width: 20,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color:
+                                                          AppColors.onPrimary,
+                                                    ),
+                                              )
+                                            : Text(
+                                                l10n.confirmButton,
+                                                textAlign: TextAlign.center,
+                                                style: AppTextStyles
+                                                    .continueButtonLabel,
+                                              ),
                                       ),
                                     ),
                                   ),
@@ -197,6 +320,8 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                 ValueListenableBuilder<int>(
                                   valueListenable: _secondsLeft,
                                   builder: (context, secondsLeft, child) {
+                                    final resendDisabled =
+                                        _isResending || secondsLeft > 0;
                                     return Column(
                                       children: [
                                         Text(
@@ -205,15 +330,28 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                                         ),
                                         const SizedBox(height: 2),
                                         GestureDetector(
-                                          onTap: _onResend,
-                                          child: Text(
-                                            secondsLeft > 0
-                                                ? '${l10n.resendCode}   ${_formattedTime(secondsLeft)}'
-                                                : l10n.resendCode,
-                                            style: secondsLeft > 0
-                                                ? AppTextStyles.resendTimer
-                                                : AppTextStyles.resendActive,
-                                          ),
+                                          onTap: resendDisabled
+                                              ? null
+                                              : _onResend,
+                                          child: _isResending
+                                              ? const SizedBox(
+                                                  height: 14,
+                                                  width: 14,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                        strokeWidth: 2,
+                                                      ),
+                                                )
+                                              : Text(
+                                                  secondsLeft > 0
+                                                      ? '${l10n.resendCode}   ${_formattedTime(secondsLeft)}'
+                                                      : l10n.resendCode,
+                                                  style: secondsLeft > 0
+                                                      ? AppTextStyles
+                                                            .resendTimer
+                                                      : AppTextStyles
+                                                            .resendActive,
+                                                ),
                                         ),
                                       ],
                                     );

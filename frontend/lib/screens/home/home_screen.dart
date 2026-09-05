@@ -11,6 +11,8 @@ import '../../widgets/home/promo_banner.dart';
 import '../../widgets/home/section_header.dart';
 import '../../widgets/home/support_card.dart';
 import '../../widgets/home/trust_badge_row.dart';
+import '../reservation/reservation_history_screen.dart';
+import '../profile/profile_screen.dart';
 
 /// TempClean Home screen.
 ///
@@ -19,8 +21,13 @@ import '../../widgets/home/trust_badge_row.dart';
 /// to read and change.
 class HomeScreen extends StatefulWidget {
   final String userName;
+  final String accessToken;
 
-  const HomeScreen({super.key, required this.userName});
+  const HomeScreen({
+    super.key,
+    required this.userName,
+    required this.accessToken,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -29,10 +36,80 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _navIndex = 0;
 
+  Widget _buildHomeContent(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(bottom: AppSpacing.section),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          PromoBanner(
+            userName: widget.userName,
+            onNotificationTap: () {
+              // TODO: hook up notifications screen/backend later.
+            },
+            onBookNowTap: () {
+              Navigator.of(context).push(
+                PageRouteBuilder<void>(
+                  opaque: false,
+                  transitionDuration: const Duration(milliseconds: 420),
+                  reverseTransitionDuration: const Duration(milliseconds: 340),
+                  pageBuilder: (context, animation, secondaryAnimation) =>
+                      const ReservationScreen(),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) {
+                        final slideAnimation = CurvedAnimation(
+                          parent: animation,
+                          curve: Curves.easeOutCubic,
+                        );
+                        return SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(1, 0),
+                            end: Offset.zero,
+                          ).animate(slideAnimation),
+                          child: child,
+                        );
+                      },
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: AppSpacing.section),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SectionHeader(
+                  title: l10n.recentBookingsTitle,
+                  actionLabel: l10n.seeAll,
+                ),
+                const SizedBox(height: AppSpacing.grouped),
+                const BookingCard(booking: Booking.mock),
+                const SizedBox(height: AppSpacing.section),
+                Text(l10n.needHelpTitle, style: AppTextStyles.helpHeading),
+                const SizedBox(height: AppSpacing.grouped),
+                SupportCard(
+                  onContactTap: () {
+                    // TODO: hook up support contact flow later.
+                  },
+                ),
+                const SizedBox(height: AppSpacing.section),
+                const TrustBadgeRow(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReservationsPlaceholder(BuildContext context) {
+    return const ReservationHistoryScreen();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Makes the status bar transparent with white icons/text so the
       // hero's gradient reads as one continuous piece with the status bar
@@ -44,74 +121,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Scaffold(
         extendBodyBehindAppBar: true,
-        // No SafeArea(top: true) here on purpose — the hero gradient needs
-        // to extend behind the status bar. PromoBanner adds its own top
-        // inset internally using MediaQuery padding.
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.only(bottom: AppSpacing.section),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              PromoBanner(
-                userName: widget.userName,
-                onNotificationTap: () {
-                  // TODO: hook up notifications screen/backend later.
-                },
-                onBookNowTap: () {
-                  Navigator.of(context).push(
-                    PageRouteBuilder<void>(
-                      opaque: false,
-                      transitionDuration: const Duration(milliseconds: 420),
-                      reverseTransitionDuration: const Duration(
-                        milliseconds: 340,
-                      ),
-                      pageBuilder: (context, animation, secondaryAnimation) =>
-                          const ReservationScreen(),
-                      transitionsBuilder:
-                          (context, animation, secondaryAnimation, child) {
-                            final slideAnimation = CurvedAnimation(
-                              parent: animation,
-                              curve: Curves.easeOutCubic,
-                            );
-                            return SlideTransition(
-                              position: Tween<Offset>(
-                                begin: const Offset(1, 0),
-                                end: Offset.zero,
-                              ).animate(slideAnimation),
-                              child: child,
-                            );
-                          },
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: AppSpacing.section),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SectionHeader(
-                      title: l10n.recentBookingsTitle,
-                      actionLabel: l10n.seeAll,
-                    ),
-                    const SizedBox(height: AppSpacing.grouped),
-                    const BookingCard(booking: Booking.mock),
-                    const SizedBox(height: AppSpacing.section),
-                    Text(l10n.needHelpTitle, style: AppTextStyles.helpHeading),
-                    const SizedBox(height: AppSpacing.grouped),
-                    SupportCard(
-                      onContactTap: () {
-                        // TODO: hook up support contact flow later.
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.section),
-                    const TrustBadgeRow(),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        body: IndexedStack(
+          index: _navIndex,
+          children: [
+            _buildHomeContent(context),
+            _buildReservationsPlaceholder(context),
+            ProfileScreen(
+              userName: widget.userName,
+              accessToken: widget.accessToken,
+            ),
+          ],
         ),
         bottomNavigationBar: AppBottomNav(
           currentIndex: _navIndex,

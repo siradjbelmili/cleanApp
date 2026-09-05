@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/reservation_options.dart';
+import '../../models/selected_location.dart';
+import '../../services/reservation_api_service.dart';
+import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
@@ -11,37 +16,69 @@ import 'booking_confirmation_screen.dart';
 ///
 /// Receives all form values from [ReservationScreen] and displays them
 /// in read-only cards before the user confirms. Navigation: back goes
-/// to the form (pop), "Confirmer" pushes to [BookingConfirmationScreen].
-class ReservationSummaryScreen extends StatelessWidget {
-  final String address;
+/// to the form (pop), "Confirmer" uploads any selected photos to the
+/// backend and creates the reservation via the API.
+class ReservationSummaryScreen extends StatefulWidget {
+  final SelectedLocation location;
   final TankType tankType;
   final TankOrientation orientation;
   final String capacity;
   final Set<ServiceKind> selectedServices;
+  final FilterType? filterType;
+  final double? paintLength;
+  final double? paintWidth;
+  final double? paintHeight;
   final String additionalInfo;
   final int totalPrice;
 
+  /// Local copies of the user-selected reservation photos. They will be
+  /// uploaded to the backend as opaque storage keys before the
+  /// reservation is created. The summary screen enforces the same
+  /// 2..5 photo range as the form and the backend.
+  final List<File> selectedPhotos;
+
   const ReservationSummaryScreen({
     super.key,
-    required this.address,
+    required this.location,
     required this.tankType,
     required this.orientation,
     required this.capacity,
     required this.selectedServices,
+    this.filterType,
+    this.paintLength,
+    this.paintWidth,
+    this.paintHeight,
     required this.additionalInfo,
     required this.totalPrice,
-  });
+    this.selectedPhotos = const [],
+  }) : assert(selectedPhotos.length >= 2 && selectedPhotos.length <= 5,
+            'Reservation requires 2..5 photos');
+
+  @override
+  State<ReservationSummaryScreen> createState() =>
+      _ReservationSummaryScreenState();
+}
+
+class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
+  bool _isSubmitting = false;
+
+  /// Optional human-readable status shown next to the spinner while
+  /// the upload + create flow is running. Empty when no status to show.
+  String _submittingStatus = '';
+  final _reservationApi = ReservationApiService();
+  final _tokenStorage = SecureTokenStorage();
 
   // ── helpers ────────────────────────────────────────────────────────────
 
-  String _tankTypeLabel(AppLocalizations l10n) => tankType == TankType.citerne
-      ? l10n.tankTypeCiterne
-      : l10n.tankTypeBacheAEau;
+  String _tankTypeLabel(AppLocalizations l10n) =>
+      widget.tankType == TankType.citerne
+          ? l10n.tankTypeCiterne
+          : l10n.tankTypeBacheAEau;
 
   String _orientationLabel(AppLocalizations l10n) =>
-      orientation == TankOrientation.verticale
-      ? l10n.orientationVerticale
-      : l10n.orientationHorizontale;
+      widget.orientation == TankOrientation.verticale
+          ? l10n.orientationVerticale
+          : l10n.orientationHorizontale;
 
   String _serviceLabel(ServiceKind kind, AppLocalizations l10n) {
     switch (kind) {
@@ -80,6 +117,209 @@ class ReservationSummaryScreen extends StatelessWidget {
     );
   }
 
+  String _mapTankTypeToBackend(TankType type) {
+    return type == TankType.citerne ? 'CITERNE' : 'BACHE_A_EAU';
+  }
+
+  String _mapOrientationToBackend(TankOrientation orientation) {
+    return orientation == TankOrientation.verticale
+        ? 'VERTICALE'
+        : 'HORIZONTALE';
+  }
+
+  String? _mapFilterTypeToBackend(FilterType? type) {
+    if (type == null) return null;
+    switch (type) {
+      case FilterType.simple:
+        return 'SIMPLE';
+      case FilterType.double:
+        return 'DOUBLE';
+      case FilterType.triple:
+        return 'TRIPLE';
+    }
+  }
+
+  Future<void> _confirmReservation() async {
+    if (_isSubmitting) return;
+
+    setState(() {
+      _isSubmitting = true;
+      _submittingStatus = widget.selectedPhotos.isNotEmpty
+          ? 'Envoi des photos…'
+          : '';
+    });
+
+    try {
+      // Get access token
+      final tokens = await _tokenStorage.readTokens();
+      if (tokens == null) {
+        if (mounted) {
+          setState(() {
+            _isSubmitting = false;
+            _submittingStatus = '';
+          });
+          _showErrorDialog('Session expirée. Veuillez vous reconnecter.');
+        }
+        return;
+      }
+
+      // Upload photos first (if any). If any upload fails, abort
+      // before we ever call POST /reservations.
+      final photoRefs = <CreateReservationPhotoRef>[];
+      for (var i = 0; i < widget.selectedPhotos.length; i++) {
+        final file = widget.selectedPhotos[i];
+        if (mounted) {
+          setState(() {
+            _submittingStatus =
+                'Envoi des photos… (${i + 1}/${widget.selectedPhotos.length})';
+          });
+        }
+
+        final bytes = await file.readAsBytes();
+        final contentType = _contentTypeFor(file);
+        final filename = _safeFilenameFor(file, i);
+
+        final storageKey = await _reservationApi.uploadPhoto(
+          fileBytes: bytes,
+          filename: filename,
+          contentType: contentType,
+          accessToken: tokens.accessToken,
+        );
+        photoRefs.add(CreateReservationPhotoRef(storageKey: storageKey));
+      }
+
+      // Fetch services to resolve IDs
+      final services = await _reservationApi.getServices();
+
+      // Resolve service IDs
+      final serviceIds = CleaningServiceMapper.resolveServiceIds(
+        widget.selectedServices,
+        services,
+      );
+
+      if (serviceIds.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _isSubmitting = false;
+            _submittingStatus = '';
+          });
+          _showErrorDialog('Services non disponibles. Veuillez réessayer.');
+        }
+        return;
+      }
+
+      // Create request
+      final request = CreateReservationRequest(
+        address: widget.location.address,
+        tankType: _mapTankTypeToBackend(widget.tankType),
+        tankOrientation: widget.tankType == TankType.citerne
+            ? _mapOrientationToBackend(widget.orientation)
+            : null,
+        capacityLabel: widget.capacity,
+        serviceIds: serviceIds,
+        filterType: _mapFilterTypeToBackend(widget.filterType),
+        paintLength: widget.paintLength,
+        paintWidth: widget.paintWidth,
+        paintHeight: widget.paintHeight,
+        additionalInfo: widget.additionalInfo.isEmpty
+            ? null
+            : widget.additionalInfo,
+        photos: photoRefs,
+        latitude: widget.location.latitude,
+        longitude: widget.location.longitude,
+        locationSource: widget.location.source.toBackend(),
+      );
+
+      if (mounted) {
+        setState(() => _submittingStatus = 'Confirmation de la réservation…');
+      }
+
+      // Submit reservation
+      final createdReservation = await _reservationApi.createReservation(
+        request: request,
+        accessToken: tokens.accessToken,
+      );
+
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+          _submittingStatus = '';
+        });
+
+        // Navigate to confirmation
+        await Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => BookingConfirmationScreen(
+              reservationId: createdReservation.id,
+              finalPrice: createdReservation.price,
+            ),
+          ),
+        );
+      }
+    } on ReservationApiException catch (e) {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+          _submittingStatus = '';
+        });
+        if (e.statusCode == 401) {
+          _showErrorDialog('Session expirée. Veuillez vous reconnecter.');
+        } else {
+          _showErrorDialog(
+            'Impossible de créer la réservation. Veuillez réessayer.',
+          );
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _isSubmitting = false;
+          _submittingStatus = '';
+        });
+        _showErrorDialog(
+          'Une erreur est survenue. Veuillez vérifier votre connexion et réessayer.',
+        );
+      }
+    }
+  }
+
+  /// Best-effort MIME-type guess from a file path. Falls back to
+  /// `image/jpeg` which the backend will accept; if the file is not
+  /// actually a supported image the backend will reject it with 400.
+  String _contentTypeFor(File file) {
+    final path = file.path.toLowerCase();
+    if (path.endsWith('.png')) return 'image/png';
+    if (path.endsWith('.webp') || path.endsWith('.webm')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
+  /// The backend never trusts the client filename, but we still want to
+  /// send something plausible. Falls back to a generated name when the
+  /// local path has no recognizable extension.
+  String _safeFilenameFor(File file, int index) {
+    final path = file.path;
+    final lastSlash = path.lastIndexOf(Platform.pathSeparator);
+    final name = lastSlash >= 0 ? path.substring(lastSlash + 1) : path;
+    if (name.isEmpty) return 'photo-$index.jpg';
+    return name;
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Erreur'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ── build ──────────────────────────────────────────────────────────────
 
   @override
@@ -93,154 +333,206 @@ class ReservationSummaryScreen extends StatelessWidget {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xl,
-                vertical: AppSpacing.section,
-              ),
+              padding: const EdgeInsets.all(AppSpacing.xl),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ── Address card ──────────────────────────────────────
                   _SummaryCard(
+                    title: l10n.addressLabel,
                     icon: Icons.location_on_outlined,
-                    iconColor: AppColors.primary,
-                    label: l10n.addressLabel.toUpperCase(),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _InfoRow(label: 'Adresse', value: widget.location.address),
+                      _InfoRow(
+                        label: 'Coordonnées',
+                        value: '${widget.location.latitude.toStringAsFixed(5)}, '
+                            '${widget.location.longitude.toStringAsFixed(5)}',
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _SummaryCard(
+                    title: 'Réservoir',
+                    icon: Icons.water_drop_outlined,
+                    children: [
+                      _InfoRow(
+                        label: l10n.tankTypeLabel,
+                        value: _tankTypeLabel(l10n),
+                      ),
+                      if (widget.tankType == TankType.citerne)
+                        _InfoRow(
+                          label: 'Orientation',
+                          value: _orientationLabel(l10n),
+                        ),
+                      _InfoRow(
+                        label: l10n.capacityLabel,
+                        value: widget.capacity,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  _SummaryCard(
+                    title: 'Services sélectionnés',
+                    icon: Icons.build_outlined,
+                    children: widget.selectedServices
+                        .map(
+                          (service) => Padding(
+                            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  _serviceIcon(service),
+                                  size: 20,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: AppSpacing.sm),
+                                Text(
+                                  _serviceLabel(service, l10n),
+                                  style: AppTextStyles.inputText,
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  if (widget.additionalInfo.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _SummaryCard(
+                      title: 'Informations complémentaires',
+                      icon: Icons.info_outline,
                       children: [
                         Text(
-                          address.isEmpty ? l10n.summaryNoAddress : address,
-                          style: AppTextStyles.cardTitle,
+                          widget.additionalInfo,
+                          style: AppTextStyles.inputText,
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // ── Reservoir card ────────────────────────────────────
-                  _SummaryCard(
-                    icon: Icons.water_drop_outlined,
-                    iconColor: const Color(0xFF06B6D4),
-                    label: l10n.summaryReservoirLabel,
-                    child: Column(
+                  ],
+                  if (widget.selectedPhotos.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _SummaryCard(
+                      title: 'Photos',
+                      icon: Icons.photo_library_outlined,
                       children: [
-                        _InfoRow(
-                          label: l10n.summaryTypeRow,
-                          value: _tankTypeLabel(l10n),
-                        ),
-                        if (tankType == TankType.citerne) ...[
-                          const SizedBox(height: AppSpacing.sm),
-                          _InfoRow(
-                            label: l10n.summaryOrientationRow,
-                            value: _orientationLabel(l10n),
+                        SizedBox(
+                          height: 92,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: widget.selectedPhotos.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: AppSpacing.sm),
+                            itemBuilder: (context, index) {
+                              return ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.md,
+                                ),
+                                child: Image.file(
+                                  widget.selectedPhotos[index],
+                                  width: 92,
+                                  height: 92,
+                                  fit: BoxFit.cover,
+                                ),
+                              );
+                            },
                           ),
-                        ],
-                        const SizedBox(height: AppSpacing.sm),
-                        _InfoRow(
-                          label: l10n.summaryCapacityRow,
-                          value: capacity,
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppColors.primary),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Prix estimé',
+                          style: AppTextStyles.sectionTitle.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          '${_formatPrice(widget.totalPrice)} DA',
+                          style: AppTextStyles.priceValue.copyWith(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // ── Selected services card ────────────────────────────
-                  _SummaryCard(
-                    icon: Icons.bolt_outlined,
-                    iconColor: const Color(0xFF8B5CF6),
-                    label: l10n.summaryServicesLabel,
-                    child: Column(
-                      children: selectedServices.map((kind) {
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primaryBg,
-                                  borderRadius: BorderRadius.circular(
-                                    AppRadii.sm,
-                                  ),
-                                ),
-                                child: Icon(
-                                  _serviceIcon(kind),
-                                  size: 16,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Text(
-                                  _serviceLabel(kind, l10n),
-                                  style: AppTextStyles.serviceCardTitle,
-                                ),
-                              ),
-                              Container(
-                                width: 22,
-                                height: 22,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.primary,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.check,
-                                  size: 12,
-                                  color: AppColors.onPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Le prix final sera confirmé après validation par notre équipe.',
+                    style: AppTextStyles.helperHint.copyWith(
+                      color: AppColors.textSecondary,
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // ── Photos card ───────────────────────────────────────
-                  _SummaryCard(
-                    icon: Icons.camera_alt_outlined,
-                    iconColor: const Color(0xFFF59E0B),
-                    label: l10n.photosLabel.toUpperCase(),
-                    child: Text(
-                      l10n.summaryNoPhotos,
-                      style: AppTextStyles.sectionHelperText,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-
-                  // ── Additional info card ──────────────────────────────
-                  _SummaryCard(
-                    icon: Icons.description_outlined,
-                    iconColor: AppColors.textSecondary,
-                    label: l10n.additionalInfoLabel.toUpperCase(),
-                    child: Text(
-                      additionalInfo.isEmpty
-                          ? l10n.summaryNoNotes
-                          : additionalInfo,
-                      style: additionalInfo.isEmpty
-                          ? AppTextStyles.sectionHelperText
-                          : AppTextStyles.inputText,
-                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
             ),
           ),
-
-          // ── Bottom bar ────────────────────────────────────────────────
-          _SummaryBottomBar(
-            totalPrice: totalPrice,
-            onConfirm: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) => const BookingConfirmationScreen(),
+          Container(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -2),
                 ),
-              );
-            },
-            onEdit: () => Navigator.of(context).pop(),
+              ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_isSubmitting && _submittingStatus.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Text(
+                        _submittingStatus,
+                        style: AppTextStyles.helperHint.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ElevatedButton(
+                    onPressed: _isSubmitting ? null : _confirmReservation,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppColors.border,
+                      disabledForegroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 56),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            l10n.summaryConfirmButton,
+                            style: AppTextStyles.continueButtonLabel,
+                          ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -248,57 +540,43 @@ class ReservationSummaryScreen extends StatelessWidget {
   }
 }
 
-// ── Private reusable widgets ────────────────────────────────────────────────
-
-/// A white rounded card used for each summary section.
 class _SummaryCard extends StatelessWidget {
+  final String title;
   final IconData icon;
-  final Color iconColor;
-  final String label;
-  final Widget child;
+  final List<Widget> children;
 
   const _SummaryCard({
+    required this.title,
     required this.icon,
-    required this.iconColor,
-    required this.label,
-    required this.child,
+    required this.children,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadii.lg),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: iconColor),
+              Icon(icon, color: AppColors.primary),
               const SizedBox(width: AppSpacing.sm),
-              Text(label, style: AppTextStyles.priceLabel),
+              Text(title, style: AppTextStyles.sectionTitle),
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          child,
+          ...children,
         ],
       ),
     );
   }
 }
 
-/// One key-value row inside the reservoir card.
 class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
@@ -307,181 +585,27 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: AppTextStyles.sectionHelperText),
-        Text(value, style: AppTextStyles.serviceCardTitle),
-      ],
-    );
-  }
-}
-
-/// Sticky footer with the price summary and two action buttons.
-class _SummaryBottomBar extends StatelessWidget {
-  final int totalPrice;
-  final VoidCallback onConfirm;
-  final VoidCallback onEdit;
-
-  const _SummaryBottomBar({
-    required this.totalPrice,
-    required this.onConfirm,
-    required this.onEdit,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.lg,
-        AppSpacing.xl,
-        AppSpacing.section,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        border: Border(top: BorderSide(color: AppColors.border, width: 1)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 24,
-            offset: const Offset(0, -8),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              label,
+              style: AppTextStyles.inputPlaceholder,
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              style: AppTextStyles.inputText,
+              textAlign: TextAlign.right,
+            ),
           ),
         ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Price row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.estimatedPriceLabel.toUpperCase(),
-                      style: AppTextStyles.priceLabel,
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          ReservationSummaryScreen._formatPrice(totalPrice),
-                          style: AppTextStyles.priceValue,
-                        ),
-                        const SizedBox(width: 4),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Text('DA', style: AppTextStyles.priceCurrency),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppColors.statusConfirmed,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      l10n.paymentAfterService,
-                      style: AppTextStyles.paymentTag,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-
-            // Confirm button
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onConfirm,
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-                child: Container(
-                  height: 54,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppColors.primary, AppColors.primaryDark],
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadii.lg),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryGlow,
-                        blurRadius: 7,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        l10n.summaryConfirmButton,
-                        style: AppTextStyles.continueButtonLabel,
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      const Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.onPrimary,
-                        size: 16,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-
-            // Edit button (outlined)
-            Material(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadii.lg),
-              child: InkWell(
-                onTap: onEdit,
-                borderRadius: BorderRadius.circular(AppRadii.lg),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadii.lg),
-                    border: Border.all(color: AppColors.border, width: 1.5),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.edit_outlined,
-                        size: 15,
-                        color: AppColors.primary,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        l10n.summaryEditButton,
-                        style: AppTextStyles.ctaButton,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

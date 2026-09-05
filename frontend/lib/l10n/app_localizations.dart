@@ -517,7 +517,7 @@ abstract class AppLocalizations {
   /// Introductory text above the OTP phone number.
   ///
   /// In fr, this message translates to:
-  /// **'Entrez le code à 4 chiffres envoyé au'**
+  /// **'Entrez le code à 6 chiffres envoyé au'**
   String get otpSubtitlePrefix;
 
   /// OTP confirmation button label.
@@ -663,6 +663,144 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Retour à l\'accueil'**
   String get confirmationHomeButton;
+
+  /// Title of the Reservations history screen header.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes réservations'**
+  String get reservationsTitle;
+
+  /// Reservation count badge in the reservations header.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} réservations'**
+  String reservationsCount(int count);
+
+  /// Filter chip: all reservations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes'**
+  String get reservationFilterToutes;
+
+  /// Filter chip: searching.
+  ///
+  /// In fr, this message translates to:
+  /// **'En recherche'**
+  String get reservationFilterEnRecherche;
+
+  /// Filter chip: confirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmées'**
+  String get reservationFilterConfirmees;
+
+  /// Filter chip: completed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminées'**
+  String get reservationFilterTerminees;
+
+  /// Filter chip: cancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulées'**
+  String get reservationFilterAnnulees;
+
+  /// Status badge: searching.
+  ///
+  /// In fr, this message translates to:
+  /// **'En recherche'**
+  String get reservationStatusSearching;
+
+  /// Status badge: confirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmée'**
+  String get reservationStatusConfirmed;
+
+  /// Status badge: completed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminée'**
+  String get reservationStatusCompleted;
+
+  /// Status badge: cancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get reservationStatusCancelled;
+
+  /// Greeting line at the top of the Profile screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bonjour,'**
+  String get profileHello;
+
+  /// Profile menu item: personal information.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations personnelles'**
+  String get profilePersonalInfo;
+
+  /// Profile menu item: language selection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Langue'**
+  String get profileLanguage;
+
+  /// Section title for account-related menu items.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get profileAccountTitle;
+
+  /// Profile menu item: my reservations.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes réservations'**
+  String get profileMyReservations;
+
+  /// Profile menu item: settings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres'**
+  String get profileSettings;
+
+  /// Profile menu item: help.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide'**
+  String get profileHelp;
+
+  /// Profile menu item: about.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get profileAbout;
+
+  /// Profile button: log out of the account.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déconnexion'**
+  String get profileLogout;
+
+  /// App version label at the bottom of the Profile screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version}'**
+  String profileVersion(String version);
+
+  /// Label preceding the scheduled cleaning date/time on a confirmed reservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nettoyage prévu'**
+  String get reservationScheduledCleaning;
+
+  /// Label preceding the actual completion date on a completed reservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nettoyé le'**
+  String get reservationCleanedOn;
 }
 
 class _AppLocalizationsDelegate

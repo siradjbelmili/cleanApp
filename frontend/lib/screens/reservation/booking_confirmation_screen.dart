@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
@@ -11,7 +12,14 @@ import '../home/home_screen.dart';
 /// is a stub for a future tracking screen. "Retour à l'accueil" clears the
 /// entire navigation stack back to [HomeScreen].
 class BookingConfirmationScreen extends StatelessWidget {
-  const BookingConfirmationScreen({super.key});
+  final String reservationId;
+  final int finalPrice;
+
+  const BookingConfirmationScreen({
+    super.key,
+    required this.reservationId,
+    required this.finalPrice,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -131,10 +139,16 @@ class BookingConfirmationScreen extends StatelessWidget {
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppRadii.lg),
                 child: InkWell(
-                  onTap: () {
+                  onTap: () async {
+                    final tokens = await SecureTokenStorage().readTokens();
+                    if (!context.mounted) return;
+
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
-                        builder: (context) => const HomeScreen(userName: 'Client'),
+                        builder: (context) => HomeScreen(
+                          userName: 'Client',
+                          accessToken: tokens?.accessToken ?? '',
+                        ),
                       ),
                       (route) => false,
                     );

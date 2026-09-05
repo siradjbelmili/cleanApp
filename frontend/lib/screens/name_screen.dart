@@ -3,10 +3,19 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../services/auth_api_service.dart';
+import '../services/token_storage.dart';
 import 'home/home_screen.dart';
 
 class NameScreen extends StatefulWidget {
-  const NameScreen({super.key});
+  final String phoneNumber;
+  final String? registrationProof;
+
+  const NameScreen({
+    super.key,
+    this.phoneNumber = '',
+    this.registrationProof,
+  });
 
   @override
   State<NameScreen> createState() => _NameScreenState();
@@ -22,12 +31,48 @@ class _NameScreenState extends State<NameScreen> {
     super.dispose();
   }
 
-  void _onContinue() {
+  Future<void> _onContinue() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
 
+    if (widget.registrationProof != null) {
+      try {
+        final tokens = await AuthApiService().register(
+          registrationProof: widget.registrationProof!,
+          fullName: name,
+        );
+
+        await SecureTokenStorage().saveTokens(tokens, fullName: name);
+
+        if (!mounted) return;
+
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(
+              userName: name,
+              accessToken: tokens.accessToken,
+            ),
+          ),
+        );
+        return;
+      } catch (_) {
+        if (!mounted) return;
+        setState(() {});
+        return;
+      }
+    }
+
+    await SecureTokenStorage().saveFullName(name);
+
+    final storedTokens = await SecureTokenStorage().readTokens();
+
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => HomeScreen(userName: name)),
+      MaterialPageRoute(
+        builder: (context) => HomeScreen(
+          userName: name,
+          accessToken: storedTokens?.accessToken ?? '',
+        ),
+      ),
     );
   }
 

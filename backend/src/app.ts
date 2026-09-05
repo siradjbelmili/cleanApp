@@ -1,8 +1,18 @@
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify';
+import fastifyMultipart from '@fastify/multipart';
+import { PrismaClient } from '@prisma/client';
 import {
   registerAuthRoutes,
   type AuthRouteDependencies,
 } from './modules/auth/auth-routes.js';
+import {
+  registerReservationRoutes,
+  type ReservationRouteDependencies,
+} from './modules/reservation/reservation-routes.js';
+import {
+  registerUploadRoutes,
+  type UploadRouteDependencies,
+} from './modules/uploads/uploads-routes.js';
 
 export const authSensitiveLogPaths = [
   'req.headers.authorization',
@@ -10,6 +20,7 @@ export const authSensitiveLogPaths = [
   'req.body.code',
   'req.body.refreshToken',
   'req.body.accessToken',
+  'req.body.registrationProof',
   'req.body.smsCredentials',
   'res.body.accessToken',
   'res.body.refreshToken',
@@ -17,6 +28,9 @@ export const authSensitiveLogPaths = [
 
 export interface BuildAppOptions {
   auth?: AuthRouteDependencies;
+  reservation?: ReservationRouteDependencies;
+  uploads?: UploadRouteDependencies;
+  prisma?: PrismaClient;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -26,12 +40,55 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     },
   });
 
+  // Multipart is always registered (even when no upload deps are
+  // supplied) so tests can mount the upload route in isolation. The
+  // global body limit is generous; the per-file limit is enforced by
+  // the upload route.
+  app.register(fastifyMultipart, {
+    limits: {
+      fileSize: 20 * 1024 * 1024,
+      files: 1,
+    },
+  });
+
   app.get('/health', async () => ({
     status: 'ok',
   }));
 
+  app.get('/health/details', async (request, reply) => {
+    let databaseHealthy = false;
+
+    if (options.prisma) {
+      try {
+        await options.prisma.$queryRaw`SELECT 1`;
+        databaseHealthy = true;
+      } catch {
+        request.log.error('Health check: database unreachable');
+        return reply.status(503).send({
+          status: 'error',
+          message: 'Service unavailable',
+        });
+      }
+    }
+
+    return {
+      status: 'ok',
+      service: 'tempclean-backend',
+      environment: process.env.NODE_ENV ?? 'development',
+      database: databaseHealthy,
+    };
+  });
+
   if (options.auth) {
     registerAuthRoutes(app, options.auth);
+  }
+
+  if (options.reservation) {
+    registerReservationRoutes(app, options.reservation);
+  }
+
+  if (options.uploads) {
+    registerUploadRoutes(app, options.uploads);
   }
 
   app.setErrorHandler((error: FastifyError, request, reply) => {

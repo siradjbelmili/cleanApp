@@ -23,6 +23,17 @@ const envSchema = z.object({
     .positive()
     .default(900),
   AUTH_REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  AUTH_REGISTRATION_PROOF_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(300),
+  UPLOAD_STORAGE_DIR: z.string().default('./uploads'),
+  UPLOAD_MAX_FILE_SIZE_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10 * 1024 * 1024),
 });
 
 export const env = envSchema.parse(process.env);

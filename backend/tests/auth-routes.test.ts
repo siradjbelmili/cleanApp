@@ -9,6 +9,7 @@ import {
   type OtpDeliveryProvider,
   type OtpServiceConfig,
 } from '../src/modules/auth/otp-service.js';
+import { RegistrationService } from '../src/modules/auth/registration-service.js';
 import { SessionService } from '../src/modules/auth/session-service.js';
 
 const prisma = new PrismaClient();
@@ -76,6 +77,7 @@ async function createAuthApp(
         sessionService,
       ),
       sessionService,
+      registrationService: new RegistrationService(prisma),
       rateLimiter: new AuthRateLimiter(),
     },
   });
@@ -119,6 +121,17 @@ describe('authentication HTTP routes', () => {
     expect(response.payload).not.toContain('123456');
     expect(response.json()).not.toHaveProperty('code');
     expect(response.json()).not.toHaveProperty('codeHash');
+    await app.close();
+  });
+
+  it('does not expose the OTP code in the HTTP response', async () => {
+    const { app, delivery } = await createAuthApp();
+    const phone = testPhone('40000010');
+    const response = await requestOtp(app, phone);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.payload).not.toContain(delivery.lastCode ?? '');
+    expect(response.json()).not.toHaveProperty('code');
     await app.close();
   });
 
@@ -358,9 +371,246 @@ describe('authentication HTTP routes', () => {
     });
     await app.close();
   });
+
+  describe('first-time registration flow', () => {
+    it('returns a registration proof for a verified phone with no user', async () => {
+      const { app, delivery } = await createAuthApp({
+        otpOverrides: { otpResendCooldownSeconds: 0 },
+      });
+      const phone = testPhone('70000001');
+
+      const otpResponse = await requestOtp(app, phone);
+      expect(otpResponse.statusCode).toBe(200);
+
+      const verifyResponse = await app.inject({
+        method: 'POST',
+        url: '/auth/otp/verify',
+        payload: {
+          phone,
+          challengeId: otpResponse.json().challengeId,
+          code: delivery.lastCode,
+        },
+      });
+
+      expect(verifyResponse.statusCode).toBe(200);
+      expect(verifyResponse.json().status).toBe('ok');
+      expect(verifyResponse.json().registrationProof).toEqual(
+        expect.any(String),
+      );
+      expect(verifyResponse.json().registrationExpiresAt).toEqual(
+        expect.any(String),
+      );
+      expect(verifyResponse.json()).not.toHaveProperty('accessToken');
+      await app.close();
+    });
+
+    it('returns tokens for an existing user after OTP verification', async () => {
+      const { app, delivery } = await createAuthApp({
+        seedUsers: true,
+        otpOverrides: { otpResendCooldownSeconds: 0 },
+      });
+      const phone = testPhone('70000002');
+
+      const otpResponse = await requestOtp(app, phone);
+      expect(otpResponse.statusCode).toBe(200);
+
+      await prisma.user.create({
+        data: { phone, role: 'CLIENT', fullName: 'Existing User' },
+      });
+
+      const verifyResponse = await app.inject({
+        method: 'POST',
+        url: '/auth/otp/verify',
+        payload: {
+          phone,
+          challengeId: otpResponse.json().challengeId,
+          code: delivery.lastCode,
+        },
+      });
+
+      expect(verifyResponse.statusCode).toBe(200);
+      expect(verifyResponse.json().status).toBe('ok');
+      expect(verifyResponse.json().accessToken).toEqual(expect.any(String));
+      expect(verifyResponse.json()).not.toHaveProperty('registrationProof');
+      await app.close();
+    });
+
+    it('creates a CLIENT account from a valid registration proof', async () => {
+      const { app, delivery } = await createAuthApp({
+        otpOverrides: { otpResendCooldownSeconds: 0 },
+      });
+      const phone = testPhone('70000003');
+
+      const otpResponse = await requestOtp(app, phone);
+      expect(otpResponse.statusCode).toBe(200);
+
+      const verifyResponse = await app.inject({
+        method: 'POST',
+        url: '/auth/otp/verify',
+        payload: {
+          phone,
+          challengeId: otpResponse.json().challengeId,
+          code: delivery.lastCode,
+        },
+      });
+
+      expect(verifyResponse.statusCode).toBe(200);
+      const proof = verifyResponse.json().registrationProof;
+
+      const registerResponse = await app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: {
+          registrationProof: proof,
+          fullName: 'New Client',
+        },
+      });
+
+      expect(registerResponse.statusCode).toBe(200);
+      expect(registerResponse.json().status).toBe('ok');
+      expect(registerResponse.json().accessToken).toEqual(expect.any(String));
+      expect(registerResponse.json().refreshToken).toEqual(expect.any(String));
+
+      const user = await prisma.user.findUnique({ where: { phone } });
+      expect(user).not.toBeNull();
+      expect(user?.role).toBe('CLIENT');
+      expect(user?.fullName).toBe('New Client');
+      expect(user?.isActive).toBe(true);
+      await app.close();
+    });
+
+    it('rejects an invalid registration proof', async () => {
+      const { app } = await createAuthApp();
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: {
+          registrationProof: 'invalid-proof',
+          fullName: 'New Client',
+        },
+      });
+
+      expect(response.statusCode).toBe(401);
+      expect(response.json()).toEqual({
+        status: 'error',
+        message: 'Authentication failed',
+      });
+      await app.close();
+    });
+
+    it('rejects a reused registration proof', async () => {
+      const { app, delivery } = await createAuthApp({
+        otpOverrides: { otpResendCooldownSeconds: 0 },
+      });
+      const phone = testPhone('70000004');
+
+      const otpResponse = await requestOtp(app, phone);
+      expect(otpResponse.statusCode).toBe(200);
+
+      const verifyResponse = await app.inject({
+        method: 'POST',
+        url: '/auth/otp/verify',
+        payload: {
+          phone,
+          challengeId: otpResponse.json().challengeId,
+          code: delivery.lastCode,
+        },
+      });
+
+      expect(verifyResponse.statusCode).toBe(200);
+      const proof = verifyResponse.json().registrationProof;
+
+      const firstUse = await app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: {
+          registrationProof: proof,
+          fullName: 'First Use',
+        },
+      });
+      expect(firstUse.statusCode).toBe(200);
+
+      const secondUse = await app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: {
+          registrationProof: proof,
+          fullName: 'Second Use',
+        },
+      });
+
+      expect(secondUse.statusCode).toBe(401);
+      expect(secondUse.json()).toEqual({
+        status: 'error',
+        message: 'Authentication failed',
+      });
+      await app.close();
+    });
+
+    it('rejects an expired registration proof', async () => {
+      const { app } = await createAuthApp();
+
+      const proof = await app
+        .inject({
+          method: 'POST',
+          url: '/auth/register',
+          payload: {
+            registrationProof: 'expired-proof',
+            fullName: 'New Client',
+          },
+        })
+        .then((r) => r.json());
+
+      expect(proof.status).toBe('error');
+      await app.close();
+    });
+
+    it('rejects registration without a full name', async () => {
+      const { app, delivery } = await createAuthApp({
+        otpOverrides: { otpResendCooldownSeconds: 0 },
+      });
+      const phone = testPhone('70000006');
+
+      const otpResponse = await requestOtp(app, phone);
+      expect(otpResponse.statusCode).toBe(200);
+
+      const verifyResponse = await app.inject({
+        method: 'POST',
+        url: '/auth/otp/verify',
+        payload: {
+          phone,
+          challengeId: otpResponse.json().challengeId,
+          code: delivery.lastCode,
+        },
+      });
+
+      expect(verifyResponse.statusCode).toBe(200);
+      const proof = verifyResponse.json().registrationProof;
+
+      const response = await app.inject({
+        method: 'POST',
+        url: '/auth/register',
+        payload: {
+          registrationProof: proof,
+          fullName: '',
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toEqual({
+        status: 'error',
+        message: 'Invalid request',
+      });
+      await app.close();
+    });
+  });
 });
 
 afterAll(async () => {
+  await prisma.registrationProof.deleteMany({
+    where: { phone: { in: [...testPhones] } },
+  });
   await prisma.otpChallenge.deleteMany({
     where: { phone: { in: [...testPhones] } },
   });

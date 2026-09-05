@@ -16,6 +16,8 @@ export interface AuthenticateLoginInput
 export interface AuthenticateLoginResult {
   authenticated: boolean;
   tokens?: SessionTokens;
+  fullName?: string;
+  reason?: 'otp_invalid' | 'user_not_found' | 'user_inactive';
 }
 
 export class AuthenticationService {
@@ -35,17 +37,21 @@ export class AuthenticationService {
     });
 
     if (!otpResult.verified) {
-      return { authenticated: false };
+      return { authenticated: false, reason: 'otp_invalid' };
     }
 
     const phone = normalizePhoneNumber(input.phone);
     const user = await this.prisma.user.findUnique({
       where: { phone },
-      select: { id: true, isActive: true },
+      select: { id: true, fullName: true, isActive: true },
     });
 
-    if (!user || !user.isActive) {
-      return { authenticated: false };
+    if (!user) {
+      return { authenticated: false, reason: 'user_not_found' };
+    }
+
+    if (!user.isActive) {
+      return { authenticated: false, reason: 'user_inactive' };
     }
 
     const tokens = await this.sessionService.createSession({
@@ -55,6 +61,6 @@ export class AuthenticationService {
       ip: input.ip,
     });
 
-    return { authenticated: true, tokens };
+    return { authenticated: true, tokens, fullName: user.fullName ?? undefined };
   }
 }

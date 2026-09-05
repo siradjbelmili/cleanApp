@@ -88,7 +88,10 @@ class ReservationBottomBar extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Text(l10n.paymentAfterService, style: AppTextStyles.paymentTag),
+                    Text(
+                      l10n.paymentAfterService,
+                      style: AppTextStyles.paymentTag,
+                    ),
                   ],
                 ),
               ],

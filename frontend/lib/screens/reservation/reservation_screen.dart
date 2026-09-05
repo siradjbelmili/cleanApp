@@ -1,7 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/reservation_options.dart';
 import '../../models/reservation_pricing.dart';
+import '../../models/selected_location.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
@@ -15,7 +19,7 @@ import '../../widgets/reservation/photo_upload_box.dart';
 import '../../widgets/reservation/reservation_bottom_bar.dart';
 import '../../widgets/reservation/segmented_toggle.dart';
 import '../../widgets/reservation/service_options_section.dart';
-import 'address_search_screen.dart';
+import 'location_picker_screen.dart';
 import 'reservation_summary_screen.dart';
 
 /// The Reservation form screen ("Réserver un nettoyage").
@@ -43,9 +47,20 @@ class _ReservationScreenState extends State<ReservationScreen> {
   String _capacity = '1500 - 5000 L';
   Set<ServiceKind> _selectedServices = {ServiceKind.nettoyage};
   FilterType? _selectedFilterType;
+  SelectedLocation? _selectedLocation;
   bool _showValidationWarnings = false;
   bool _showPaintMeasurementWarnings = false;
   bool _paintMeasurementsConfirmed = false;
+
+  /// Local copies of the user-selected reservation photos. These are
+  /// forwarded to the summary screen which uploads them to the backend
+  /// and includes the returned storage keys in `POST /reservations`.
+  /// Pure UI state: no network calls happen here.
+  final List<File> _selectedPhotos = [];
+  final ImagePicker _imagePicker = ImagePicker();
+
+  static const int _maxReservationPhotos = 5;
+  static const int _minReservationPhotos = 2;
 
   List<ServiceOption> _serviceOptions(AppLocalizations l10n) {
     final common = ServiceOption(
@@ -119,7 +134,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
   List<String> get _missingFields {
     final missing = <String>[];
 
-    if (_addressController.text.trim().isEmpty) {
+    if (_selectedLocation == null) {
       missing.add('Adresse requise');
     }
 
@@ -143,6 +158,10 @@ class _ReservationScreenState extends State<ReservationScreen> {
             _paintWidthController.text.trim().isEmpty ||
             _paintHeightController.text.trim().isEmpty)) {
       missing.add('Dimensions de peinture requises');
+    }
+
+    if (_selectedPhotos.length < _minReservationPhotos) {
+      missing.add('Ajoutez au moins $_minReservationPhotos photos du réservoir');
     }
 
     return missing;
@@ -265,17 +284,46 @@ class _ReservationScreenState extends State<ReservationScreen> {
     );
   }
 
-  Future<void> _openAddressSearch() async {
-    final address = await Navigator.of(context).push<String>(
+  Future<void> _openLocationPicker() async {
+    final location = await Navigator.of(context).push<SelectedLocation>(
       MaterialPageRoute(
-        builder: (_) =>
-            AddressSearchScreen(initialAddress: _addressController.text),
+        builder: (_) => LocationPickerScreen(
+          initialLocation: _selectedLocation,
+        ),
       ),
     );
 
-    if (address != null && mounted) {
-      setState(() => _addressController.text = address);
+    if (location != null && mounted) {
+      setState(() {
+        _selectedLocation = location;
+        _addressController.text = location.address;
+        _showValidationWarnings = false;
+      });
     }
+  }
+
+  Future<void> _pickPhotos() async {
+    final remaining = _maxReservationPhotos - _selectedPhotos.length;
+    if (remaining <= 0) return;
+
+    final picked = await _imagePicker.pickMultiImage(
+      imageQuality: 85,
+      maxWidth: 1920,
+      maxHeight: 1920,
+    );
+    if (picked.isEmpty || !mounted) return;
+
+    setState(() {
+      for (final xfile in picked) {
+        if (_selectedPhotos.length >= _maxReservationPhotos) break;
+        _selectedPhotos.add(File(xfile.path));
+      }
+    });
+  }
+
+  void _removePhotoAt(int index) {
+    if (index < 0 || index >= _selectedPhotos.length) return;
+    setState(() => _selectedPhotos.removeAt(index));
   }
 
   bool _isLeaveDialogOpen = false;
@@ -286,10 +334,14 @@ class _ReservationScreenState extends State<ReservationScreen> {
       return;
     }
 
+    final paintLength = double.tryParse(_paintLengthController.text.trim());
+    final paintWidth = double.tryParse(_paintWidthController.text.trim());
+    final paintHeight = double.tryParse(_paintHeightController.text.trim());
+
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => ReservationSummaryScreen(
-          address: _addressController.text,
+          location: _selectedLocation!,
           tankType: _tankType,
           orientation: _orientation,
           capacity: _tankType == TankType.bacheAEau
@@ -297,7 +349,12 @@ class _ReservationScreenState extends State<ReservationScreen> {
               : _capacity,
           selectedServices: _selectedServices,
           additionalInfo: _notesController.text,
+          filterType: _selectedFilterType,
+          paintLength: paintLength,
+          paintWidth: paintWidth,
+          paintHeight: paintHeight,
           totalPrice: _estimatedPrice,
+          selectedPhotos: List.of(_selectedPhotos),
         ),
       ),
     );
@@ -404,14 +461,14 @@ class _ReservationScreenState extends State<ReservationScreen> {
                             label: l10n.addressLabel,
                             child: AddressField(
                               controller: _addressController,
-                              onTap: _openAddressSearch,
+                              onTap: _openLocationPicker,
                               hasError:
                                   _showValidationWarnings &&
-                                  _addressController.text.trim().isEmpty,
+                                  _selectedLocation == null,
                             ),
                           ),
                           if (_showValidationWarnings &&
-                              _addressController.text.trim().isEmpty)
+                              _selectedLocation == null)
                             Padding(
                               padding: const EdgeInsets.only(
                                 top: AppSpacing.sm,
@@ -625,16 +682,69 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                   padding: const EdgeInsets.only(
                                     bottom: AppSpacing.md,
                                   ),
-                                  child: Text(
-                                    l10n.photosHelper,
-                                    style: AppTextStyles.sectionHelperText,
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.info_outline,
+                                        size: 14,
+                                        color: AppColors.textSecondary,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Expanded(
+                                        child: Text(
+                                          'Ajoutez au moins '
+                                          '$_minReservationPhotos photos du réservoir',
+                                          style: AppTextStyles.sectionHelperText,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 PhotoUploadBox(
-                                  onTap: () {
-                                    // TODO: wire up an image picker package later.
-                                  },
+                                  photos: _selectedPhotos,
+                                  maxPhotos: _maxReservationPhotos,
+                                  onAddPhotos: _pickPhotos,
+                                  onRemovePhoto: _removePhotoAt,
                                 ),
+                                const SizedBox(height: AppSpacing.sm),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '${_selectedPhotos.length}/'
+                                        '$_maxReservationPhotos photos',
+                                        style: AppTextStyles.uploadHint,
+                                      ),
+                                    ),
+                                    if (_selectedPhotos.length <
+                                        _minReservationPhotos)
+                                      Text(
+                                        'Il manque '
+                                        '${_minReservationPhotos - _selectedPhotos.length} photo(s)',
+                                        style: AppTextStyles.uploadHint
+                                            .copyWith(
+                                          color: AppColors.statusCancelled,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                if (_showValidationWarnings &&
+                                    _selectedPhotos.length <
+                                        _minReservationPhotos)
+                                  Padding(
+                                    padding: const EdgeInsets.only(
+                                      top: AppSpacing.sm,
+                                    ),
+                                    child: Text(
+                                      'Ajoutez au moins '
+                                      '$_minReservationPhotos photos du réservoir',
+                                      style:
+                                          AppTextStyles.sectionHelperText.copyWith(
+                                        color: AppColors.statusCancelled,
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

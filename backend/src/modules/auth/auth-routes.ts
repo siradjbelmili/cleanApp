@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
+import { env } from '../../config/env.js';
 import { AuthRateLimiter } from '../../middleware/auth-rate-limiter.js';
 import {
   createAuthenticationPreHandler,
@@ -15,6 +16,7 @@ import {
   OtpService,
   normalizePhoneNumber,
 } from './otp-service.js';
+import { RegistrationService } from './registration-service.js';
 import {
   InvalidRefreshTokenError,
   RefreshTokenReuseError,
@@ -43,6 +45,13 @@ const refreshSchema = z
   })
   .strict();
 
+const registrationSchema = z
+  .object({
+    registrationProof: z.string().min(1).max(256),
+    fullName: z.string().trim().min(1).max(120),
+  })
+  .strict();
+
 const emptyBodySchema = z.object({}).strict();
 
 export interface AuthRouteDependencies {
@@ -50,6 +59,7 @@ export interface AuthRouteDependencies {
   otpService: OtpService;
   authenticationService: AuthenticationService;
   sessionService: SessionService;
+  registrationService: RegistrationService;
   rateLimiter: AuthRateLimiter;
 }
 
@@ -95,6 +105,7 @@ export function registerAuthRoutes(
     otpService,
     authenticationService,
     sessionService,
+    registrationService,
     rateLimiter,
   } = dependencies;
   registerAuthentication(app);
@@ -130,10 +141,11 @@ export function registerAuthRoutes(
       await reply.code(200).send({
         status: 'ok',
         challengeId: challenge.challengeId,
+        resendCooldownSeconds: challenge.resendCooldownSeconds,
       });
     } catch (error) {
       if (error instanceof OtpResendCooldownError) {
-        sendRateLimitResponse(reply, 60);
+        sendRateLimitResponse(reply, env.AUTH_OTP_RESEND_COOLDOWN_SECONDS);
         return;
       }
       await reply.code(200).send({
@@ -172,16 +184,59 @@ export function registerAuthRoutes(
 
     try {
       const result = await authenticationService.authenticateLogin(input);
-      if (!result.authenticated || !result.tokens) {
+      if (result.authenticated && result.tokens) {
+        await reply.code(200).send({
+          status: 'ok',
+          accessToken: result.tokens.accessToken,
+          refreshToken: result.tokens.refreshToken,
+          accessTokenExpiresAt: result.tokens.accessTokenExpiresAt,
+          fullName: result.fullName,
+        });
+        return;
+      }
+
+      if (result.reason === 'otp_invalid' || result.reason === 'user_inactive') {
         await reply.code(401).send(authenticationFailedResponse);
         return;
       }
 
+      const proof = await registrationService.createProof({
+        phone,
+        ttlSeconds: env.AUTH_REGISTRATION_PROOF_TTL_SECONDS,
+      });
+
       await reply.code(200).send({
         status: 'ok',
-        accessToken: result.tokens.accessToken,
-        refreshToken: result.tokens.refreshToken,
-        accessTokenExpiresAt: result.tokens.accessTokenExpiresAt,
+        registrationProof: proof.token,
+        registrationExpiresAt: proof.expiresAt.toISOString(),
+      });
+    } catch {
+      await reply.code(401).send(authenticationFailedResponse);
+    }
+  });
+
+  app.post('/auth/register', async (request, reply) => {
+    const body = parseBody(registrationSchema, request, reply);
+    if (!body) return;
+
+    try {
+      const user = await registrationService.consumeProof(
+        body.registrationProof,
+        body.fullName,
+      );
+
+      const tokens = await sessionService.createSession({
+        userId: user.id,
+        deviceId: getDeviceId(request),
+        userAgent: request.headers['user-agent'],
+        ip: request.ip,
+      });
+
+      await reply.code(200).send({
+        status: 'ok',
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        accessTokenExpiresAt: tokens.accessTokenExpiresAt,
       });
     } catch {
       await reply.code(401).send(authenticationFailedResponse);

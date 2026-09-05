@@ -71,7 +71,7 @@
   "legalAnd": " et notre ",
   "legalPrivacy": "Politique de confidentialité",
   "otpTitle": "Vérification du numéro",
-  "otpSubtitlePrefix": "Entrez le code à 4 chiffres envoyé au",
+  "otpSubtitlePrefix": "أدخل الرمز المكون من 6 أرقام المرسل إلى",
   "confirmButton": "Confirmer",
   "resendPrompt": "Vous n'avez pas reçu le code ?",
   "resendCode": "Renvoyer le code",
@@ -95,5 +95,67 @@
   "confirmationBodyLine1": "يبحث فريقنا حاليًا عن المزود الأنسب لطلبك.",
   "confirmationBodyLine2": "ستتلقى إشعارًا بمجرد معالجة حجزك.",
   "confirmationTrackButton": "تتبع حجزي",
-  "confirmationHomeButton": "العودة إلى الرئيسية"
+  "confirmationHomeButton": "العودة إلى الرئيسية",
+  "reservationsTitle": "حجوزاتي",
+  "@reservationsTitle": {"description": "Title of the Reservations history screen header."},
+  "reservationsCount": "{count} حجوزات",
+  "@reservationsCount": {
+    "description": "Reservation count badge in the reservations header.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "reservationFilterToutes": "الكل",
+  "@reservationFilterToutes": {"description": "Filter chip: all reservations."},
+  "reservationFilterEnRecherche": "قيد البحث",
+  "@reservationFilterEnRecherche": {"description": "Filter chip: searching."},
+  "reservationFilterConfirmees": "مؤكدة",
+  "@reservationFilterConfirmees": {"description": "Filter chip: confirmed."},
+  "reservationFilterTerminees": "منتهية",
+  "@reservationFilterTerminees": {"description": "Filter chip: completed."},
+  "reservationFilterAnnulees": "ملغاة",
+  "@reservationFilterAnnulees": {"description": "Filter chip: cancelled."},
+  "reservationStatusSearching": "قيد البحث",
+  "@reservationStatusSearching": {"description": "Status badge: searching."},
+  "reservationStatusConfirmed": "مؤكدة",
+  "@reservationStatusConfirmed": {"description": "Status badge: confirmed."},
+  "reservationStatusCompleted": "منتهية",
+  "@reservationStatusCompleted": {"description": "Status badge: completed."},
+  "reservationStatusCancelled": "ملغاة",
+  "@reservationStatusCancelled": {"description": "Status badge: cancelled."},
+  "profileHello": "مرحبا،",
+  "@profileHello": {"description": "Greeting line at the top of the Profile screen."},
+  "profilePersonalInfo": "المعلومات الشخصية",
+  "@profilePersonalInfo": {"description": "Profile menu item: personal information."},
+  "profileLanguage": "اللغة",
+  "@profileLanguage": {"description": "Profile menu item: language selection."},
+  "profileAccountTitle": "حسابي",
+  "@profileAccountTitle": {"description": "Section title for account-related menu items."},
+  "profileMyReservations": "حجوزاتي",
+  "@profileMyReservations": {"description": "Profile menu item: my reservations."},
+  "profileSettings": "الإعدادات",
+  "@profileSettings": {"description": "Profile menu item: settings."},
+  "profileHelp": "المساعدة",
+  "@profileHelp": {"description": "Profile menu item: help."},
+  "profileAbout": "حول التطبيق",
+  "@profileAbout": {"description": "Profile menu item: about."},
+  "profileLogout": "تسجيل الخروج",
+  "@profileLogout": {"description": "Profile button: log out of the account."},
+  "profileVersion": "الإصدار {version}",
+  "@profileVersion": {
+    "description": "App version label at the bottom of the Profile screen.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "reservationScheduledCleaning": "التنظيف المجدول",
+  "@reservationScheduledCleaning": {"description": "Label preceding the scheduled cleaning date/time on a confirmed reservation."},
+  "reservationCleanedOn": "تم التنظيف في",
+  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."}
 }

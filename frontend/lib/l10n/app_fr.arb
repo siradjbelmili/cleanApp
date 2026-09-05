@@ -270,7 +270,7 @@
   "@legalPrivacy": {"description": "Privacy policy link text."},
   "otpTitle": "Vérification du numéro",
   "@otpTitle": {"description": "Heading on the OTP verification screen."},
-  "otpSubtitlePrefix": "Entrez le code à 4 chiffres envoyé au",
+  "otpSubtitlePrefix": "Entrez le code à 6 chiffres envoyé au",
   "@otpSubtitlePrefix": {"description": "Introductory text above the OTP phone number."},
   "confirmButton": "Confirmer",
   "@confirmButton": {"description": "OTP confirmation button label."},
@@ -299,5 +299,67 @@
   "confirmationBodyLine1": "Notre équipe recherche actuellement le prestataire le plus adapté à votre demande.",
   "confirmationBodyLine2": "Vous recevrez une notification dès que votre réservation sera prise en charge.",
   "confirmationTrackButton": "Suivre ma réservation",
-  "confirmationHomeButton": "Retour à l'accueil"
+  "confirmationHomeButton": "Retour à l'accueil",
+  "reservationsTitle": "Mes réservations",
+  "@reservationsTitle": {"description": "Title of the Reservations history screen header."},
+  "reservationsCount": "{count} réservations",
+  "@reservationsCount": {
+    "description": "Reservation count badge in the reservations header.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "4"
+      }
+    }
+  },
+  "reservationFilterToutes": "Toutes",
+  "@reservationFilterToutes": {"description": "Filter chip: all reservations."},
+  "reservationFilterEnRecherche": "En recherche",
+  "@reservationFilterEnRecherche": {"description": "Filter chip: searching."},
+  "reservationFilterConfirmees": "Confirmées",
+  "@reservationFilterConfirmees": {"description": "Filter chip: confirmed."},
+  "reservationFilterTerminees": "Terminées",
+  "@reservationFilterTerminees": {"description": "Filter chip: completed."},
+  "reservationFilterAnnulees": "Annulées",
+  "@reservationFilterAnnulees": {"description": "Filter chip: cancelled."},
+  "reservationStatusSearching": "En recherche",
+  "@reservationStatusSearching": {"description": "Status badge: searching."},
+  "reservationStatusConfirmed": "Confirmée",
+  "@reservationStatusConfirmed": {"description": "Status badge: confirmed."},
+  "reservationStatusCompleted": "Terminée",
+  "@reservationStatusCompleted": {"description": "Status badge: completed."},
+  "reservationStatusCancelled": "Annulée",
+  "@reservationStatusCancelled": {"description": "Status badge: cancelled."},
+  "profileHello": "Bonjour,",
+  "@profileHello": {"description": "Greeting line at the top of the Profile screen."},
+  "profilePersonalInfo": "Informations personnelles",
+  "@profilePersonalInfo": {"description": "Profile menu item: personal information."},
+  "profileLanguage": "Langue",
+  "@profileLanguage": {"description": "Profile menu item: language selection."},
+  "profileAccountTitle": "Mon compte",
+  "@profileAccountTitle": {"description": "Section title for account-related menu items."},
+  "profileMyReservations": "Mes réservations",
+  "@profileMyReservations": {"description": "Profile menu item: my reservations."},
+  "profileSettings": "Paramètres",
+  "@profileSettings": {"description": "Profile menu item: settings."},
+  "profileHelp": "Aide",
+  "@profileHelp": {"description": "Profile menu item: help."},
+  "profileAbout": "À propos",
+  "@profileAbout": {"description": "Profile menu item: about."},
+  "profileLogout": "Déconnexion",
+  "@profileLogout": {"description": "Profile button: log out of the account."},
+  "profileVersion": "Version {version}",
+  "@profileVersion": {
+    "description": "App version label at the bottom of the Profile screen.",
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "reservationScheduledCleaning": "Nettoyage prévu",
+  "@reservationScheduledCleaning": {"description": "Label preceding the scheduled cleaning date/time on a confirmed reservation."},
+  "reservationCleanedOn": "Nettoyé le",
+  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."}
 }

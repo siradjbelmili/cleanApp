@@ -16,6 +16,22 @@ export class NoopOtpDeliveryProvider implements OtpDeliveryProvider {
   async send(): Promise<void> {}
 }
 
+export class DevelopmentOtpDeliveryProvider implements OtpDeliveryProvider {
+  constructor(private readonly environment = process.env.NODE_ENV ?? 'development') {}
+
+  async send(phone: string, code: string): Promise<void> {
+    if (this.environment !== 'development' && this.environment !== 'test') {
+      throw new Error(
+        'DevelopmentOtpDeliveryProvider must not be used outside development/test',
+      );
+    }
+
+    console.log(
+      `\n[DEV OTP] Phone: ${phone} | Code: ${code}\n`,
+    );
+  }
+}
+
 export interface OtpServiceConfig {
   otpPepper: string;
   otpTtlSeconds: number;
@@ -33,6 +49,7 @@ export interface RequestLoginOtpResult {
   challengeId: string;
   expiresAt: Date;
   resendAvailableAt: Date;
+  resendCooldownSeconds: number;
 }
 
 export interface VerifyLoginOtpInput {
@@ -154,7 +171,12 @@ export class OtpService {
 
     await this.delivery.send(phone, code);
 
-    return { challengeId, expiresAt, resendAvailableAt };
+    return {
+      challengeId,
+      expiresAt,
+      resendAvailableAt,
+      resendCooldownSeconds: this.config.otpResendCooldownSeconds,
+    };
   }
 
   async verifyLoginOtp(

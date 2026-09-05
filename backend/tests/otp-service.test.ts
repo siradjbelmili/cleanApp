@@ -1,6 +1,7 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaClient } from '@prisma/client';
 import {
+  DevelopmentOtpDeliveryProvider,
   OtpService,
   type OtpDeliveryProvider,
   type OtpServiceConfig,
@@ -249,6 +250,7 @@ describe('OtpService', () => {
       'challengeId',
       'expiresAt',
       'resendAvailableAt',
+      'resendCooldownSeconds',
     ]);
     await expect(
       service.verifyLoginOtp({
@@ -257,6 +259,37 @@ describe('OtpService', () => {
         code: '123456',
       }),
     ).resolves.toEqual({ verified: false });
+  });
+});
+
+describe('DevelopmentOtpDeliveryProvider', () => {
+  it('logs the OTP to the console in development', async () => {
+    const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+    const provider = new DevelopmentOtpDeliveryProvider('development');
+
+    await provider.send('+213555123456', '123456');
+
+    expect(consoleSpy).toHaveBeenCalledWith(
+      expect.stringContaining('[DEV OTP]'),
+    );
+    expect(consoleSpy).toHaveBeenCalledWith(
+      expect.stringContaining('+213555123456'),
+    );
+    expect(consoleSpy).toHaveBeenCalledWith(
+      expect.stringContaining('123456'),
+    );
+
+    consoleSpy.mockRestore();
+  });
+
+  it('throws when used outside development/test', async () => {
+    const provider = new DevelopmentOtpDeliveryProvider('production');
+
+    await expect(
+      provider.send('+213555123456', '123456'),
+    ).rejects.toThrow(
+      'DevelopmentOtpDeliveryProvider must not be used outside development/test',
+    );
   });
 });
 

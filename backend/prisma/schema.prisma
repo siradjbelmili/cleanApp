@@ -149,7 +149,7 @@ model OtpChallenge {
   requestIpHash String?
   deviceHash    String?
 
-  @@index([phone, purpose, createdAt])
+  @@index([phone, purpose, lastSentAt])
   @@index([expiresAt])
 }
 
@@ -168,6 +168,18 @@ model Session {
   ipHash       String?
 
   @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model RegistrationProof {
+  id         String    @id @default(uuid())
+  phone      String
+  token      String    @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([phone])
   @@index([expiresAt])
 }
 
@@ -212,8 +224,12 @@ model Reservation {
   latitude       Decimal?       @db.Decimal(9, 6)
   longitude      Decimal?       @db.Decimal(9, 6)
   locationSource LocationSource @default(MANUAL_ADDRESS)
-  wilayaId       Int
-  wilaya         Wilaya         @relation(fields: [wilayaId], references: [id])
+  // Nullable: the client reservation flow no longer collects a Wilaya
+  // (the worker-assignment phase will resolve and populate it later
+  // using a server-side Wilaya polygon/centroid table, avoiding the
+  // old "guess a Wilaya from the address string" hack).
+  wilayaId       Int?
+  wilaya         Wilaya?        @relation(fields: [wilayaId], references: [id])
 
   additionalInfo String?
   price          Int // server-calculated total, authoritative — never trusted from the client

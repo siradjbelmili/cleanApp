@@ -225,7 +225,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get otpTitle => 'Vérification du numéro';
 
   @override
-  String get otpSubtitlePrefix => 'Entrez le code à 4 chiffres envoyé au';
+  String get otpSubtitlePrefix => 'أدخل الرمز المكون من 6 أرقام المرسل إلى';
 
   @override
   String get confirmButton => 'Confirmer';
@@ -299,4 +299,77 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get confirmationHomeButton => 'العودة إلى الرئيسية';
+
+  @override
+  String get reservationsTitle => 'حجوزاتي';
+
+  @override
+  String reservationsCount(int count) {
+    return '$count حجوزات';
+  }
+
+  @override
+  String get reservationFilterToutes => 'الكل';
+
+  @override
+  String get reservationFilterEnRecherche => 'قيد البحث';
+
+  @override
+  String get reservationFilterConfirmees => 'مؤكدة';
+
+  @override
+  String get reservationFilterTerminees => 'منتهية';
+
+  @override
+  String get reservationFilterAnnulees => 'ملغاة';
+
+  @override
+  String get reservationStatusSearching => 'قيد البحث';
+
+  @override
+  String get reservationStatusConfirmed => 'مؤكدة';
+
+  @override
+  String get reservationStatusCompleted => 'منتهية';
+
+  @override
+  String get reservationStatusCancelled => 'ملغاة';
+
+  @override
+  String get profileHello => 'مرحبا،';
+
+  @override
+  String get profilePersonalInfo => 'المعلومات الشخصية';
+
+  @override
+  String get profileLanguage => 'اللغة';
+
+  @override
+  String get profileAccountTitle => 'حسابي';
+
+  @override
+  String get profileMyReservations => 'حجوزاتي';
+
+  @override
+  String get profileSettings => 'الإعدادات';
+
+  @override
+  String get profileHelp => 'المساعدة';
+
+  @override
+  String get profileAbout => 'حول التطبيق';
+
+  @override
+  String get profileLogout => 'تسجيل الخروج';
+
+  @override
+  String profileVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get reservationScheduledCleaning => 'التنظيف المجدول';
+
+  @override
+  String get reservationCleanedOn => 'تم التنظيف في';
 }

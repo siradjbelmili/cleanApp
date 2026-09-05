@@ -28,9 +28,15 @@ class AppColors {
   // Home screen never needed (placeholder text, a slightly stronger
   // border for form controls, and a muted neutral surface for tracks
   // like the segmented control).
-  static const Color textPlaceholder = Color(0xFF94A3B8); // input placeholders, hints
-  static const Color borderMedium = Color(0xFFCBD5E1); // unselected radio outline, dashed upload border
-  static const Color surfaceMuted = Color(0xFFF1F5F9); // segmented control track, "Optionnel" badge bg
+  static const Color textPlaceholder = Color(
+    0xFF94A3B8,
+  ); // input placeholders, hints
+  static const Color borderMedium = Color(
+    0xFFCBD5E1,
+  ); // unselected radio outline, dashed upload border
+  static const Color surfaceMuted = Color(
+    0xFFF1F5F9,
+  ); // segmented control track, "Optionnel" badge bg
 
   // ---- Semantic aliases ----------------------------------------------
   static const Color white = Colors.white;
@@ -44,6 +50,7 @@ class AppColors {
   static Color statusSearchingBg = statusSearching.withValues(alpha: 0.14);
   static Color statusConfirmedBg = statusConfirmed.withValues(alpha: 0.12);
   static Color infoAccentBg = infoAccent.withValues(alpha: 0.12);
+  static Color statusCancelledBg = statusCancelled.withValues(alpha: 0.12);
   static Color primaryBg = primary.withValues(alpha: 0.08);
   static Color primaryDarkBg = primaryDark.withValues(alpha: 0.10);
 
