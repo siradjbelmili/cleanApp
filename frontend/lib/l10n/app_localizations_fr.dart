@@ -374,4 +374,91 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reservationCleanedOn => 'Nettoyé le';
+
+  @override
+  String get reservationDetailsTitle => 'Détails de la réservation';
+
+  @override
+  String get reservationYourProvider => 'Votre prestataire';
+
+  @override
+  String get reservationCall => 'Appeler';
+
+  @override
+  String get reservationWhatsApp => 'WhatsApp';
+
+  @override
+  String reservationVerifiedReviews(int count) {
+    return '$count avis vérifiés';
+  }
+
+  @override
+  String get reservationSummarySection => 'Résumé de la réservation';
+
+  @override
+  String get reservationTrackingSection => 'Suivi de la réservation';
+
+  @override
+  String get reservationAdditionalInfoSection => 'Informations supplémentaires';
+
+  @override
+  String get reservationCreatedDate => 'Date de réservation';
+
+  @override
+  String get reservationTrackingRequestSent => 'Demande envoyée';
+
+  @override
+  String get reservationTrackingSearching => 'Recherche d\'un prestataire';
+
+  @override
+  String get reservationTrackingProviderAssigned => 'Prestataire attribué';
+
+  @override
+  String get reservationTrackingAppointmentConfirmed => 'Rendez-vous confirmé';
+
+  @override
+  String get reservationTrackingServiceDone => 'Service terminé';
+
+  @override
+  String get reservationTrackingInProgress => 'En cours';
+
+  @override
+  String get reservationTrackingSearchingHint =>
+      'Nous recherchons actuellement un prestataire disponible.';
+
+  @override
+  String reservationPhotosMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get cancelReservation => 'Annuler la réservation';
+
+  @override
+  String get cancelReservationTitle => 'Annuler cette réservation ?';
+
+  @override
+  String get cancelReservationBody =>
+      'Êtes-vous sûr de vouloir annuler votre réservation ? Cette action est irréversible.';
+
+  @override
+  String get cancelReservationWhy => 'Pourquoi souhaitez-vous annuler ?';
+
+  @override
+  String get cancelReasonWrong => 'Je me suis trompé';
+
+  @override
+  String get cancelReasonNoNeed => 'Je n\'ai plus besoin du service';
+
+  @override
+  String get cancelReasonOtherProvider => 'J\'ai trouvé un autre prestataire';
+
+  @override
+  String get cancelReasonOther => 'Autre';
+
+  @override
+  String get cancelConfirm => 'Confirmer l\'annulation';
+
+  @override
+  String get cancelBack => 'Retour';
 }

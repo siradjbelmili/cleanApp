@@ -76,4 +76,7 @@ class AppColors {
 
   // Muted primary for the disabled auth confirmation button.
   static Color disabledPrimary = primary.withValues(alpha: 0.35);
+
+  /// WhatsApp brand green used on the reservation-details contact button.
+  static const Color whatsapp = Color(0xFF25D366);
 }

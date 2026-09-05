@@ -8,8 +8,10 @@ import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
+import '../../models/reservation_detail.dart';
 import '../../widgets/reservation/reservation_card.dart';
 import '../../widgets/reservation/reservation_filter_bar.dart';
+import 'reservation_details_screen.dart';
 
 /// "Mes réservations" screen — blue header with a count badge, horizontally
 /// scrollable filter chips, and a list of reservation cards.
@@ -248,7 +250,14 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
           dateValue: dateInfo.date,
           timeValue: dateInfo.time,
           onTap: () {
-            // TODO: navigate to reservation detail.
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReservationDetailsScreen(
+                  reservationId: reservation.id,
+                  detail: ReservationDetail.fromReservation(reservation),
+                ),
+              ),
+            );
           },
         );
       },

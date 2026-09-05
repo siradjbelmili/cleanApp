@@ -157,5 +157,42 @@
   "reservationScheduledCleaning": "Scheduled cleaning",
   "@reservationScheduledCleaning": {"description": "Label preceding the scheduled cleaning date/time on a confirmed reservation."},
   "reservationCleanedOn": "Cleaned on",
-  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."}
+  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."},
+  "reservationDetailsTitle": "Reservation details",
+  "reservationYourProvider": "Your provider",
+  "reservationCall": "Call",
+  "reservationWhatsApp": "WhatsApp",
+  "reservationVerifiedReviews": "{count} verified reviews",
+  "@reservationVerifiedReviews": {
+    "placeholders": {
+      "count": {"type": "int", "example": "122"}
+    }
+  },
+  "reservationSummarySection": "Reservation summary",
+  "reservationTrackingSection": "Reservation tracking",
+  "reservationAdditionalInfoSection": "Additional information",
+  "reservationCreatedDate": "Reservation date",
+  "reservationTrackingRequestSent": "Request sent",
+  "reservationTrackingSearching": "Looking for a provider",
+  "reservationTrackingProviderAssigned": "Provider assigned",
+  "reservationTrackingAppointmentConfirmed": "Appointment confirmed",
+  "reservationTrackingServiceDone": "Service completed",
+  "reservationTrackingInProgress": "In progress",
+  "reservationTrackingSearchingHint": "We are currently looking for an available provider.",
+  "reservationPhotosMore": "+{count}",
+  "@reservationPhotosMore": {
+    "placeholders": {
+      "count": {"type": "int", "example": "2"}
+    }
+  },
+  "cancelReservation": "Cancel reservation",
+  "cancelReservationTitle": "Cancel this reservation?",
+  "cancelReservationBody": "Are you sure you want to cancel your reservation? This action cannot be undone.",
+  "cancelReservationWhy": "Why do you want to cancel?",
+  "cancelReasonWrong": "I made a mistake",
+  "cancelReasonNoNeed": "I no longer need the service",
+  "cancelReasonOtherProvider": "I found another provider",
+  "cancelReasonOther": "Other",
+  "cancelConfirm": "Confirm cancellation",
+  "cancelBack": "Back"
 }

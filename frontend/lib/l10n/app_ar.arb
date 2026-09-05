@@ -157,5 +157,42 @@
   "reservationScheduledCleaning": "التنظيف المجدول",
   "@reservationScheduledCleaning": {"description": "Label preceding the scheduled cleaning date/time on a confirmed reservation."},
   "reservationCleanedOn": "تم التنظيف في",
-  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."}
+  "@reservationCleanedOn": {"description": "Label preceding the actual completion date on a completed reservation."},
+  "reservationDetailsTitle": "تفاصيل الحجز",
+  "reservationYourProvider": "مقدم الخدمة",
+  "reservationCall": "اتصال",
+  "reservationWhatsApp": "واتساب",
+  "reservationVerifiedReviews": "{count} تقييمات موثقة",
+  "@reservationVerifiedReviews": {
+    "placeholders": {
+      "count": {"type": "int", "example": "122"}
+    }
+  },
+  "reservationSummarySection": "ملخص الحجز",
+  "reservationTrackingSection": "تتبع الحجز",
+  "reservationAdditionalInfoSection": "معلومات إضافية",
+  "reservationCreatedDate": "تاريخ الحجز",
+  "reservationTrackingRequestSent": "تم إرسال الطلب",
+  "reservationTrackingSearching": "البحث عن مقدم خدمة",
+  "reservationTrackingProviderAssigned": "تم تعيين مقدم الخدمة",
+  "reservationTrackingAppointmentConfirmed": "تم تأكيد الموعد",
+  "reservationTrackingServiceDone": "اكتملت الخدمة",
+  "reservationTrackingInProgress": "جارٍ",
+  "reservationTrackingSearchingHint": "نبحث حاليًا عن مقدم خدمة متاح.",
+  "reservationPhotosMore": "+{count}",
+  "@reservationPhotosMore": {
+    "placeholders": {
+      "count": {"type": "int", "example": "2"}
+    }
+  },
+  "cancelReservation": "إلغاء الحجز",
+  "cancelReservationTitle": "إلغاء هذا الحجز؟",
+  "cancelReservationBody": "هل أنت متأكد أنك تريد إلغاء حجزك؟ لا يمكن التراجع عن هذا الإجراء.",
+  "cancelReservationWhy": "لماذا تريد الإلغاء؟",
+  "cancelReasonWrong": "أخطأت في الطلب",
+  "cancelReasonNoNeed": "لم أعد بحاجة إلى الخدمة",
+  "cancelReasonOtherProvider": "وجدت مقدم خدمة آخر",
+  "cancelReasonOther": "أخرى",
+  "cancelConfirm": "تأكيد الإلغاء",
+  "cancelBack": "رجوع"
 }

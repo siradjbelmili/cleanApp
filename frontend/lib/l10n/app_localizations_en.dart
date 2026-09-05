@@ -372,4 +372,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reservationCleanedOn => 'Cleaned on';
+
+  @override
+  String get reservationDetailsTitle => 'Reservation details';
+
+  @override
+  String get reservationYourProvider => 'Your provider';
+
+  @override
+  String get reservationCall => 'Call';
+
+  @override
+  String get reservationWhatsApp => 'WhatsApp';
+
+  @override
+  String reservationVerifiedReviews(int count) {
+    return '$count verified reviews';
+  }
+
+  @override
+  String get reservationSummarySection => 'Reservation summary';
+
+  @override
+  String get reservationTrackingSection => 'Reservation tracking';
+
+  @override
+  String get reservationAdditionalInfoSection => 'Additional information';
+
+  @override
+  String get reservationCreatedDate => 'Reservation date';
+
+  @override
+  String get reservationTrackingRequestSent => 'Request sent';
+
+  @override
+  String get reservationTrackingSearching => 'Looking for a provider';
+
+  @override
+  String get reservationTrackingProviderAssigned => 'Provider assigned';
+
+  @override
+  String get reservationTrackingAppointmentConfirmed => 'Appointment confirmed';
+
+  @override
+  String get reservationTrackingServiceDone => 'Service completed';
+
+  @override
+  String get reservationTrackingInProgress => 'In progress';
+
+  @override
+  String get reservationTrackingSearchingHint =>
+      'We are currently looking for an available provider.';
+
+  @override
+  String reservationPhotosMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get cancelReservation => 'Cancel reservation';
+
+  @override
+  String get cancelReservationTitle => 'Cancel this reservation?';
+
+  @override
+  String get cancelReservationBody =>
+      'Are you sure you want to cancel your reservation? This action cannot be undone.';
+
+  @override
+  String get cancelReservationWhy => 'Why do you want to cancel?';
+
+  @override
+  String get cancelReasonWrong => 'I made a mistake';
+
+  @override
+  String get cancelReasonNoNeed => 'I no longer need the service';
+
+  @override
+  String get cancelReasonOtherProvider => 'I found another provider';
+
+  @override
+  String get cancelReasonOther => 'Other';
+
+  @override
+  String get cancelConfirm => 'Confirm cancellation';
+
+  @override
+  String get cancelBack => 'Back';
 }

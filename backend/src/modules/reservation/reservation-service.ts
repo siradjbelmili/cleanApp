@@ -157,6 +157,40 @@ export class ReservationService {
     });
   }
 
+  /// Return a single reservation owned by [clientId], or `null` if no
+  /// such reservation exists. Scoping the Prisma `where` to
+  /// `{ id, clientId }` makes it impossible at the DB layer to leak
+  /// another client's reservation — both "not found" and "belongs to
+  /// someone else" return `null`, which the route turns into a 404.
+  async getForClient(
+    clientId: string,
+    reservationId: string,
+  ): Promise<ReservationDetailItem | null> {
+    const row = await this.prisma.reservation.findFirst({
+      where: { id: reservationId, clientId },
+      select: {
+        id: true,
+        status: true,
+        price: true,
+        address: true,
+        createdAt: true,
+        scheduledAt: true,
+        tankType: true,
+        tankOrientation: true,
+        capacityLabel: true,
+        additionalInfo: true,
+        wilaya: { select: { nameFr: true } },
+        services: {
+          select: {
+            service: { select: { key: true, name: true } },
+          },
+        },
+        _count: { select: { photos: true } },
+      },
+    });
+    return row;
+  }
+
   /// Return the [clientId]'s reservations, newest first, with the data
   /// the client history UI needs (tank info, location, services). No
   /// sensitive internal fields are selected.
@@ -201,4 +235,23 @@ export interface ReservationListItem {
   // worker-assignment phase populates it server-side.
   wilaya: { nameFr: string } | null;
   services: { service: { key: string; name: string } }[];
+}
+
+export interface ReservationDetailItem {
+  id: string;
+  status: ReservationStatus;
+  price: number;
+  address: string;
+  createdAt: Date;
+  scheduledAt: Date | null;
+  tankType: TankType;
+  tankOrientation: TankOrientation | null;
+  capacityLabel: string;
+  additionalInfo: string | null;
+  wilaya: { nameFr: string } | null;
+  services: { service: { key: string; name: string } }[];
+  // Server-aggregated photo count for the details UI strip. Includes
+  // both client-uploaded (RESERVATION) and worker-uploaded (BEFORE/AFTER)
+  // photos; the route does not expose individual storage keys.
+  _count: { photos: number };
 }

@@ -801,6 +801,168 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nettoyé le'**
   String get reservationCleanedOn;
+
+  /// Title of the reservation details / tracking screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détails de la réservation'**
+  String get reservationDetailsTitle;
+
+  /// Section title for the assigned provider card.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre prestataire'**
+  String get reservationYourProvider;
+
+  /// Call provider button label. Action is not wired yet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler'**
+  String get reservationCall;
+
+  /// WhatsApp provider button label. Action is not wired yet.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get reservationWhatsApp;
+
+  /// Provider review count, e.g. 122 avis vérifiés.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} avis vérifiés'**
+  String reservationVerifiedReviews(int count);
+
+  /// Section header for the reservation summary card.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résumé de la réservation'**
+  String get reservationSummarySection;
+
+  /// Section header for the reservation tracking stepper.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi de la réservation'**
+  String get reservationTrackingSection;
+
+  /// Section header for additional notes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations supplémentaires'**
+  String get reservationAdditionalInfoSection;
+
+  /// Label for the reservation creation date.
+  ///
+  /// In fr, this message translates to:
+  /// **'Date de réservation'**
+  String get reservationCreatedDate;
+
+  /// Tracking step: request sent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande envoyée'**
+  String get reservationTrackingRequestSent;
+
+  /// Tracking step: searching for a provider.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche d\'un prestataire'**
+  String get reservationTrackingSearching;
+
+  /// Tracking step: provider assigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prestataire attribué'**
+  String get reservationTrackingProviderAssigned;
+
+  /// Tracking step: appointment confirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rendez-vous confirmé'**
+  String get reservationTrackingAppointmentConfirmed;
+
+  /// Tracking step: service completed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Service terminé'**
+  String get reservationTrackingServiceDone;
+
+  /// Badge on the current tracking step.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get reservationTrackingInProgress;
+
+  /// Hint shown under the searching tracking step.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous recherchons actuellement un prestataire disponible.'**
+  String get reservationTrackingSearchingHint;
+
+  /// Overlay on the last photo thumbnail when more photos exist.
+  ///
+  /// In fr, this message translates to:
+  /// **'+{count}'**
+  String reservationPhotosMore(int count);
+
+  /// Destructive button that opens the cancel confirmation sheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la réservation'**
+  String get cancelReservation;
+
+  /// Title of the cancel reservation bottom sheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler cette réservation ?'**
+  String get cancelReservationTitle;
+
+  /// Warning text in the cancel reservation bottom sheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Êtes-vous sûr de vouloir annuler votre réservation ? Cette action est irréversible.'**
+  String get cancelReservationBody;
+
+  /// Prompt above the cancel-reason radio list.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pourquoi souhaitez-vous annuler ?'**
+  String get cancelReservationWhy;
+
+  /// Cancel reason: made a mistake.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je me suis trompé'**
+  String get cancelReasonWrong;
+
+  /// Cancel reason: no longer need the service.
+  ///
+  /// In fr, this message translates to:
+  /// **'Je n\'ai plus besoin du service'**
+  String get cancelReasonNoNeed;
+
+  /// Cancel reason: found another provider.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai trouvé un autre prestataire'**
+  String get cancelReasonOtherProvider;
+
+  /// Cancel reason: other.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get cancelReasonOther;
+
+  /// Confirm cancellation button in the bottom sheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer l\'annulation'**
+  String get cancelConfirm;
+
+  /// Dismiss the cancel reservation bottom sheet.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get cancelBack;
 }
 
 class _AppLocalizationsDelegate

@@ -11,8 +11,14 @@ import '../theme/app_text_styles.dart';
 class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final VoidCallback? onBackTap;
+  final Widget? trailing;
 
-  const AppHeader({super.key, required this.title, this.onBackTap});
+  const AppHeader({
+    super.key,
+    required this.title,
+    this.onBackTap,
+    this.trailing,
+  });
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -46,7 +52,18 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            Text(title, style: AppTextStyles.screenHeaderTitle),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTextStyles.screenHeaderTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (trailing != null) ...[
+              const SizedBox(width: AppSpacing.sm),
+              trailing!,
+            ],
           ],
         ),
       ),

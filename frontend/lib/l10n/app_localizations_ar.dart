@@ -372,4 +372,91 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reservationCleanedOn => 'تم التنظيف في';
+
+  @override
+  String get reservationDetailsTitle => 'تفاصيل الحجز';
+
+  @override
+  String get reservationYourProvider => 'مقدم الخدمة';
+
+  @override
+  String get reservationCall => 'اتصال';
+
+  @override
+  String get reservationWhatsApp => 'واتساب';
+
+  @override
+  String reservationVerifiedReviews(int count) {
+    return '$count تقييمات موثقة';
+  }
+
+  @override
+  String get reservationSummarySection => 'ملخص الحجز';
+
+  @override
+  String get reservationTrackingSection => 'تتبع الحجز';
+
+  @override
+  String get reservationAdditionalInfoSection => 'معلومات إضافية';
+
+  @override
+  String get reservationCreatedDate => 'تاريخ الحجز';
+
+  @override
+  String get reservationTrackingRequestSent => 'تم إرسال الطلب';
+
+  @override
+  String get reservationTrackingSearching => 'البحث عن مقدم خدمة';
+
+  @override
+  String get reservationTrackingProviderAssigned => 'تم تعيين مقدم الخدمة';
+
+  @override
+  String get reservationTrackingAppointmentConfirmed => 'تم تأكيد الموعد';
+
+  @override
+  String get reservationTrackingServiceDone => 'اكتملت الخدمة';
+
+  @override
+  String get reservationTrackingInProgress => 'جارٍ';
+
+  @override
+  String get reservationTrackingSearchingHint =>
+      'نبحث حاليًا عن مقدم خدمة متاح.';
+
+  @override
+  String reservationPhotosMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String get cancelReservation => 'إلغاء الحجز';
+
+  @override
+  String get cancelReservationTitle => 'إلغاء هذا الحجز؟';
+
+  @override
+  String get cancelReservationBody =>
+      'هل أنت متأكد أنك تريد إلغاء حجزك؟ لا يمكن التراجع عن هذا الإجراء.';
+
+  @override
+  String get cancelReservationWhy => 'لماذا تريد الإلغاء؟';
+
+  @override
+  String get cancelReasonWrong => 'أخطأت في الطلب';
+
+  @override
+  String get cancelReasonNoNeed => 'لم أعد بحاجة إلى الخدمة';
+
+  @override
+  String get cancelReasonOtherProvider => 'وجدت مقدم خدمة آخر';
+
+  @override
+  String get cancelReasonOther => 'أخرى';
+
+  @override
+  String get cancelConfirm => 'تأكيد الإلغاء';
+
+  @override
+  String get cancelBack => 'رجوع';
 }

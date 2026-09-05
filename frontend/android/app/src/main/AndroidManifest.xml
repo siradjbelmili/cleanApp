@@ -1,7 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Required permission for network access -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    
+
+    <!-- Location permissions required by `geolocator` when the
+         location picker asks for "my current location" or reverse
+         geocodes the user's position. ACCESS_FINE_LOCATION gives
+         GPS-level accuracy; ACCESS_COARSE_LOCATION is the minimum
+         needed on Android 12+ when the user opts in to the
+         approximate location flow. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
     <application
         android:label="start"
         android:name="${applicationName}"

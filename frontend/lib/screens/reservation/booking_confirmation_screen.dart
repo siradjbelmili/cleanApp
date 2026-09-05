@@ -3,14 +3,16 @@ import '../../l10n/app_localizations.dart';
 import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../models/reservation_detail.dart';
 import '../../theme/app_text_styles.dart';
 import '../home/home_screen.dart';
+import 'reservation_details_screen.dart';
 
 /// Booking confirmation screen — shown after the user confirms a reservation.
 ///
 /// This is a terminal screen in the reservation flow. "Suivre ma réservation"
-/// is a stub for a future tracking screen. "Retour à l'accueil" clears the
-/// entire navigation stack back to [HomeScreen].
+/// opens the frontend tracking screen with the created reservation id.
+/// "Retour à l'accueil" clears the entire navigation stack back to [HomeScreen].
 class BookingConfirmationScreen extends StatelessWidget {
   final String reservationId;
   final int finalPrice;
@@ -94,7 +96,17 @@ class BookingConfirmationScreen extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () {
-                    // TODO: navigate to tracking screen when built.
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ReservationDetailsScreen(
+                          reservationId: reservationId,
+                          detail: ReservationDetail.previewFromCreated(
+                            id: reservationId,
+                            price: finalPrice,
+                          ),
+                        ),
+                      ),
+                    );
                   },
                   borderRadius: BorderRadius.circular(AppRadii.lg),
                   child: Container(

@@ -13,6 +13,7 @@ import {
   ReservationService,
   InvalidServiceError,
   type ReservationListItem,
+  type ReservationDetailItem,
 } from './reservation-service.js';
 
 const createReservationSchema = z
@@ -176,6 +177,52 @@ export function registerReservationRoutes(
       });
     },
   );
+
+  app.get<{ Params: { id: string } }>(
+    '/reservations/:id',
+    { preHandler: authenticationPreHandler },
+    async (request, reply) => {
+      const authenticatedUser = request.authenticatedUser;
+      if (!authenticatedUser) {
+        await reply.code(401).send(authenticationFailedResponse);
+        return;
+      }
+
+      const reservationId = request.params.id;
+      // Guard against obviously-bad IDs at the route layer so the
+      // service can stay focused on "find the row owned by this client".
+      // The Prisma client throws on malformed UUIDs otherwise.
+      if (
+        typeof reservationId !== 'string' ||
+        !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+          reservationId,
+        )
+      ) {
+        await reply.code(404).send({
+          status: 'error',
+          message: 'Reservation not found',
+        });
+        return;
+      }
+
+      const reservation = await reservationService.getForClient(
+        authenticatedUser.id,
+        reservationId,
+      );
+      if (!reservation) {
+        await reply.code(404).send({
+          status: 'error',
+          message: 'Reservation not found',
+        });
+        return;
+      }
+
+      await reply.send({
+        status: 'ok',
+        reservation: serializeReservationDetail(reservation),
+      });
+    },
+  );
 }
 
 const MONTHS_FR = [
@@ -232,6 +279,63 @@ function serializeReservation(
     tankType: reservation.tankType,
     tankOrientation: reservation.tankOrientation,
     capacityLabel: reservation.capacityLabel,
+    services: reservation.services.map((s) => ({
+      key: s.service.key,
+      name: s.service.name,
+    })),
+    serviceName:
+      services.length > 0 ? services.join(' + ') : reservation.tankType,
+  };
+
+  if (
+    reservation.status === ReservationStatus.CONFIRMEE &&
+    reservation.scheduledAt !== null
+  ) {
+    const at = reservation.scheduledAt;
+    base['scheduledAt'] = at.toISOString();
+    base['scheduledDate'] = formatFrenchShortDate(at);
+    base['scheduledTime'] = formatTimeOfDay(at);
+  }
+
+  return base;
+}
+
+/// Detail serializer. Extends the list shape with the fields the
+/// Flutter `ReservationDetailsScreen` needs but the history list
+/// does not display:
+///   * `createdAtLabel` — pre-formatted booking date.
+///   * `additionalInfo` — free-text note from the booking form.
+///   * `photoCount`     — count, never the storage keys.
+///
+/// Same redaction rules as [serializeReservation]: no clientId,
+/// wilayaId, workerId, or per-service `priceAtBooking`.
+function serializeReservationDetail(
+  reservation: ReservationDetailItem,
+): Record<string, unknown> {
+  const services = reservation.services
+    .map((s) => s.service.name)
+    .filter((name) => name && name.length > 0);
+
+  const wilayaName = reservation.wilaya?.nameFr ?? null;
+  const location =
+    wilayaName !== null
+      ? `${reservation.address}, ${wilayaName}`
+      : reservation.address;
+
+  const base: Record<string, unknown> = {
+    id: reservation.id,
+    status: reservation.status,
+    price: reservation.price,
+    createdAt: reservation.createdAt.toISOString(),
+    createdAtLabel: formatFrenchShortDate(reservation.createdAt),
+    address: reservation.address,
+    wilayaName,
+    location,
+    tankType: reservation.tankType,
+    tankOrientation: reservation.tankOrientation,
+    capacityLabel: reservation.capacityLabel,
+    additionalInfo: reservation.additionalInfo,
+    photoCount: reservation._count.photos,
     services: reservation.services.map((s) => ({
       key: s.service.key,
       name: s.service.name,

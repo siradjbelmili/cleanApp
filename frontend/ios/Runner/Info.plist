@@ -66,5 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Location permissions required by the `geolocator`-powered
+	     location picker on the reservation form. iOS shows the
+	     "while in use" string the first time the user taps "use my
+	     current location". -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>TempClean utilise votre position pour indiquer l'emplacement de votre réservoir d'eau sur la carte.</string>
 </dict>
 </plist>
