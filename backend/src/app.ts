@@ -13,6 +13,10 @@ import {
   registerUploadRoutes,
   type UploadRouteDependencies,
 } from './modules/uploads/uploads-routes.js';
+import {
+  registerUserRoutes,
+  type UserRouteDependencies,
+} from './modules/user/user-routes.js';
 
 export const authSensitiveLogPaths = [
   'req.headers.authorization',
@@ -30,6 +34,7 @@ export interface BuildAppOptions {
   auth?: AuthRouteDependencies;
   reservation?: ReservationRouteDependencies;
   uploads?: UploadRouteDependencies;
+  user?: UserRouteDependencies;
   prisma?: PrismaClient;
 }
 
@@ -89,6 +94,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   if (options.uploads) {
     registerUploadRoutes(app, options.uploads);
+  }
+
+  if (options.user) {
+    registerUserRoutes(app, options.user);
   }
 
   app.setErrorHandler((error: FastifyError, request, reply) => {

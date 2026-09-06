@@ -123,8 +123,29 @@ describe('reservation HTTP routes', () => {
   let servicePeintureId: string;
 
   beforeEach(async () => {
-    await prisma.reservationPhoto.deleteMany({});
-    await prisma.reservationCleaningService.deleteMany({});
+    // Delete in reverse FK order, scoped to test phones only, so other
+    // in-flight test files never see their rows vanish under them.
+    const testReservationIds = await prisma.reservation.findMany({
+      where: { client: { phone: { in: [...testPhones] } } },
+      select: { id: true },
+    });
+    const ids = testReservationIds.map((r) => r.id);
+
+    if (ids.length > 0) {
+      await prisma.reservationPhoto.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.reservationCleaningService.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.workerRequest.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.rating.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+    }
+
     await prisma.reservation.deleteMany({
       where: { client: { phone: { in: [...testPhones] } } },
     });
@@ -162,8 +183,29 @@ describe('reservation HTTP routes', () => {
   });
 
   afterAll(async () => {
-    await prisma.reservationPhoto.deleteMany({});
-    await prisma.reservationCleaningService.deleteMany({});
+    // Same reverse-FK, testphone-scoped cleanup as beforeEach so the
+    // database is left tidy for the next test file.
+    const testReservationIds = await prisma.reservation.findMany({
+      where: { client: { phone: { in: [...testPhones] } } },
+      select: { id: true },
+    });
+    const ids = testReservationIds.map((r) => r.id);
+
+    if (ids.length > 0) {
+      await prisma.reservationPhoto.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.reservationCleaningService.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.workerRequest.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.rating.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+    }
+
     await prisma.reservation.deleteMany({
       where: { client: { phone: { in: [...testPhones] } } },
     });
@@ -461,7 +503,11 @@ describe('reservation HTTP routes', () => {
     const { app, delivery } = await createApp();
     const accessToken = await getAccessToken(app, delivery, phone);
 
-    const beforeCount = await prisma.reservation.count();
+    // Scope the count to the test client so cross-test pollution from
+    // other test files does not make this assertion flaky.
+    const beforeCount = await prisma.reservation.count({
+      where: { client: { phone } },
+    });
 
     const response = await app.inject({
       method: 'POST',
@@ -478,7 +524,9 @@ describe('reservation HTTP routes', () => {
     });
 
     expect(response.statusCode).toBe(400);
-    const afterCount = await prisma.reservation.count();
+    const afterCount = await prisma.reservation.count({
+      where: { client: { phone } },
+    });
     expect(afterCount).toBe(beforeCount);
     await app.close();
   });
@@ -597,8 +645,28 @@ describe('POST /reservations photo count enforcement', () => {
   let serviceNettoyageId: string;
 
   beforeEach(async () => {
-    await prisma.reservationPhoto.deleteMany({});
-    await prisma.reservationCleaningService.deleteMany({});
+    // Delete in reverse FK order, scoped to test phones only.
+    const testReservationIds = await prisma.reservation.findMany({
+      where: { client: { phone: { in: [...testPhones] } } },
+      select: { id: true },
+    });
+    const ids = testReservationIds.map((r) => r.id);
+
+    if (ids.length > 0) {
+      await prisma.reservationPhoto.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.reservationCleaningService.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.workerRequest.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.rating.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+    }
+
     await prisma.reservation.deleteMany({
       where: { client: { phone: { in: [...testPhones] } } },
     });
@@ -772,8 +840,28 @@ describe('POST /reservations: wilayaId is optional', () => {
   let serviceNettoyageId: string;
 
   beforeEach(async () => {
-    await prisma.reservationPhoto.deleteMany({});
-    await prisma.reservationCleaningService.deleteMany({});
+    // Delete in reverse FK order, scoped to test phones only.
+    const testReservationIds = await prisma.reservation.findMany({
+      where: { client: { phone: { in: [...testPhones] } } },
+      select: { id: true },
+    });
+    const ids = testReservationIds.map((r) => r.id);
+
+    if (ids.length > 0) {
+      await prisma.reservationPhoto.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.reservationCleaningService.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.workerRequest.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+      await prisma.rating.deleteMany({
+        where: { reservationId: { in: ids } },
+      });
+    }
+
     await prisma.reservation.deleteMany({
       where: { client: { phone: { in: [...testPhones] } } },
     });

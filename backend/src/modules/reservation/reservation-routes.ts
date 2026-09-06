@@ -12,6 +12,7 @@ import { SessionService } from '../auth/session-service.js';
 import {
   ReservationService,
   InvalidServiceError,
+  type CancelledReservation,
   type ReservationListItem,
   type ReservationDetailItem,
 } from './reservation-service.js';
@@ -45,6 +46,16 @@ const createReservationSchema = z
       )
       .min(2)
       .max(5),
+  })
+  .strict();
+
+// Cancellation reason: required, trimmed, 1..500 chars — same shape as
+// the create address rule. The frontend cancel sheet sends either a
+// predefined reason label or the user's free text under `reason`; the
+// backend re-validates and never trusts the client.
+const cancelReservationSchema = z
+  .object({
+    reason: z.string().trim().min(1).max(500),
   })
   .strict();
 
@@ -223,6 +234,72 @@ export function registerReservationRoutes(
       });
     },
   );
+
+  app.post<{ Params: { id: string } }>(
+    '/reservations/:id/cancel',
+    { preHandler: authenticationPreHandler },
+    async (request, reply) => {
+      const authenticatedUser = request.authenticatedUser;
+      if (!authenticatedUser) {
+        await reply.code(401).send(authenticationFailedResponse);
+        return;
+      }
+
+      // Same UUID guard as GET /reservations/:id: a malformed id must
+      // surface as 404, not as a Prisma cast error.
+      const reservationId = request.params.id;
+      if (
+        typeof reservationId !== 'string' ||
+        !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+          reservationId,
+        )
+      ) {
+        await reply.code(404).send({
+          status: 'error',
+          message: 'Reservation not found',
+        });
+        return;
+      }
+
+      const body = parseBody(cancelReservationSchema, request, reply);
+      if (!body) return;
+
+      // clientId comes ONLY from the token — never from the body.
+      const cancelled = await reservationService.cancelReservation(
+        authenticatedUser.id,
+        reservationId,
+        body.reason,
+      );
+
+      if (!cancelled) {
+        // The atomic update returns null for "missing / not ours" and
+        // for "status not cancellable" alike. Re-check ownership with
+        // the same client-scoped read as GET /reservations/:id to tell
+        // 404 apart from 409 without opening a second mutation race.
+        const existing = await reservationService.getForClient(
+          authenticatedUser.id,
+          reservationId,
+        );
+        if (!existing) {
+          await reply.code(404).send({
+            status: 'error',
+            message: 'Reservation not found',
+          });
+          return;
+        }
+        await reply.code(409).send({
+          status: 'error',
+          message: 'Reservation cannot be cancelled in its current status',
+        });
+        return;
+      }
+
+      await reply.send({
+        status: 'ok',
+        reservation: serializeCancelledReservation(cancelled),
+      });
+    },
+  );
 }
 
 const MONTHS_FR = [
@@ -251,6 +328,16 @@ function formatTimeOfDay(value: Date): string {
   const hh = value.getUTCHours().toString().padStart(2, '0');
   const mm = value.getUTCMinutes().toString().padStart(2, '0');
   return `${hh}:${mm}`;
+}
+
+function serializeCancelledReservation(
+  reservation: CancelledReservation,
+): Record<string, unknown> {
+  return {
+    id: reservation.id,
+    status: reservation.status,
+    cancelReason: reservation.cancelReason,
+  };
 }
 
 function serializeReservation(

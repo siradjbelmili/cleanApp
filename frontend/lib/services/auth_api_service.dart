@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 
+import '../models/user_profile.dart';
+
 class AuthApiException implements Exception {
   AuthApiException({required this.message, this.statusCode});
   final String message;
@@ -278,4 +280,127 @@ class AuthApiService {
       'Le code que vous avez saisi est incorrect.';
 
   static const int defaultResendCooldownSeconds = 60;
+
+  /// Fetches the authenticated user's profile from GET /users/me.
+  /// The server determines the user from the Bearer access token —
+  /// no user ID is ever sent from the client.
+  Future<UserProfile> getCurrentUserProfile({
+    required String accessToken,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/users/me');
+
+    final response = await _client.get(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $accessToken',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        if (json['status'] == 'ok' &&
+            json['user'] is Map<String, dynamic>) {
+          return UserProfile.fromJson(
+            json['user'] as Map<String, dynamic>,
+          );
+        }
+        throw AuthApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      } on AuthApiException {
+        rethrow;
+      } catch (_) {
+        throw AuthApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      }
+    }
+
+    try {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      final message =
+          json['message'] as String? ?? 'Impossible de charger le profil';
+      throw AuthApiException(
+        message: message,
+        statusCode: response.statusCode,
+      );
+    } catch (e) {
+      if (e is AuthApiException) rethrow;
+      throw AuthApiException(
+        message: 'Impossible de charger le profil',
+        statusCode: response.statusCode,
+      );
+    }
+  }
+
+  /// Updates the authenticated user's profile via PATCH /users/me.
+  /// Supports [fullName] and/or [preferredLanguage] ("FR" | "EN" | "AR").
+  /// The server determines the user from the Bearer access token.
+  Future<UserProfile> updateCurrentUserProfile({
+    required String accessToken,
+    String? fullName,
+    String? preferredLanguage,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/users/me');
+
+    final body = <String, dynamic>{};
+    if (fullName != null) {
+      body['fullName'] = fullName;
+    }
+    if (preferredLanguage != null) {
+      body['preferredLanguage'] = preferredLanguage;
+    }
+
+    final response = await _client.patch(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $accessToken',
+      },
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200) {
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        if (json['status'] == 'ok' &&
+            json['user'] is Map<String, dynamic>) {
+          return UserProfile.fromJson(
+            json['user'] as Map<String, dynamic>,
+          );
+        }
+        throw AuthApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      } on AuthApiException {
+        rethrow;
+      } catch (_) {
+        throw AuthApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      }
+    }
+
+    try {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      final message =
+          json['message'] as String? ?? 'Impossible de mettre à jour le profil';
+      throw AuthApiException(
+        message: message,
+        statusCode: response.statusCode,
+      );
+    } catch (e) {
+      if (e is AuthApiException) rethrow;
+      throw AuthApiException(
+        message: 'Impossible de mettre à jour le profil',
+        statusCode: response.statusCode,
+      );
+    }
+  }
 }
+

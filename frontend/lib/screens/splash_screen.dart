@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_api_service.dart';
 import '../services/auth_state.dart';
+import '../services/language_state.dart';
 import '../services/token_storage.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
@@ -36,6 +37,14 @@ class _SplashScreenState extends State<SplashScreen> {
     );
 
     final session = await authState.restoreSession();
+
+    // Reconcile the locally persisted language with the authenticated
+    // user's backend preference (GET /users/me preferredLanguage). The
+    // local choice wins on conflict or when the backend is unreachable.
+    // Safe to run unauthenticated — it then just returns the local value.
+    final languageState = LanguageState.instance;
+    await languageState.loadLocal();
+    await languageState.reconcileOnStartup();
 
     if (!mounted) return;
 

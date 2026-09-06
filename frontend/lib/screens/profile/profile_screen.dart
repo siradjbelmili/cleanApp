@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../services/auth_api_service.dart';
+import '../../services/language_state.dart';
 import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
@@ -10,6 +11,9 @@ import '../welcome_screen.dart';
 import '../reservation/reservation_history_screen.dart';
 import '../../widgets/profile/profile_header.dart';
 import '../../widgets/profile/profile_menu_item.dart';
+import 'language_selection_screen.dart';
+import 'personal_information_screen.dart';
+import 'settings_screen.dart';
 
 /// Profile screen ("Profil").
 ///
@@ -105,14 +109,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             icon: Icons.person_outline_rounded,
                             label: l10n.profilePersonalInfo,
                             onTap: () {
-                              // TODO: navigate to personal information screen.
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      PersonalInformationScreen(
+                                        accessToken: widget.accessToken,
+                                      ),
+                                ),
+                              );
                             },
                           ),
                           ProfileMenuItem(
                             icon: Icons.language_outlined,
                             label: l10n.profileLanguage,
                             onTap: () {
-                              // TODO: navigate to language selection screen.
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) =>
+                                      LanguageSelectionScreen(
+                                        languageState:
+                                            LanguageState.instance,
+                                        accessToken: widget.accessToken,
+                                      ),
+                                ),
+                              );
                             },
                           ),
                           ProfileMenuItem(
@@ -131,7 +151,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             icon: Icons.settings_outlined,
                             label: l10n.profileSettings,
                             onTap: () {
-                              // TODO: navigate to settings screen.
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const SettingsScreen(),
+                                ),
+                              );
                             },
                           ),
                           ProfileMenuItem(

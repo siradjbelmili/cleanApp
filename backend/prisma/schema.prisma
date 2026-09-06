@@ -73,6 +73,15 @@ enum OtpPurpose {
   LOGIN
 }
 
+/// The user's preferred app interface language. Defaults to French —
+/// the app's current primary language — so every user (existing and
+/// new) always has a valid value. Updated via PATCH /users/me.
+enum PreferredLanguage {
+  FR
+  EN
+  AR
+}
+
 // ─── Reference data ─────────────────────────────────────────────────────
 
 /// Algeria's 58 wilayas. Kept as a table (not a hardcoded enum) so the
@@ -114,13 +123,14 @@ model CleaningService {
 // ─── Core domain ─────────────────────────────────────────────────────────
 
 model User {
-  id        String   @id @default(uuid())
-  phone     String   @unique
-  role      UserRole
-  fullName  String?
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id                String            @id @default(uuid())
+  phone             String            @unique
+  role              UserRole
+  fullName          String?
+  isActive          Boolean           @default(true)
+  preferredLanguage PreferredLanguage @default(FR)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
   workerProfile        WorkerProfile?
   reservationsAsClient Reservation[]      @relation("ClientReservations")
@@ -135,16 +145,16 @@ model User {
 }
 
 model OtpChallenge {
-  id            String    @id @default(uuid())
+  id            String     @id @default(uuid())
   phone         String
   purpose       OtpPurpose
   codeHash      String
   salt          String
   expiresAt     DateTime
-  attempts      Int       @default(0)
+  attempts      Int        @default(0)
   maxAttempts   Int
   consumedAt    DateTime?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime   @default(now())
   lastSentAt    DateTime
   requestIpHash String?
   deviceHash    String?
@@ -156,7 +166,7 @@ model OtpChallenge {
 model Session {
   id           String    @id @default(uuid())
   userId       String
-  user         User     @relation(fields: [userId], references: [id])
+  user         User      @relation(fields: [userId], references: [id])
   refreshHash  String    @unique
   createdAt    DateTime  @default(now())
   expiresAt    DateTime
@@ -172,12 +182,12 @@ model Session {
 }
 
 model RegistrationProof {
-  id         String    @id @default(uuid())
-  phone      String
-  token      String    @unique
-  expiresAt  DateTime
-  usedAt     DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(uuid())
+  phone     String
+  token     String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
 
   @@index([phone])
   @@index([expiresAt])

@@ -57,6 +57,28 @@ class FakeTokenStorage implements TokenStorage {
   }
 
   @override
+  Future<void> savePreferredLanguage(String language) async {
+    _store['user_preferred_language'] = language;
+  }
+
+  @override
+  Future<String?> readPreferredLanguage() async {
+    return _store['user_preferred_language'];
+  }
+
+  @override
+  Future<void> saveNotificationsEnabled(bool enabled) async {
+    _store['user_notifications_enabled'] = enabled ? 'true' : 'false';
+  }
+
+  @override
+  Future<bool?> readNotificationsEnabled() async {
+    final value = _store['user_notifications_enabled'];
+    if (value == null) return null;
+    return value == 'true';
+  }
+
+  @override
   Future<void> clear() async {
     _store.clear();
   }
@@ -110,6 +132,61 @@ void main() {
 
       final name = await storage.readFullName();
       expect(name, 'Jean Dupont');
+    });
+
+    group('preferred language', () {
+      test('savePreferredLanguage persists and readPreferredLanguage retrieves it', () async {
+        final storage = FakeTokenStorage({});
+
+        await storage.savePreferredLanguage('FR');
+
+        final language = await storage.readPreferredLanguage();
+        expect(language, 'FR');
+      });
+
+      test('readPreferredLanguage returns null when never saved', () async {
+        final storage = FakeTokenStorage({});
+
+        final language = await storage.readPreferredLanguage();
+        expect(language, isNull);
+      });
+
+      test('savePreferredLanguage overwrites previous value', () async {
+        final storage = FakeTokenStorage({});
+
+        await storage.savePreferredLanguage('FR');
+        await storage.savePreferredLanguage('AR');
+
+        final language = await storage.readPreferredLanguage();
+        expect(language, 'AR');
+      });
+
+      test('clear removes preferred language', () async {
+        final storage = FakeTokenStorage({});
+
+        await storage.savePreferredLanguage('EN');
+        await storage.clear();
+
+        final language = await storage.readPreferredLanguage();
+        expect(language, isNull);
+      });
+
+      test('savePreferredLanguage preserves other session data', () async {
+        final storage = FakeTokenStorage({});
+
+        await storage.saveTokens(
+          const AuthTokens(
+            accessToken: 'access-123',
+            refreshToken: 'refresh-123',
+            accessTokenExpiresAt: '2026-01-01T01:00:00.000Z',
+          ),
+        );
+        await storage.savePreferredLanguage('AR');
+
+        final tokens = await storage.readTokens();
+        expect(tokens?.accessToken, 'access-123');
+        expect(await storage.readPreferredLanguage(), 'AR');
+      });
     });
   });
 }

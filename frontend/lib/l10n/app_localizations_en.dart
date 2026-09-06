@@ -345,6 +345,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLanguage => 'Language';
 
   @override
+  String get languagePickerTitle => 'Choose your language';
+
+  @override
+  String get languagePickerHint =>
+      'Your language is saved to your account and applied immediately.';
+
+  @override
   String get profileAccountTitle => 'My account';
 
   @override
@@ -358,6 +365,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAbout => 'About';
+
+  @override
+  String get settingsNotificationsTitle => 'Notifications';
+
+  @override
+  String get settingsNotifications => 'Push notifications';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Receive updates about your reservations';
+
+  @override
+  String get settingsNotificationsEnabled => 'Notifications enabled';
+
+  @override
+  String get settingsNotificationsDisabled => 'Notifications disabled';
+
+  @override
+  String get settingsAboutTitle => 'About';
+
+  @override
+  String settingsAppVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsVersionInfo =>
+      'TempClean helps you manage your water tank cleaning reservations.';
+
+  @override
+  String get profilePersonalInfoTitle => 'Personal information';
+
+  @override
+  String get profileFullNameLabel => 'Full name';
+
+  @override
+  String get profileFullNamePlaceholder => 'Enter your full name';
+
+  @override
+  String get profilePhoneLabel => 'Phone number';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileFullNameSaved => 'Full name saved';
+
+  @override
+  String get profileErrorLoading => 'Unable to load profile. Please try again.';
+
+  @override
+  String get profileErrorSaving => 'Unable to save profile. Please try again.';
+
+  @override
+  String get profileSessionExpired =>
+      'Your session has expired. Please log in again.';
+
+  @override
+  String get profileInvalidFullName =>
+      'Full name must contain at least one character.';
 
   @override
   String get profileLogout => 'Log out';

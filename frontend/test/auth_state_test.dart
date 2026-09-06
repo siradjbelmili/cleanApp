@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:start/models/user_profile.dart';
 import 'package:start/services/auth_api_service.dart';
 import 'package:start/services/auth_state.dart';
 import 'package:start/services/token_storage.dart';
@@ -58,6 +59,28 @@ class FakeTokenStorage implements TokenStorage {
   }
 
   @override
+  Future<void> savePreferredLanguage(String language) async {
+    _store['user_preferred_language'] = language;
+  }
+
+  @override
+  Future<String?> readPreferredLanguage() async {
+    return _store['user_preferred_language'];
+  }
+
+  @override
+  Future<void> saveNotificationsEnabled(bool enabled) async {
+    _store['user_notifications_enabled'] = enabled ? 'true' : 'false';
+  }
+
+  @override
+  Future<bool?> readNotificationsEnabled() async {
+    final value = _store['user_notifications_enabled'];
+    if (value == null) return null;
+    return value == 'true';
+  }
+
+  @override
   Future<void> clear() async {
     _store.clear();
   }
@@ -98,6 +121,17 @@ class FakeApiService implements AuthApiService {
 
   @override
   Future<void> logout(String accessToken) async {}
+
+  @override
+  Future<UserProfile> getCurrentUserProfile({required String accessToken}) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<UserProfile> updateCurrentUserProfile({
+    required String accessToken,
+    String? fullName,
+    String? preferredLanguage,
+  }) async => throw UnimplementedError();
 }
 
 void main() {

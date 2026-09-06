@@ -347,6 +347,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get profileLanguage => 'Langue';
 
   @override
+  String get languagePickerTitle => 'Choisissez votre langue';
+
+  @override
+  String get languagePickerHint =>
+      'La langue est enregistrée sur votre compte et appliquée immédiatement.';
+
+  @override
   String get profileAccountTitle => 'Mon compte';
 
   @override
@@ -360,6 +367,68 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileAbout => 'À propos';
+
+  @override
+  String get settingsNotificationsTitle => 'Notifications';
+
+  @override
+  String get settingsNotifications => 'Notifications push';
+
+  @override
+  String get settingsNotificationsSubtitle =>
+      'Recevez des mises à jour sur vos réservations';
+
+  @override
+  String get settingsNotificationsEnabled => 'Notifications activées';
+
+  @override
+  String get settingsNotificationsDisabled => 'Notifications désactivées';
+
+  @override
+  String get settingsAboutTitle => 'À propos';
+
+  @override
+  String settingsAppVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get settingsVersionInfo =>
+      'TempClean vous aide à gérer vos réservations de nettoyage de réservoir d\'eau.';
+
+  @override
+  String get profilePersonalInfoTitle => 'Informations personnelles';
+
+  @override
+  String get profileFullNameLabel => 'Nom complet';
+
+  @override
+  String get profileFullNamePlaceholder => 'Entrez votre nom complet';
+
+  @override
+  String get profilePhoneLabel => 'Numéro de téléphone';
+
+  @override
+  String get profileSave => 'Enregistrer';
+
+  @override
+  String get profileFullNameSaved => 'Nom complet enregistré';
+
+  @override
+  String get profileErrorLoading =>
+      'Impossible de charger le profil. Veuillez réessayer.';
+
+  @override
+  String get profileErrorSaving =>
+      'Impossible d\'enregistrer le profil. Veuillez réessayer.';
+
+  @override
+  String get profileSessionExpired =>
+      'Votre session a expiré. Veuillez vous reconnecter.';
+
+  @override
+  String get profileInvalidFullName =>
+      'Le nom complet doit contenir au moins un caractère.';
 
   @override
   String get profileLogout => 'Déconnexion';

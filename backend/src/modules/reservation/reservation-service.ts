@@ -218,6 +218,62 @@ export class ReservationService {
     });
     return rows;
   }
+
+  /// The statuses a client may cancel. Kept next to the service method
+  /// so the atomic guard and the route's 409 branch share one source of
+  /// truth.
+  static readonly CANCELLABLE_STATUSES: ReservationStatus[] = [
+    ReservationStatus.EN_RECHERCHE,
+    ReservationStatus.CONFIRMEE,
+  ];
+
+  /// Atomically cancel a reservation that is still cancellable and
+  /// belongs to [clientId]. The `where` clause scopes both existence
+  /// and ownership to the same row, so "not found" and "belongs to
+  /// another client" both return `null` and surface as a 404.
+  ///
+  /// The status guard is enforced inside the same `updateMany` call
+  /// (`WHERE ... status IN (...)` + `SET status = ANNULEE`), making the
+  /// check-and-set atomic: two concurrent cancellations cannot both
+  /// succeed — the loser matches 0 rows and gets `null`. Callers that
+  /// need to tell "not found" (404) apart from "not cancellable"
+  /// (409) should pre-check with `getForClient`, like the route does.
+  async cancelReservation(
+    clientId: string,
+    reservationId: string,
+    cancelReason: string,
+  ): Promise<CancelledReservation | null> {
+    const updated = await this.prisma.reservation.updateMany({
+      where: {
+        id: reservationId,
+        clientId,
+        status: { in: ReservationService.CANCELLABLE_STATUSES },
+      },
+      data: {
+        status: ReservationStatus.ANNULEE,
+        cancelReason,
+      },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    const row = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      select: { id: true, status: true, cancelReason: true },
+    });
+
+    return row == null
+      ? null
+      : { id: row.id, status: row.status, cancelReason: row.cancelReason };
+  }
+}
+
+export interface CancelledReservation {
+  id: string;
+  status: ReservationStatus;
+  cancelReason: string | null;
 }
 
 export interface ReservationListItem {

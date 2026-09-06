@@ -8,6 +8,21 @@ abstract class TokenStorage {
   Future<void> saveFullName(String fullName);
   Future<void> savePhone(String phone);
   Future<String?> readPhone();
+
+  /// Persists the preferred UI language ("FR" | "EN" | "AR"). Stored
+  /// alongside the session data so it survives restarts and works
+  /// offline.
+  Future<void> savePreferredLanguage(String language);
+
+  /// Reads the preferred UI language, or null when never saved.
+  Future<String?> readPreferredLanguage();
+
+  /// Persists the notifications preference.
+  Future<void> saveNotificationsEnabled(bool enabled);
+
+  /// Reads the notifications preference, or null when never saved.
+  Future<bool?> readNotificationsEnabled();
+
   Future<void> clear();
 }
 
@@ -20,6 +35,8 @@ class SecureTokenStorage implements TokenStorage {
   static const _accessTokenExpiresAtKey = 'auth_access_token_expires_at';
   static const _fullNameKey = 'auth_full_name';
   static const _phoneKey = 'auth_phone';
+  static const _preferredLanguageKey = 'user_preferred_language';
+  static const _notificationsKey = 'user_notifications_enabled';
 
   final FlutterSecureStorage _secureStorage;
 
@@ -82,11 +99,35 @@ class SecureTokenStorage implements TokenStorage {
   }
 
   @override
+  Future<void> savePreferredLanguage(String language) async {
+    await _secureStorage.write(key: _preferredLanguageKey, value: language);
+  }
+
+  @override
+  Future<String?> readPreferredLanguage() async {
+    return _secureStorage.read(key: _preferredLanguageKey);
+  }
+
+  @override
+  Future<void> saveNotificationsEnabled(bool enabled) async {
+    await _secureStorage.write(key: _notificationsKey, value: enabled ? 'true' : 'false');
+  }
+
+  @override
+  Future<bool?> readNotificationsEnabled() async {
+    final value = await _secureStorage.read(key: _notificationsKey);
+    if (value == null) return null;
+    return value == 'true';
+  }
+
+  @override
   Future<void> clear() async {
     await _secureStorage.delete(key: _accessTokenKey);
     await _secureStorage.delete(key: _refreshTokenKey);
     await _secureStorage.delete(key: _accessTokenExpiresAtKey);
     await _secureStorage.delete(key: _fullNameKey);
     await _secureStorage.delete(key: _phoneKey);
+    await _secureStorage.delete(key: _preferredLanguageKey);
+    await _secureStorage.delete(key: _notificationsKey);
   }
 }

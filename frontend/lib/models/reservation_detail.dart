@@ -97,6 +97,37 @@ class ReservationDetail {
     );
   }
 
+  /// Build a [ReservationDetail] from the `reservation` object returned
+  /// by `GET /reservations/:id`. Reuses [Reservation.fromJson] for the
+  /// fields the history list already parses (status, services, tank,
+  /// capacity, location, schedule) and adds the detail-only fields:
+  /// `createdAtLabel`, `wilayaName` (as [addressLine2]), `additionalInfo`
+  /// and `photoCount`. Unknown fields are ignored.
+  factory ReservationDetail.fromJson(Map<String, dynamic> json) {
+    final base = Reservation.fromJson(json);
+    final services = (json['services'] as List<dynamic>? ?? const [])
+        .whereType<Map<String, dynamic>>()
+        .map((s) => (s['name'] as String?) ?? '')
+        .where((name) => name.isNotEmpty)
+        .toList();
+
+    return ReservationDetail(
+      id: base.id,
+      status: base.status,
+      createdAtLabel: json['createdAtLabel'] as String?,
+      services: services.isEmpty ? [base.serviceName] : services,
+      tankType: base.reservoirType,
+      capacity: base.capacity,
+      address: base.location,
+      addressLine2: json['wilayaName'] as String?,
+      price: json['price'] as int?,
+      scheduledDate: base.scheduledDate,
+      scheduledTime: base.scheduledTime,
+      additionalInfo: json['additionalInfo'] as String?,
+      photoCount: (json['photoCount'] as int?) ?? 0,
+    );
+  }
+
   /// Map a history-list [Reservation] into a details object. Populates
   /// realistic preview data for photos, price, and notes for UI testing.
   factory ReservationDetail.fromReservation(Reservation reservation) {

@@ -748,6 +748,18 @@ abstract class AppLocalizations {
   /// **'Langue'**
   String get profileLanguage;
 
+  /// Heading above the language options on the language selection screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisissez votre langue'**
+  String get languagePickerTitle;
+
+  /// Helper text at the bottom of the language selection screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'La langue est enregistrée sur votre compte et appliquée immédiatement.'**
+  String get languagePickerHint;
+
   /// Section title for account-related menu items.
   ///
   /// In fr, this message translates to:
@@ -777,6 +789,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'À propos'**
   String get profileAbout;
+
+  /// Section header for notification settings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get settingsNotificationsTitle;
+
+  /// Settings option: push notifications.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications push'**
+  String get settingsNotifications;
+
+  /// Subtitle for push notifications setting.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recevez des mises à jour sur vos réservations'**
+  String get settingsNotificationsSubtitle;
+
+  /// Snackbar message when notifications are enabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications activées'**
+  String get settingsNotificationsEnabled;
+
+  /// Snackbar message when notifications are disabled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications désactivées'**
+  String get settingsNotificationsDisabled;
+
+  /// Section header for about information.
+  ///
+  /// In fr, this message translates to:
+  /// **'À propos'**
+  String get settingsAboutTitle;
+
+  /// App version in settings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Version {version}'**
+  String settingsAppVersion(String version);
+
+  /// Helper text at the bottom of the settings screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'TempClean vous aide à gérer vos réservations de nettoyage de réservoir d\'eau.'**
+  String get settingsVersionInfo;
+
+  /// Title of the personal information screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations personnelles'**
+  String get profilePersonalInfoTitle;
+
+  /// Label for the full name field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet'**
+  String get profileFullNameLabel;
+
+  /// Placeholder for the full name field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre nom complet'**
+  String get profileFullNamePlaceholder;
+
+  /// Label for the phone number field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de téléphone'**
+  String get profilePhoneLabel;
+
+  /// Save button label.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get profileSave;
+
+  /// Success message when full name is saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom complet enregistré'**
+  String get profileFullNameSaved;
+
+  /// Error message when loading the profile fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger le profil. Veuillez réessayer.'**
+  String get profileErrorLoading;
+
+  /// Error message when saving the profile fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'enregistrer le profil. Veuillez réessayer.'**
+  String get profileErrorSaving;
+
+  /// Message when the session has expired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre session a expiré. Veuillez vous reconnecter.'**
+  String get profileSessionExpired;
+
+  /// Error message when the full name is empty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom complet doit contenir au moins un caractère.'**
+  String get profileInvalidFullName;
 
   /// Profile button: log out of the account.
   ///

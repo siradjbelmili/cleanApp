@@ -893,4 +893,265 @@ void main() {
       );
     });
   });
+
+  group('ReservationApiService.getReservationById', () {
+    test('sends authenticated GET to /reservations/:id and parses the detail',
+        () async {
+      late http.Request capturedRequest;
+      final client = MockClient((request) async {
+        capturedRequest = request;
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'reservation': {
+              'id': 'res-1',
+              'status': 'CONFIRMEE',
+              'price': 12000,
+              'createdAt': '2026-08-25T08:30:00.000Z',
+              'createdAtLabel': '25 août 2026',
+              'address': 'Hydra',
+              'wilayaName': 'Alger',
+              'location': 'Hydra, Alger',
+              'tankType': 'BACHE_A_EAU',
+              'tankOrientation': null,
+              'capacityLabel': '2000',
+              'additionalInfo': 'Sous-sol',
+              'photoCount': 3,
+              'services': [
+                {'key': 'NETTOYAGE', 'name': 'Nettoyage'},
+              ],
+              'serviceName': 'Nettoyage',
+              'scheduledAt': '2026-09-01T09:00:00.000Z',
+              'scheduledDate': '01 sept. 2026',
+              'scheduledTime': '09:00',
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      final detail = await service.getReservationById(
+        id: 'res-1',
+        accessToken: 'my-access-token',
+      );
+
+      expect(detail.id, 'res-1');
+      expect(detail.status, ReservationStatus.confirmed);
+      expect(detail.price, 12000);
+      expect(detail.createdAtLabel, '25 août 2026');
+      expect(detail.tankType, 'Bâche à eau');
+      expect(detail.capacity, '2000');
+      expect(detail.address, 'Hydra, Alger');
+      expect(detail.addressLine2, 'Alger');
+      expect(detail.services, ['Nettoyage']);
+      expect(detail.photoCount, 3);
+      expect(detail.additionalInfo, 'Sous-sol');
+      expect(detail.scheduledDate, '01 sept. 2026');
+      expect(detail.scheduledTime, '09:00');
+
+      expect(capturedRequest.method, 'GET');
+      expect(capturedRequest.url.path, '/reservations/res-1');
+      expect(
+        capturedRequest.headers['Authorization'],
+        'Bearer my-access-token',
+      );
+    });
+
+    test('throws ReservationApiException with 404 and the server message',
+        () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'status': 'error', 'message': 'Reservation not found'}),
+          404,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.getReservationById(id: 'missing', accessToken: 'token'),
+        throwsA(
+          isA<ReservationApiException>()
+              .having((e) => e.statusCode, 'statusCode', 404)
+              .having((e) => e.message, 'message', 'Reservation not found'),
+        ),
+      );
+    });
+
+    test('throws on a 200 with a malformed payload (no reservation object)',
+        () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'status': 'ok'}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.getReservationById(id: 'res-1', accessToken: 'token'),
+        throwsA(isA<ReservationApiException>()),
+      );
+    });
+  });
+
+  group('ReservationApiService.cancelReservation', () {
+    test('sends authenticated POST to /reservations/:id/cancel with the reason',
+        () async {
+      late http.Request capturedRequest;
+      final client = MockClient((request) async {
+        capturedRequest = request;
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'reservation': {
+              'id': 'res-1',
+              'status': 'ANNULEE',
+              'cancelReason': 'Je me suis trompé',
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      final cancelled = await service.cancelReservation(
+        id: 'res-1',
+        reason: 'Je me suis trompé',
+        accessToken: 'my-access-token',
+      );
+
+      expect(cancelled.id, 'res-1');
+      expect(cancelled.status, 'ANNULEE');
+      expect(cancelled.cancelReason, 'Je me suis trompé');
+
+      expect(capturedRequest.method, 'POST');
+      expect(capturedRequest.url.path, '/reservations/res-1/cancel');
+      expect(
+        capturedRequest.headers['Authorization'],
+        'Bearer my-access-token',
+      );
+      expect(capturedRequest.headers['Content-Type'], contains('application/json'));
+      expect(jsonDecode(capturedRequest.body), {
+        'reason': 'Je me suis trompé',
+      });
+    });
+
+    test('parses a null cancelReason from the server response', () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'reservation': {'id': 'res-1', 'status': 'ANNULEE'},
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      final cancelled = await service.cancelReservation(
+        id: 'res-1',
+        reason: 'ok',
+        accessToken: 'token',
+      );
+
+      expect(cancelled.cancelReason, isNull);
+    });
+
+    test('throws ReservationApiException with 409 and the server message',
+        () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'status': 'error',
+            'message': 'Reservation cannot be cancelled in its current status',
+          }),
+          409,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.cancelReservation(id: 'res-1', reason: 'late', accessToken: 't'),
+        throwsA(
+          isA<ReservationApiException>()
+              .having((e) => e.statusCode, 'statusCode', 409)
+              .having(
+                (e) => e.message,
+                'message',
+                'Reservation cannot be cancelled in its current status',
+              ),
+        ),
+      );
+    });
+
+    test('throws ReservationApiException with 404 for another client\'s reservation',
+        () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'status': 'error', 'message': 'Reservation not found'}),
+          404,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.cancelReservation(id: 'res-1', reason: 'x', accessToken: 't'),
+        throwsA(
+          isA<ReservationApiException>()
+              .having((e) => e.statusCode, 'statusCode', 404)
+              .having((e) => e.message, 'message', 'Reservation not found'),
+        ),
+      );
+    });
+
+    test('throws ReservationApiException with 400 for an invalid reason',
+        () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'status': 'error', 'message': 'Invalid request'}),
+          400,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.cancelReservation(id: 'res-1', reason: 'x', accessToken: 't'),
+        throwsA(
+          isA<ReservationApiException>()
+              .having((e) => e.statusCode, 'statusCode', 400)
+              .having((e) => e.message, 'message', 'Invalid request'),
+        ),
+      );
+    });
+
+    test('throws a generic exception on transport failure', () async {
+      final client = MockClient((request) async {
+        throw Exception('network down');
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.cancelReservation(id: 'res-1', reason: 'x', accessToken: 't'),
+        throwsA(isNot(isA<ReservationApiException>())),
+      );
+    });
+  });
 }

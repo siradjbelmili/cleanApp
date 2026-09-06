@@ -8,7 +8,6 @@ import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
-import '../../models/reservation_detail.dart';
 import '../../widgets/reservation/reservation_card.dart';
 import '../../widgets/reservation/reservation_filter_bar.dart';
 import 'reservation_details_screen.dart';
@@ -57,6 +56,28 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  Future<void> _refreshReservation(String reservationId) async {
+    if (!mounted) return;
+    try {
+      final tokens = await _tokenStorage.readTokens();
+      if (tokens == null) return;
+
+      final reservations = await _api.getReservations(
+        accessToken: tokens.accessToken,
+      );
+      if (!mounted) return;
+
+      final index = reservations.indexWhere((r) => r.id == reservationId);
+      if (index != -1) {
+        setState(() {
+          _reservations = List.from(_reservations)..[index] = reservations[index];
+        });
+      }
+    } catch (_) {
+      // Silently ignore refresh failures; the user can pull to refresh.
+    }
   }
 
   Future<void> _load() async {
@@ -250,14 +271,19 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
           dateValue: dateInfo.date,
           timeValue: dateInfo.time,
           onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute<void>(
+            Navigator.of(context).push<bool>(
+              MaterialPageRoute<bool>(
                 builder: (_) => ReservationDetailsScreen(
                   reservationId: reservation.id,
-                  detail: ReservationDetail.fromReservation(reservation),
+                  api: _api,
+                  tokenStorage: _tokenStorage,
                 ),
               ),
-            );
+            ).then((cancelled) {
+              if (cancelled == true) {
+                _refreshReservation(reservation.id);
+              }
+            });
           },
         );
       },

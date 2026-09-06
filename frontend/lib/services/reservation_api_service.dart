@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 import '../models/reservation.dart';
+import '../models/reservation_detail.dart';
 import '../models/reservation_options.dart';
 
 class ReservationApiException implements Exception {
@@ -36,6 +37,28 @@ class CreatedReservation {
       status: json['status'] as String,
       price: json['price'] as int,
       createdAt: json['createdAt'] as String,
+    );
+  }
+}
+
+/// Response of POST /reservations/:id/cancel — the minimal shape the
+/// backend's cancel endpoint returns.
+class CancelledReservation {
+  const CancelledReservation({
+    required this.id,
+    required this.status,
+    this.cancelReason,
+  });
+
+  final String id;
+  final String status;
+  final String? cancelReason;
+
+  factory CancelledReservation.fromJson(Map<String, dynamic> json) {
+    return CancelledReservation(
+      id: json['id'] as String,
+      status: json['status'] as String,
+      cancelReason: json['cancelReason'] as String?,
     );
   }
 }
@@ -307,6 +330,130 @@ class ReservationApiService {
       if (e is ReservationApiException) rethrow;
       throw ReservationApiException(
         message: 'Failed to load history',
+        statusCode: response.statusCode,
+      );
+    }
+  }
+
+  /// Fetches a single reservation's full details from
+  /// `GET /reservations/:id`. The server determines ownership from the
+  /// access token — the client only supplies the reservation id. Price,
+  /// status, and all other fields come from the server response.
+  Future<ReservationDetail> getReservationById({
+    required String id,
+    required String accessToken,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/reservations/$id');
+
+    final response = await _client.get(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $accessToken',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        if (json['status'] == 'ok' &&
+            json['reservation'] is Map<String, dynamic>) {
+          return ReservationDetail.fromJson(
+            json['reservation'] as Map<String, dynamic>,
+          );
+        }
+        throw ReservationApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      } on ReservationApiException {
+        rethrow;
+      } catch (_) {
+        throw ReservationApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      }
+    }
+
+    try {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      final message =
+          json['message'] as String? ?? 'Failed to load reservation';
+      throw ReservationApiException(
+        message: message,
+        statusCode: response.statusCode,
+      );
+    } catch (e) {
+      if (e is ReservationApiException) rethrow;
+      throw ReservationApiException(
+        message: 'Failed to load reservation',
+        statusCode: response.statusCode,
+      );
+    }
+  }
+
+  /// Cancels a reservation owned by the authenticated client via
+  /// `POST /reservations/:id/cancel`. The server determines ownership
+  /// from the access token — the client only supplies the reservation
+  /// id and the cancellation reason.
+  ///
+  /// Throws a [ReservationApiException] when the server rejects the
+  /// cancellation:
+  ///  * 400 — invalid/missing reason (server-validated).
+  ///  * 401 — session expired.
+  ///  * 404 — reservation missing or not owned by this client.
+  ///  * 409 — reservation no longer cancellable (TERMINEE / ANNULEE).
+  Future<CancelledReservation> cancelReservation({
+    required String id,
+    required String reason,
+    required String accessToken,
+  }) async {
+    final uri = Uri.parse('$_baseUrl/reservations/$id/cancel');
+
+    final response = await _client.post(
+      uri,
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $accessToken',
+      },
+      body: jsonEncode({'reason': reason}),
+    );
+
+    if (response.statusCode == 200) {
+      try {
+        final json = jsonDecode(response.body) as Map<String, dynamic>;
+        if (json['status'] == 'ok' &&
+            json['reservation'] is Map<String, dynamic>) {
+          return CancelledReservation.fromJson(
+            json['reservation'] as Map<String, dynamic>,
+          );
+        }
+        throw ReservationApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      } on ReservationApiException {
+        rethrow;
+      } catch (_) {
+        throw ReservationApiException(
+          message: 'Invalid server response',
+          statusCode: response.statusCode,
+        );
+      }
+    }
+
+    try {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      final message =
+          json['message'] as String? ?? 'Failed to cancel reservation';
+      throw ReservationApiException(
+        message: message,
+        statusCode: response.statusCode,
+      );
+    } catch (e) {
+      if (e is ReservationApiException) rethrow;
+      throw ReservationApiException(
+        message: 'Failed to cancel reservation',
         statusCode: response.statusCode,
       );
     }

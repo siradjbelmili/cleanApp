@@ -345,6 +345,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileLanguage => 'اللغة';
 
   @override
+  String get languagePickerTitle => 'اختر لغتك';
+
+  @override
+  String get languagePickerHint => 'تُحفظ اللغة في حسابك وتُطبَّق فوراً.';
+
+  @override
   String get profileAccountTitle => 'حسابي';
 
   @override
@@ -358,6 +364,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileAbout => 'حول التطبيق';
+
+  @override
+  String get settingsNotificationsTitle => 'الإشعارات';
+
+  @override
+  String get settingsNotifications => 'الإشعارات المرسلة';
+
+  @override
+  String get settingsNotificationsSubtitle => 'تلقي تحديثات حول حجوزاتك';
+
+  @override
+  String get settingsNotificationsEnabled => 'تم تفعيل الإشعارات';
+
+  @override
+  String get settingsNotificationsDisabled => 'تم إيقاف الإشعارات';
+
+  @override
+  String get settingsAboutTitle => 'حول التطبيق';
+
+  @override
+  String settingsAppVersion(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get settingsVersionInfo =>
+      'TempClean يساعدك على إدارة حجوزات تنظيف خزان الماء الخاصة بك.';
+
+  @override
+  String get profilePersonalInfoTitle => 'المعلومات الشخصية';
+
+  @override
+  String get profileFullNameLabel => 'الاسم الكامل';
+
+  @override
+  String get profileFullNamePlaceholder => 'أدخل اسمك الكامل';
+
+  @override
+  String get profilePhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get profileSave => 'حفظ';
+
+  @override
+  String get profileFullNameSaved => 'تم حفظ الاسم الكامل';
+
+  @override
+  String get profileErrorLoading =>
+      'لا يمكن تحميل الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get profileErrorSaving => 'لا يمكن حفظ الملف الشخصي. حاول مرة أخرى.';
+
+  @override
+  String get profileSessionExpired => 'انتهت صلاحية جلستك. يرجى إعادة الاتصال.';
+
+  @override
+  String get profileInvalidFullName =>
+      'يجب أن يحتوي الاسم الكامل على حرف واحد على الأقل.';
 
   @override
   String get profileLogout => 'تسجيل الخروج';

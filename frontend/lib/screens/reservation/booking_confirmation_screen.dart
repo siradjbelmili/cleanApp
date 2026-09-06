@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/reservation_api_service.dart';
 import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
-import '../../models/reservation_detail.dart';
 import '../../theme/app_text_styles.dart';
 import '../home/home_screen.dart';
 import 'reservation_details_screen.dart';
@@ -17,10 +17,21 @@ class BookingConfirmationScreen extends StatelessWidget {
   final String reservationId;
   final int finalPrice;
 
+  /// Test seam: forwarded to [ReservationDetailsScreen] so widget tests
+  /// can inject a fake [ReservationApiService]. Production code never
+  /// sets this; the details screen builds a real one.
+  final ReservationApiService? api;
+
+  /// Test seam: forwarded to [ReservationDetailsScreen]. Production code
+  /// never sets this; the details screen uses [SecureTokenStorage].
+  final TokenStorage? tokenStorage;
+
   const BookingConfirmationScreen({
     super.key,
     required this.reservationId,
     required this.finalPrice,
+    this.api,
+    this.tokenStorage,
   });
 
   @override
@@ -100,10 +111,8 @@ class BookingConfirmationScreen extends StatelessWidget {
                       MaterialPageRoute<void>(
                         builder: (_) => ReservationDetailsScreen(
                           reservationId: reservationId,
-                          detail: ReservationDetail.previewFromCreated(
-                            id: reservationId,
-                            price: finalPrice,
-                          ),
+                          api: api,
+                          tokenStorage: tokenStorage,
                         ),
                       ),
                     );

@@ -12,6 +12,7 @@ import { RegistrationService } from './modules/auth/registration-service.js';
 import { SessionService } from './modules/auth/session-service.js';
 import { ReservationService } from './modules/reservation/reservation-service.js';
 import { LocalPhotoStorage } from './modules/uploads/local-photo-storage.js';
+import { UserProfileService } from './modules/user/user-service.js';
 
 const prisma = new PrismaClient();
 const otpService = new OtpService(prisma, new DevelopmentOtpDeliveryProvider(), {
@@ -26,6 +27,7 @@ const sessionService = new SessionService(prisma, {
   refreshTokenTtlDays: env.AUTH_REFRESH_TOKEN_TTL_DAYS,
 });
 const reservationService = new ReservationService(prisma);
+const userProfileService = new UserProfileService(prisma);
 const photoStorage = new LocalPhotoStorage(
   path.resolve(env.UPLOAD_STORAGE_DIR),
 );
@@ -53,6 +55,11 @@ const app = buildApp({
     sessionService,
     photoStorage,
     maxFileSizeBytes: env.UPLOAD_MAX_FILE_SIZE_BYTES,
+  },
+  user: {
+    prisma,
+    userProfileService,
+    sessionService,
   },
 });
 app.addHook('onClose', async () => {

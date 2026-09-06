@@ -6,6 +6,8 @@ import '../../models/reservation.dart';
 import '../../models/reservation_detail.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
+import '../../services/reservation_api_service.dart';
+import '../../services/token_storage.dart';
 import '../../theme/app_text_styles.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/reservation/cancel_reservation_sheet.dart';
@@ -13,17 +15,28 @@ import '../../widgets/reservation/reservation_tracking_stepper.dart';
 
 /// Reservation details / tracking screen.
 ///
-/// Renders from a local [ReservationDetail]. No reservation-detail API is
-/// called — pass [detail] from confirmation (id + price preview) or from
-/// history ([ReservationDetail.fromReservation]).
+/// Loads the reservation from `GET /reservations/:id` using
+/// [reservationId] and renders the server data. The price, status, and
+/// all other fields come from the backend — nothing is trusted from the
+/// navigation caller.
 class ReservationDetailsScreen extends StatefulWidget {
   final String reservationId;
-  final ReservationDetail? detail;
+
+  /// Test seam: lets widget tests inject a fake [ReservationApiService]
+  /// (typically backed by `MockClient`). Production code never sets
+  /// this; the default constructor builds a real one.
+  final ReservationApiService? api;
+
+  /// Test seam: lets widget tests inject a fake token store. Production
+  /// code never sets this; the default constructor uses
+  /// [SecureTokenStorage].
+  final TokenStorage? tokenStorage;
 
   const ReservationDetailsScreen({
     super.key,
     required this.reservationId,
-    this.detail,
+    this.api,
+    this.tokenStorage,
   });
 
   @override
@@ -32,17 +45,90 @@ class ReservationDetailsScreen extends StatefulWidget {
 }
 
 class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
-  late ReservationDetail _detail;
+  late final ReservationApiService _api =
+      widget.api ?? ReservationApiService();
+  late final TokenStorage _tokenStorage =
+      widget.tokenStorage ?? SecureTokenStorage();
+
+  ReservationDetail? _detail;
+  bool _isLoading = true;
+  bool _isCancelling = false;
+  String? _errorMessage;
+  bool _isSessionExpired = false;
 
   @override
   void initState() {
     super.initState();
-    _detail = widget.detail ??
-        ReservationDetail.searchingPreview.copyWith(id: widget.reservationId);
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+      _isSessionExpired = false;
+    });
+
+    try {
+      final tokens = await _tokenStorage.readTokens();
+      if (tokens == null) {
+        if (!mounted) return;
+        setState(() {
+          _isLoading = false;
+          _isSessionExpired = true;
+          _errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+        });
+        return;
+      }
+
+      final detail = await _api.getReservationById(
+        id: widget.reservationId,
+        accessToken: tokens.accessToken,
+      );
+      if (!mounted) return;
+      setState(() {
+        _detail = detail;
+        _isLoading = false;
+        _errorMessage = null;
+        _isSessionExpired = false;
+      });
+    } on ReservationApiException catch (e) {
+      if (!mounted) return;
+      final expired = e.statusCode == 401;
+      setState(() {
+        _isLoading = false;
+        _isSessionExpired = expired;
+        _errorMessage = expired
+            ? 'Session expirée. Veuillez vous reconnecter.'
+            : (e.message.isNotEmpty
+                ? e.message
+                : 'Impossible de charger les détails de la réservation.');
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _errorMessage = 'Impossible de charger les détails de la réservation. '
+            'Vérifiez votre connexion.';
+      });
+    }
+  }
+
+  /// Maps the cancel-sheet enum to the user-visible reason text. The
+  /// backend stores this string as-is (`cancelReason`, max 500 chars),
+  /// so we send exactly what the user picked.
+  String _cancelReasonText(AppLocalizations l10n, CancelReservationReason reason) {
+    return switch (reason) {
+      CancelReservationReason.wrong => l10n.cancelReasonWrong,
+      CancelReservationReason.noNeed => l10n.cancelReasonNoNeed,
+      CancelReservationReason.otherProvider => l10n.cancelReasonOtherProvider,
+      CancelReservationReason.other => l10n.cancelReasonOther,
+    };
   }
 
   String _statusLabel(AppLocalizations l10n) {
-    return switch (_detail.status) {
+    return switch (_detail!.status) {
       ReservationStatus.searching => l10n.reservationStatusSearching,
       ReservationStatus.confirmed => l10n.reservationStatusConfirmed,
       ReservationStatus.completed => l10n.reservationStatusCompleted,
@@ -50,16 +136,71 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
     };
   }
 
-  Future<void> _onCancelTap() async {
+  Future<bool> _onCancelTap() async {
     final reason = await showCancelReservationSheet(context);
-    if (!mounted || reason == null) return;
-    // Frontend-only: reflect cancellation in this screen. No API call.
-    setState(() {
-      _detail = _detail.copyWith(
-        status: ReservationStatus.cancelled,
-        clearProvider: true,
+    if (!mounted || reason == null) return false;
+
+    final l10n = AppLocalizations.of(context)!;
+
+    setState(() => _isCancelling = true);
+
+    try {
+      final tokens = await _tokenStorage.readTokens();
+      if (tokens == null) {
+        if (!mounted) return false;
+        setState(() {
+          _isCancelling = false;
+          _isSessionExpired = true;
+          _errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+        });
+        return false;
+      }
+
+      await _api.cancelReservation(
+        id: widget.reservationId,
+        reason: _cancelReasonText(l10n, reason),
+        accessToken: tokens.accessToken,
       );
-    });
+
+      if (!mounted) return false;
+      setState(() {
+        _isCancelling = false;
+        // Reflect the server-confirmed cancellation locally.
+        _detail = _detail!.copyWith(
+          status: ReservationStatus.cancelled,
+          clearProvider: true,
+        );
+      });
+      return true;
+    } on ReservationApiException catch (e) {
+      if (!mounted) return false;
+      final expired = e.statusCode == 401;
+      setState(() {
+        _isCancelling = false;
+        _isSessionExpired = expired;
+        _errorMessage = expired
+            ? 'Session expirée. Veuillez vous reconnecter.'
+            : (e.message.isNotEmpty
+                ? e.message
+                : 'Impossible d\'annuler la réservation. Vérifiez votre connexion.');
+      });
+      return false;
+    } catch (_) {
+      if (!mounted) return false;
+      setState(() {
+        _isCancelling = false;
+        _errorMessage = 'Impossible d\'annuler la réservation. '
+            'Vérifiez votre connexion.';
+      });
+      return false;
+    }
+  }
+
+  void _handleCancel(BuildContext context) async {
+    final cancelled = await _onCancelTap();
+    if (cancelled && context.mounted) {
+      Navigator.of(context).pop(true);
+    }
   }
 
   @override
@@ -76,84 +217,152 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
         backgroundColor: AppColors.background,
         appBar: AppHeader(
           title: l10n.reservationDetailsTitle,
-          trailing: _HeaderStatusPill(
-            status: _detail.status,
-            label: _statusLabel(l10n),
+          trailing: _detail == null
+              ? null
+              : _HeaderStatusPill(
+                  status: _detail!.status,
+                  label: _statusLabel(l10n),
+                ),
+        ),
+        body: _buildBody(l10n),
+      ),
+    );
+  }
+
+  Widget _buildBody(AppLocalizations l10n) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (_errorMessage != null) {
+      return _ErrorState(
+        message: _errorMessage!,
+        isSessionExpired: _isSessionExpired,
+        onRetry: _load,
+      );
+    }
+
+    final detail = _detail!;
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.lg,
+              AppSpacing.md,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (detail.showProviderCard) ...[
+                  _ProviderCard(provider: detail.provider!),
+                  const SizedBox(height: AppSpacing.md),
+                ],
+                _SectionCard(
+                  title: l10n.reservationSummarySection,
+                  child: _SummaryBody(detail: detail),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _SectionCard(
+                  title: l10n.reservationTrackingSection,
+                  child: ReservationTrackingStepper(status: detail.status),
+                ),
+                if (detail.services.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _SectionCard(
+                    title: l10n.summaryServicesLabel,
+                    child: _ServicesList(services: detail.services),
+                  ),
+                ],
+                if (detail.photoCount > 0) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _SectionCard(
+                    title: l10n.photosLabel,
+                    child: _PhotoStrip(photoCount: detail.photoCount),
+                  ),
+                ],
+                if (detail.additionalInfo != null &&
+                    detail.additionalInfo!.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  _SectionCard(
+                    title: l10n.reservationAdditionalInfoSection,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.sticky_note_2_outlined,
+                          size: 18,
+                          color: AppColors.textSecondary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            detail.additionalInfo!,
+                            style: AppTextStyles.authSubtitle,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
-        body: Column(
+        if (detail.price != null || detail.canCancel)
+          _DetailsFooter(
+            price: detail.price,
+            showCancel: detail.canCancel,
+            isCancelling: _isCancelling,
+            onCancel: _isCancelling ? () {} : () => _handleCancel(context),
+          ),
+      ],
+    );
+  }
+}
+
+class _ErrorState extends StatelessWidget {
+  final String message;
+  final bool isSessionExpired;
+  final Future<void> Function() onRetry;
+
+  const _ErrorState({
+    required this.message,
+    required this.isSessionExpired,
+    required this.onRetry,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.lg,
-                  AppSpacing.md,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (_detail.showProviderCard) ...[
-                      _ProviderCard(provider: _detail.provider!),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    _SectionCard(
-                      title: l10n.reservationSummarySection,
-                      child: _SummaryBody(detail: _detail),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    _SectionCard(
-                      title: l10n.reservationTrackingSection,
-                      child: ReservationTrackingStepper(status: _detail.status),
-                    ),
-                    if (_detail.services.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      _SectionCard(
-                        title: l10n.summaryServicesLabel,
-                        child: _ServicesList(services: _detail.services),
-                      ),
-                    ],
-                    if (_detail.photoCount > 0) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      _SectionCard(
-                        title: l10n.photosLabel,
-                        child: _PhotoStrip(photoCount: _detail.photoCount),
-                      ),
-                    ],
-                    if (_detail.additionalInfo != null &&
-                        _detail.additionalInfo!.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      _SectionCard(
-                        title: l10n.reservationAdditionalInfoSection,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(
-                              Icons.sticky_note_2_outlined,
-                              size: 18,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Expanded(
-                              child: Text(
-                                _detail.additionalInfo!,
-                                style: AppTextStyles.authSubtitle,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.authSubtitle,
             ),
-            if (_detail.price != null || _detail.canCancel)
-              _DetailsFooter(
-                price: _detail.price,
-                showCancel: _detail.canCancel,
-                onCancel: _onCancelTap,
+            const SizedBox(height: AppSpacing.lg),
+            if (!isSessionExpired)
+              ElevatedButton(
+                onPressed: () => onRetry(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(180, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'Réessayer',
+                  style: AppTextStyles.ctaButton,
+                ),
               ),
           ],
         ),
@@ -609,11 +818,13 @@ class _ContactButton extends StatelessWidget {
 class _DetailsFooter extends StatelessWidget {
   final int? price;
   final bool showCancel;
+  final bool isCancelling;
   final VoidCallback onCancel;
 
   const _DetailsFooter({
     required this.price,
     required this.showCancel,
+    required this.isCancelling,
     required this.onCancel,
   });
 
@@ -720,12 +931,23 @@ class _DetailsFooter extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
-                            Icons.close_rounded,
-                            size: 18,
-                            color: AppColors.statusCancelled,
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
+                          if (isCancelling)
+                            const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.statusCancelled,
+                              ),
+                            )
+                          else ...[
+                            const Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: AppColors.statusCancelled,
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                          ],
                           Flexible(
                             child: Text(
                               l10n.cancelReservation,
