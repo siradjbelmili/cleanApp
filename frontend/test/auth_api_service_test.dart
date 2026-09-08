@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -23,6 +24,46 @@ void main() {
 
       expect(result.challengeId, 'abc-123');
       expect(result.resendCooldownSeconds, 60);
+    });
+
+    test('requestOtp sends the backend request contract', () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.toString(), 'http://localhost/auth/otp/request');
+        expect(request.headers['content-type'], 'application/json');
+        expect(jsonDecode(request.body), {'phone': '+213555123456'});
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'challengeId': 'abc-123',
+            'resendCooldownSeconds': 60,
+          }),
+          200,
+        );
+      });
+      final service = AuthApiService(client: client, baseUrl: 'http://localhost');
+
+      await service.requestOtp('+213555123456');
+    });
+
+    test('requestOtp times out when the network never responds', () async {
+      final client = MockClient((_) => Completer<http.Response>().future);
+      final service = AuthApiService(
+        client: client,
+        baseUrl: 'http://localhost',
+        requestTimeout: const Duration(milliseconds: 10),
+      );
+
+      expect(
+        () => service.requestOtp('+213555123456'),
+        throwsA(
+          isA<AuthApiException>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            408,
+          ),
+        ),
+      );
     });
 
     test('requestOtp falls back to default cooldown when not provided',

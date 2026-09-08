@@ -9,6 +9,7 @@ import '../../theme/app_spacing.dart';
 import '../../services/reservation_api_service.dart';
 import '../../services/token_storage.dart';
 import '../../theme/app_text_styles.dart';
+import '../../utils/reservation_formatters.dart';
 import '../../widgets/app_header.dart';
 import '../../widgets/reservation/cancel_reservation_sheet.dart';
 import '../../widgets/reservation/reservation_tracking_stepper.dart';
@@ -74,10 +75,11 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
       final tokens = await _tokenStorage.readTokens();
       if (tokens == null) {
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
         setState(() {
           _isLoading = false;
           _isSessionExpired = true;
-          _errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+          _errorMessage = l10n.errorSessionExpired;
         });
         return;
       }
@@ -95,22 +97,21 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
       });
     } on ReservationApiException catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       final expired = e.statusCode == 401;
       setState(() {
         _isLoading = false;
         _isSessionExpired = expired;
         _errorMessage = expired
-            ? 'Session expirée. Veuillez vous reconnecter.'
-            : (e.message.isNotEmpty
-                ? e.message
-                : 'Impossible de charger les détails de la réservation.');
+            ? l10n.errorSessionExpired
+            : (e.message.isNotEmpty ? e.message : l10n.errorLoadDetails);
       });
     } catch (_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Impossible de charger les détails de la réservation. '
-            'Vérifiez votre connexion.';
+        _errorMessage = l10n.errorLoadDetailsConnection;
       });
     }
   }
@@ -151,7 +152,7 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
         setState(() {
           _isCancelling = false;
           _isSessionExpired = true;
-          _errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+          _errorMessage = l10n.errorSessionExpired;
         });
         return false;
       }
@@ -179,18 +180,17 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
         _isCancelling = false;
         _isSessionExpired = expired;
         _errorMessage = expired
-            ? 'Session expirée. Veuillez vous reconnecter.'
+            ? l10n.errorSessionExpired
             : (e.message.isNotEmpty
                 ? e.message
-                : 'Impossible d\'annuler la réservation. Vérifiez votre connexion.');
+                : l10n.errorCancelConnection);
       });
       return false;
     } catch (_) {
       if (!mounted) return false;
       setState(() {
         _isCancelling = false;
-        _errorMessage = 'Impossible d\'annuler la réservation. '
-            'Vérifiez votre connexion.';
+        _errorMessage = l10n.errorCancelConnection;
       });
       return false;
     }
@@ -273,14 +273,23 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
                   const SizedBox(height: AppSpacing.md),
                   _SectionCard(
                     title: l10n.summaryServicesLabel,
-                    child: _ServicesList(services: detail.services),
+                    child: _ServicesList(
+                      services: reservationDetailServiceLabels(l10n, detail),
+                      keys: detail.serviceKeys,
+                    ),
                   ),
                 ],
                 if (detail.photoCount > 0) ...[
                   const SizedBox(height: AppSpacing.md),
                   _SectionCard(
                     title: l10n.photosLabel,
-                    child: _PhotoStrip(photoCount: detail.photoCount),
+                    child: _PhotoStrip(
+                      reservationId: detail.id,
+                      photoIds: detail.photoIds,
+                      photoCount: detail.photoCount,
+                      api: _api,
+                      tokenStorage: _tokenStorage,
+                    ),
                   ),
                 ],
                 if (detail.additionalInfo != null &&
@@ -336,6 +345,7 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -360,7 +370,7 @@ class _ErrorState extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Réessayer',
+                  l10n.commonRetry,
                   style: AppTextStyles.ctaButton,
                 ),
               ),
@@ -535,18 +545,45 @@ class _SummaryRow extends StatelessWidget {
 }
 
 class _ServicesList extends StatelessWidget {
+  /// Canonical localized service labels (already resolved via
+  /// `reservationDetailServiceLabels`).
   final List<String> services;
 
-  const _ServicesList({required this.services});
+  /// Backend service keys aligned with [services] when available, used
+  /// for stable icon selection in every locale.
+  final List<String> keys;
 
-  IconData _iconFor(String name) {
+  const _ServicesList({required this.services, this.keys = const []});
+
+  IconData _iconFor(int index) {
+    final key = index < keys.length ? keys[index] : '';
+    return switch (key) {
+      'FILTRE' => Icons.filter_alt_outlined,
+      'POMPE' => Icons.build_outlined,
+      'PEINTURE' => Icons.format_paint_outlined,
+      'TAMPON' => Icons.radio_button_checked,
+      'NETTOYAGE' => Icons.auto_awesome_outlined,
+      // Legacy/unknown key: best-effort from the label words.
+      _ => _iconFromLabel(index < services.length ? services[index] : ''),
+    };
+  }
+
+  IconData _iconFromLabel(String name) {
     final lower = name.toLowerCase();
-    if (lower.contains('filtre')) return Icons.filter_alt_outlined;
-    if (lower.contains('pompe') || lower.contains('maintenance')) {
+    if (lower.contains('filtre') || lower.contains('filter')) {
+      return Icons.filter_alt_outlined;
+    }
+    if (lower.contains('pompe') ||
+        lower.contains('maintenance') ||
+        lower.contains('pump')) {
       return Icons.build_outlined;
     }
-    if (lower.contains('peinture')) return Icons.format_paint_outlined;
-    if (lower.contains('tampon')) return Icons.radio_button_checked;
+    if (lower.contains('peinture') || lower.contains('paint')) {
+      return Icons.format_paint_outlined;
+    }
+    if (lower.contains('tampon') || lower.contains('seal')) {
+      return Icons.radio_button_checked;
+    }
     return Icons.auto_awesome_outlined;
   }
 
@@ -558,7 +595,7 @@ class _ServicesList extends StatelessWidget {
           if (i > 0) const SizedBox(height: AppSpacing.md),
           Row(
             children: [
-              Icon(_iconFor(services[i]), size: 18, color: AppColors.primary),
+              Icon(_iconFor(i), size: 18, color: AppColors.primary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(services[i], style: AppTextStyles.inputText),
@@ -576,22 +613,91 @@ class _ServicesList extends StatelessWidget {
   }
 }
 
-class _PhotoStrip extends StatelessWidget {
+/// Reservation photo thumbnails.
+///
+/// When the detail response carries opaque [photoIds], each image is
+/// fetched through the authenticated reservation-photo endpoint and
+/// rendered with `Image.memory` (the endpoint is not public, so plain
+/// `Image.network` cannot be used — same rule as the profile avatar).
+/// Until the bytes arrive (or when a photo fails to load) a subtle
+/// placeholder is shown so the strip never looks broken; a failed photo
+/// never crashes the screen. When [photoIds] is empty (legacy payloads
+/// and local previews), colored placeholders are shown as before.
+class _PhotoStrip extends StatefulWidget {
+  final String reservationId;
+  final List<String> photoIds;
   final int photoCount;
+  final ReservationApiService api;
+  final TokenStorage tokenStorage;
 
-  const _PhotoStrip({required this.photoCount});
+  const _PhotoStrip({
+    required this.reservationId,
+    required this.photoIds,
+    required this.photoCount,
+    required this.api,
+    required this.tokenStorage,
+  });
 
-  static const _placeholderColors = [
-    Color(0xFF93C5FD),
-    Color(0xFF86EFAC),
-    Color(0xFFCBD5E1),
-  ];
+  @override
+  State<_PhotoStrip> createState() => _PhotoStripState();
+}
+
+class _PhotoStripState extends State<_PhotoStrip> {
+  final Map<String, Uint8List> _loaded = {};
+  final Set<String> _failed = {};
+  bool _started = false;
+
+  @override
+  void didUpdateWidget(covariant _PhotoStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photoIds != widget.photoIds) {
+      _loaded.clear();
+      _failed.clear();
+      _started = false;
+      _load();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (widget.photoIds.isEmpty || _started) return;
+    _started = true;
+
+    final tokens = await widget.tokenStorage.readTokens();
+    if (!mounted || tokens == null) return;
+
+    // Load every id so the strip can also serve as a real preview list;
+    // errors are isolated per photo and never crash the screen.
+    for (final id in widget.photoIds) {
+      if (!mounted) return;
+      try {
+        final bytes = await widget.api.fetchReservationPhotoBytes(
+          reservationId: widget.reservationId,
+          photoId: id,
+          accessToken: tokens.accessToken,
+        );
+        if (!mounted) return;
+        setState(() => _loaded[id] = bytes);
+      } catch (_) {
+        if (!mounted) return;
+        setState(() => _failed.add(id));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final visible = photoCount < 3 ? photoCount : 3;
-    final extra = photoCount - visible;
+    final photoIds = widget.photoIds;
+    final placeholderMode = photoIds.isEmpty;
+    final total = placeholderMode ? widget.photoCount : photoIds.length;
+    final visible = total < 3 ? total : 3;
+    final extra = widget.photoCount - visible;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -610,14 +716,10 @@ class _PhotoStrip extends StatelessWidget {
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      ColoredBox(
-                        color: _placeholderColors[i % _placeholderColors.length],
-                        child: const Icon(
-                          Icons.photo_outlined,
-                          color: AppColors.white,
-                          size: 28,
-                        ),
-                      ),
+                      if (placeholderMode)
+                        _placeholderTile(i)
+                      else
+                        _photoTile(photoIds[i]),
                       if (i == visible - 1 && extra > 0)
                         ColoredBox(
                           color: AppColors.textPrimary.withValues(alpha: 0.45),
@@ -640,6 +742,57 @@ class _PhotoStrip extends StatelessWidget {
       },
     );
   }
+
+  Widget _placeholderTile(int index) {
+    return ColoredBox(
+      color: _placeholderColors[index % _placeholderColors.length],
+      child: const Icon(
+        Icons.photo_outlined,
+        color: AppColors.white,
+        size: 28,
+      ),
+    );
+  }
+
+  Widget _photoTile(String id) {
+    final bytes = _loaded[id];
+    if (bytes != null) {
+      return Image.memory(
+        bytes,
+        fit: BoxFit.cover,
+        gaplessPlayback: true,
+        errorBuilder: (_, _, _) => _photoErrorTile(),
+      );
+    }
+    if (_failed.contains(id)) return _photoErrorTile();
+    return Container(
+      color: AppColors.border,
+      alignment: Alignment.center,
+      child: const SizedBox(
+        width: 18,
+        height: 18,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      ),
+    );
+  }
+
+  Widget _photoErrorTile() {
+    return Container(
+      color: AppColors.border,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.broken_image_outlined,
+        color: AppColors.textSecondary,
+        size: 22,
+      ),
+    );
+  }
+
+  static const _placeholderColors = [
+    Color(0xFF93C5FD),
+    Color(0xFF86EFAC),
+    Color(0xFFCBD5E1),
+  ];
 }
 
 class _ProviderCard extends StatelessWidget {

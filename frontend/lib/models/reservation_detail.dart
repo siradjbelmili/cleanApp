@@ -25,6 +25,16 @@ class ReservationDetail {
   final ReservationStatus status;
   final String? createdAtLabel;
   final List<String> services;
+
+  /// Backend service keys aligned with [services], used to resolve the
+  /// canonical localized label in the details UI. Empty for previews.
+  final List<String> serviceKeys;
+
+  /// Opaque ids of the reservation photos (server-authoritative), each
+  /// fetchable through the authenticated photo endpoint. Empty when the
+  /// backend response predates photo ids or for local previews.
+  final List<String> photoIds;
+
   final String tankType;
   final String capacity;
   final String address;
@@ -41,6 +51,8 @@ class ReservationDetail {
     required this.status,
     this.createdAtLabel,
     this.services = const [],
+    this.serviceKeys = const [],
+    this.photoIds = const [],
     required this.tankType,
     required this.capacity,
     required this.address,
@@ -105,10 +117,18 @@ class ReservationDetail {
   /// and `photoCount`. Unknown fields are ignored.
   factory ReservationDetail.fromJson(Map<String, dynamic> json) {
     final base = Reservation.fromJson(json);
-    final services = (json['services'] as List<dynamic>? ?? const [])
+    final entries = (json['services'] as List<dynamic>? ?? const [])
         .whereType<Map<String, dynamic>>()
-        .map((s) => (s['name'] as String?) ?? '')
-        .where((name) => name.isNotEmpty)
+        .map((s) => (
+              key: (s['key'] as String?) ?? '',
+              name: (s['name'] as String?) ?? '',
+            ))
+        .where((e) => e.name.isNotEmpty)
+        .toList();
+    final services = [for (final e in entries) e.name];
+    final serviceKeys = [for (final e in entries) e.key];
+    final photoIds = (json['photoIds'] as List<dynamic>? ?? const [])
+        .whereType<String>()
         .toList();
 
     return ReservationDetail(
@@ -116,6 +136,9 @@ class ReservationDetail {
       status: base.status,
       createdAtLabel: json['createdAtLabel'] as String?,
       services: services.isEmpty ? [base.serviceName] : services,
+      serviceKeys:
+          services.isEmpty ? const <String>[] : serviceKeys,
+      photoIds: photoIds,
       tankType: base.reservoirType,
       capacity: base.capacity,
       address: base.location,

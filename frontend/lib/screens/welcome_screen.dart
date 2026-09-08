@@ -31,12 +31,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   Future<void> _onContinue() async {
     if (!_legalAccepted || _isLoading) return;
 
+    final l10n = AppLocalizations.of(context)!;
     final rawPhone = _phoneController.text.trim();
     final digitsOnly = rawPhone.replaceAll(RegExp(r'\s'), '');
 
     if (digitsOnly.length != 9) {
       setState(() {
-        _errorMessage = 'Veuillez entrer un numéro de téléphone valide.';
+        _errorMessage = l10n.errorInvalidPhone;
       });
       return;
     }
@@ -70,7 +71,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+        _errorMessage = l10n.errorUnexpectedRetry;
       });
     } finally {
       if (mounted) {

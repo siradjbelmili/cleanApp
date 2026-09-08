@@ -1,6 +1,9 @@
 node_modules/
 dist/
-uploads/
+# Runtime upload storage directory (LocalPhotoStorage dev files).
+# Anchored to the repo root so the source module `src/modules/uploads/`
+# is NOT ignored.
+/uploads/
 .env
 coverage/
 *.log

@@ -11,8 +11,10 @@ import {
 import { RegistrationService } from './modules/auth/registration-service.js';
 import { SessionService } from './modules/auth/session-service.js';
 import { ReservationService } from './modules/reservation/reservation-service.js';
+import { AvatarService } from './modules/uploads/avatar-service.js';
 import { LocalPhotoStorage } from './modules/uploads/local-photo-storage.js';
 import { UserProfileService } from './modules/user/user-service.js';
+import { WorkerProfileService } from './modules/worker/worker-service.js';
 
 const prisma = new PrismaClient();
 const otpService = new OtpService(prisma, new DevelopmentOtpDeliveryProvider(), {
@@ -28,9 +30,19 @@ const sessionService = new SessionService(prisma, {
 });
 const reservationService = new ReservationService(prisma);
 const userProfileService = new UserProfileService(prisma);
+const workerProfileService = new WorkerProfileService(prisma);
 const photoStorage = new LocalPhotoStorage(
   path.resolve(env.UPLOAD_STORAGE_DIR),
 );
+// Avatar images live under their own prefix (`avatar/`) in the same
+// development storage directory, using the same storage abstraction so
+// a future object-storage backend can serve both without touching the
+// services.
+const avatarStorage = new LocalPhotoStorage(
+  path.resolve(env.UPLOAD_STORAGE_DIR),
+  'avatar/',
+);
+const avatarService = new AvatarService(prisma, avatarStorage);
 const app = buildApp({
   prisma,
   auth: {
@@ -49,16 +61,24 @@ const app = buildApp({
     prisma,
     reservationService,
     sessionService,
+    photoStorage,
   },
   uploads: {
     prisma,
     sessionService,
     photoStorage,
+    avatarStorage,
+    avatarService,
     maxFileSizeBytes: env.UPLOAD_MAX_FILE_SIZE_BYTES,
   },
   user: {
     prisma,
     userProfileService,
+    sessionService,
+  },
+  worker: {
+    prisma,
+    workerProfileService,
     sessionService,
   },
 });

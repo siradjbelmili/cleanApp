@@ -189,9 +189,11 @@ void main() {
     expect(find.text('6 500 DA'), findsOneWidget);
     expect(find.text('Annuler la réservation'), findsOneWidget);
     expect(find.text('Votre prestataire'), findsNothing);
-    expect(find.text('Recherche d\'un prestataire'), findsOneWidget);
+    expect(find.text('Votre équipe se prépare'), findsOneWidget);
     expect(
-      find.text('Nous recherchons actuellement un prestataire disponible.'),
+      find.text(
+        'Nous organisons votre intervention avec une équipe adaptée à votre demande.',
+      ),
       findsOneWidget,
     );
   });
@@ -541,7 +543,8 @@ void main() {
     expect(find.byType(ReservationDetailsScreen), findsOneWidget);
     expect(find.text('Rue A, Alger'), findsWidgets);
     expect(find.text('Citerne'), findsOneWidget);
-    expect(find.text('Nettoyage'), findsWidgets);
+    // Full canonical service names, not the shortened stored names.
+    expect(find.text('Nettoyage et désinfection'), findsWidgets);
   });
 
   testWidgets('shows error state with retry when the backend request fails', (
@@ -580,5 +583,159 @@ void main() {
     expect(find.text('Reservation not found'), findsOneWidget);
     expect(find.text('Réessayer'), findsOneWidget);
     expect(find.byType(ReservationDetailsScreen), findsOneWidget);
+  });
+
+  testWidgets('reservation photos are fetched and displayed as images', (
+    tester,
+  ) async {
+    // 1x1 transparent PNG used as a realistic server response.
+    final pngBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==',
+    );
+    final photoRequests = <http.Request>[];
+
+    final client = MockClient((request) async {
+      if (request.url.path.contains('/photos/')) {
+        photoRequests.add(request);
+        return http.Response.bytes(pngBytes, 200, headers: {
+          'content-type': 'image/png',
+        });
+      }
+      return http.Response(
+        jsonEncode({
+          'status': 'ok',
+          'reservation': {
+            'id': 'photo-res',
+            'status': 'EN_RECHERCHE',
+            'price': 7500,
+            'createdAt': '2026-08-30T10:00:00.000Z',
+            'createdAtLabel': '30 août 2026',
+            'address': 'Rue A',
+            'wilayaName': 'Alger',
+            'location': 'Rue A, Alger',
+            'tankType': 'CITERNE',
+            'tankOrientation': 'VERTICALE',
+            'capacityLabel': '1500 - 5000 L',
+            'additionalInfo': null,
+            'photoCount': 2,
+            'photoIds': ['photo-1', 'photo-2'],
+            'services': [
+              {'key': 'NETTOYAGE', 'name': 'Nettoyage'},
+            ],
+            'serviceName': 'Nettoyage',
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('fr'), Locale('en'), Locale('ar')],
+        locale: const Locale('fr'),
+        home: ReservationDetailsScreen(
+          reservationId: 'photo-res',
+          api: ReservationApiService(
+            client: client,
+            baseUrl: 'http://localhost',
+          ),
+          tokenStorage: _FakeTokenStorage(accessToken: 'token'),
+        ),
+      ),
+    );
+    // Let the detail load and then the per-photo byte fetches complete.
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // Each opaque photo id was fetched through the authenticated
+    // reservation-photo endpoint with the Bearer token.
+    expect(photoRequests, hasLength(2));
+    for (final request in photoRequests) {
+      expect(request.headers['Authorization'], 'Bearer token');
+    }
+    final paths =
+        photoRequests.map((r) => r.url.path).toList()..sort();
+    expect(paths, [
+      '/reservations/photo-res/photos/photo-1',
+      '/reservations/photo-res/photos/photo-2',
+    ]);
+    // Both thumbnails are rendered as decoded images.
+    expect(find.byType(Image), findsNWidgets(2));
+  });
+
+  testWidgets('a failed reservation photo does not crash the screen', (
+    tester,
+  ) async {
+    final client = MockClient((request) async {
+      if (request.url.path.contains('/photos/')) {
+        return http.Response(
+          jsonEncode({'status': 'error', 'message': 'Photo not found'}),
+          404,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response(
+        jsonEncode({
+          'status': 'ok',
+          'reservation': {
+            'id': 'photo-res-2',
+            'status': 'EN_RECHERCHE',
+            'price': 7500,
+            'createdAt': '2026-08-30T10:00:00.000Z',
+            'createdAtLabel': '30 août 2026',
+            'address': 'Rue A',
+            'wilayaName': 'Alger',
+            'location': 'Rue A, Alger',
+            'tankType': 'CITERNE',
+            'tankOrientation': 'VERTICALE',
+            'capacityLabel': '1500 - 5000 L',
+            'additionalInfo': null,
+            'photoCount': 1,
+            'photoIds': ['photo-missing'],
+            'services': [
+              {'key': 'NETTOYAGE', 'name': 'Nettoyage'},
+            ],
+            'serviceName': 'Nettoyage',
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: const [Locale('fr'), Locale('en'), Locale('ar')],
+        locale: const Locale('fr'),
+        home: ReservationDetailsScreen(
+          reservationId: 'photo-res-2',
+          api: ReservationApiService(
+            client: client,
+            baseUrl: 'http://localhost',
+          ),
+          tokenStorage: _FakeTokenStorage(accessToken: 'token'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+
+    // The screen stays up, showing the broken-image fallback tile.
+    expect(find.byType(ReservationDetailsScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
   });
 }

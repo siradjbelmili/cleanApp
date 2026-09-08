@@ -30,6 +30,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get seeAll => 'Voir tout';
 
   @override
+  String get homeNoReservations => 'لا توجد حجوزات بعد';
+
+  @override
   String get needHelpTitle => 'Besoin d\'aide ?';
 
   @override
@@ -285,14 +288,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get summaryEditButton => 'تعديل حجزي';
 
   @override
-  String get confirmationTitle => 'لقد استلمنا طلبك';
+  String get confirmationTitle => 'تم تسجيل الطلب';
 
   @override
   String get confirmationBodyLine1 =>
-      'يبحث فريقنا حاليًا عن المزود الأنسب لطلبك.';
+      'تم تسجيل طلبك بنجاح. نحن نجهّز تدخّلنا وسنخطرك فور تأكيد فريقك.';
 
   @override
-  String get confirmationBodyLine2 => 'ستتلقى إشعارًا بمجرد معالجة حجزك.';
+  String get confirmationBodyLine2 => 'يمكنك متابعة تقدّم تدخّلك في أي وقت.';
 
   @override
   String get confirmationTrackButton => 'تتبع حجزي';
@@ -310,6 +313,109 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reservationFilterToutes => 'الكل';
+
+  @override
+  String get commonRetry => 'إعادة المحاولة';
+
+  @override
+  String get errorSessionExpired =>
+      'انتهت صلاحية جلستك. يرجى إعادة تسجيل الدخول.';
+
+  @override
+  String get errorLoadReservations => 'تعذّر تحميل حجوزاتك.';
+
+  @override
+  String get errorLoadReservationsConnection =>
+      'تعذّر تحميل حجوزاتك. تحقق من اتصالك.';
+
+  @override
+  String get errorLoadDetails => 'تعذّر تحميل تفاصيل الحجز.';
+
+  @override
+  String get errorLoadDetailsConnection =>
+      'تعذّر تحميل تفاصيل الحجز. تحقق من اتصالك.';
+
+  @override
+  String get errorCancelConnection => 'تعذّر إلغاء الحجز. تحقق من اتصالك.';
+
+  @override
+  String get reservationHistoryEmpty => 'لا توجد حجوزات حالياً';
+
+  @override
+  String get errorUnexpectedRetry => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get errorUnexpectedConnection =>
+      'حدث خطأ ما. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get errorCreateReservation => 'تعذّر إنشاء الحجز. حاول مرة أخرى.';
+
+  @override
+  String get errorServicesUnavailable => 'الخدمات غير متوفرة. حاول مرة أخرى.';
+
+  @override
+  String get errorInvalidPhone => 'يرجى إدخال رقم هاتف صحيح.';
+
+  @override
+  String get errorDialogTitle => 'خطأ';
+
+  @override
+  String get commonOk => 'حسناً';
+
+  @override
+  String get summaryTankCardTitle => 'الخزان';
+
+  @override
+  String get summaryCoordinatesRow => 'الإحداثيات';
+
+  @override
+  String get summaryServicesCardTitle => 'الخدمات المختارة';
+
+  @override
+  String get summaryAdditionalInfoCardTitle => 'معلومات إضافية';
+
+  @override
+  String get summaryPhotosCardTitle => 'الصور';
+
+  @override
+  String get summaryFinalPriceNote =>
+      'سيتم تأكيد السعر النهائي بعد المصادقة من طرف فريقنا.';
+
+  @override
+  String get summaryUploadingPhotos => 'جارٍ إرسال الصور…';
+
+  @override
+  String summaryUploadingPhotosProgress(Object current, Object total) {
+    return 'جارٍ إرسال الصور… ($current/$total)';
+  }
+
+  @override
+  String get summaryConfirming => 'جارٍ تأكيد الحجز…';
+
+  @override
+  String get locationTitle => 'أين يقع خزان المياه الخاص بك؟';
+
+  @override
+  String get locationSearchButton => 'بحث';
+
+  @override
+  String get locationSelectedPosition => 'الموقع المحدد';
+
+  @override
+  String get locationOpenSettings => 'الإعدادات';
+
+  @override
+  String get locationSearchHint => 'أدخل العنوان ثم اضغط على «بحث».';
+
+  @override
+  String get locationEnableAction => 'تفعيل';
+
+  @override
+  String get locationResolvingAddress => 'جارٍ البحث عن العنوان…';
+
+  @override
+  String get locationEditAction => 'تعديل';
 
   @override
   String get reservationFilterEnRecherche => 'قيد البحث';
@@ -364,6 +470,102 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get profileAbout => 'حول التطبيق';
+
+  @override
+  String get helpFaqTitle => 'أسئلة شائعة';
+
+  @override
+  String get helpContactTitle => 'اتصل بالدعم';
+
+  @override
+  String get helpWhatsAppTitle => 'تواصل معنا';
+
+  @override
+  String get helpWhatsAppSubtitle => 'إجابات سريعة عبر واتساب';
+
+  @override
+  String get helpWhatsAppUnavailable => 'واتساب غير متوفر على هذا الجهاز.';
+
+  @override
+  String get helpCallTitle => 'اتصل بالدعم';
+
+  @override
+  String get helpCallSubtitle => 'تحدث مباشرة مع فريقنا';
+
+  @override
+  String get helpCallUnavailable =>
+      'المكالمات الهاتفية غير متوفرة على هذا الجهاز.';
+
+  @override
+  String get helpEmailTitle => 'إرسال بريد إلكتروني';
+
+  @override
+  String get helpEmailSubtitle => 'احصل على مساعدة عبر البريد الإلكتروني';
+
+  @override
+  String get helpEmailUnavailable =>
+      'البريد الإلكتروني غير متوفر على هذا الجهاز.';
+
+  @override
+  String get helpSupportHoursTitle => 'ساعات الدعم';
+
+  @override
+  String get helpSupportHours => '7 أيام في الأسبوع من 8 صباحاً إلى 8 مساءً';
+
+  @override
+  String get helpVersionInfo =>
+      'تحتاج إلى مزيد من المساعدة؟ تواصل معنا في أي وقت.';
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsEmptyTitle => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsEmptySubtitle => 'سترى هنا تحديثات حجوزاتك.';
+
+  @override
+  String get helpQ1 => 'كيف أحجز تنظيماً؟';
+
+  @override
+  String get helpQ2 => 'كيف يمكنني تتبع حجزي؟';
+
+  @override
+  String get helpQ3 => 'هل يمكنني إلغاء حجزي؟';
+
+  @override
+  String get helpQ4 => 'كم تكلفة التنظيف؟';
+
+  @override
+  String get helpQ5 => 'أين تعملون؟';
+
+  @override
+  String get helpQ6 => 'كيف أتصل بالدعم؟';
+
+  @override
+  String get helpA1 =>
+      'اذهب إلى الشاشة الرئيسية واضغط على \"حجز الآن\". املأ تفاصيل خزانك، واختر الخدمات التي تحتاجها، وأكد حجزك. ستتلقى تأكيداً بمجرد إرسال الطلب.';
+
+  @override
+  String get helpA2 =>
+      'افتح التطبيق وانتقل إلى \"حجوزاتي\" من التنقل السفلي. سترى حالة كل حجز: قيد البحث، مؤكد، جارٍ، أو منتهٍ.';
+
+  @override
+  String get helpA3 =>
+      'نعم، يمكنك إلغاء الحجز من شاشة تفاصيل الحجز. اضغط على \"إلغاء الحجز\" واختر سبباً. لاحظ أن الإلغاء قد لا يكون ممكناً بعد بدء الخدمة.';
+
+  @override
+  String get helpA4 =>
+      'السعر يعتمد على نوع الخزان، السعة، والخدمات المختارة. سترى سعراً تقريبياً قبل تأكيد الحجز. يتم الدفع بعد انتهاء الخدمة.';
+
+  @override
+  String get helpA5 =>
+      'نحن نعمل حالياً في الجزائر. أدخل عنوانك عند الحجز وسنؤكد إذا كنا نستطيع خدمة موقعك.';
+
+  @override
+  String get helpA6 =>
+      'يمكنك الاتصال بفريق الدعم لدينا عبر الخيارات الموجودة على هذه الشاشة. نحن متاحون 7 أيام في الأسبوع لمساعدتك.';
 
   @override
   String get settingsNotificationsTitle => 'الإشعارات';
@@ -425,6 +627,61 @@ class AppLocalizationsAr extends AppLocalizations {
       'يجب أن يحتوي الاسم الكامل على حرف واحد على الأقل.';
 
   @override
+  String get profileFirstNameLabel => 'الاسم الأول';
+
+  @override
+  String get profileFirstNamePlaceholder => 'أدخل اسمك الأول';
+
+  @override
+  String get profileLastNameLabel => 'اسم العائلة';
+
+  @override
+  String get profileLastNamePlaceholder => 'أدخل اسم عائلتك';
+
+  @override
+  String get profileInvalidFirstName => 'الاسم الأول مطلوب.';
+
+  @override
+  String get profileInvalidNameLength =>
+      'يجب ألا يتجاوز الاسم الكامل 120 حرفاً.';
+
+  @override
+  String get profilePhoneReadOnlyHint => 'لا يمكن تغيير رقم الهاتف.';
+
+  @override
+  String get profileFallbackName => 'مستخدم';
+
+  @override
+  String get profileAvatarImageLabel => 'صورة الملف الشخصي';
+
+  @override
+  String get profileAvatarEditLabel => 'تعديل صورة الملف الشخصي';
+
+  @override
+  String get profileAvatarGalleryAction => 'اختر من المعرض';
+
+  @override
+  String get profileAvatarRemoveAction => 'إزالة الصورة';
+
+  @override
+  String get profileAvatarCancelAction => 'إلغاء';
+
+  @override
+  String get profileAvatarSaved => 'تم تحديث صورة الملف الشخصي';
+
+  @override
+  String get profileAvatarRemoved => 'تمت إزالة صورة الملف الشخصي';
+
+  @override
+  String get profileAvatarSaveError => 'تعذر تحميل هذه الصورة. حاول مرة أخرى.';
+
+  @override
+  String get profileAvatarUploading => 'جارٍ إرسال الصورة…';
+
+  @override
+  String get profileAvatarRemoveError => 'تعذر إزالة الصورة. حاول مرة أخرى.';
+
+  @override
   String get profileLogout => 'تسجيل الخروج';
 
   @override
@@ -437,6 +694,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reservationCleanedOn => 'تم التنظيف في';
+
+  @override
+  String reservationScheduledAt(String date, String time) {
+    return 'مجدول في $date الساعة $time';
+  }
 
   @override
   String get reservationDetailsTitle => 'تفاصيل الحجز';
@@ -471,7 +733,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get reservationTrackingRequestSent => 'تم إرسال الطلب';
 
   @override
-  String get reservationTrackingSearching => 'البحث عن مقدم خدمة';
+  String get reservationTrackingSearching => 'فريقك يستعد';
 
   @override
   String get reservationTrackingProviderAssigned => 'تم تعيين مقدم الخدمة';
@@ -487,7 +749,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reservationTrackingSearchingHint =>
-      'نبحث حاليًا عن مقدم خدمة متاح.';
+      'ننظّم تدخّلك مع فريق مناسب لطلبك.';
 
   @override
   String reservationPhotosMore(int count) {
@@ -521,6 +783,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancelConfirm => 'تأكيد الإلغاء';
+
+  @override
+  String get reservationErrorAddressRequired => 'العنوان مطلوب';
+
+  @override
+  String get reservationErrorCapacityRequired => 'السعة مطلوبة';
+
+  @override
+  String get reservationErrorServiceRequired => 'الخدمة مطلوبة';
+
+  @override
+  String get reservationErrorFilterTypeRequired => 'نوع الفلتر مطلوب';
+
+  @override
+  String get reservationErrorPaintDimensions => 'أبعاد الطلاء مطلوبة';
+
+  @override
+  String get reservationErrorSelectService => 'اختر خدمة واحدة على الأقل';
+
+  @override
+  String reservationErrorPhotosMinimum(int count) {
+    return 'أضف $count صور للخزان على الأقل';
+  }
+
+  @override
+  String get reservationPaintSectionTitle => 'أبعاد البطانة';
+
+  @override
+  String get reservationLengthLabel => 'الطول';
+
+  @override
+  String get reservationWidthLabel => 'العرض';
+
+  @override
+  String get reservationHeightLabel => 'الارتفاع';
+
+  @override
+  String get reservationMeasurementConfirm => 'تأكيد';
+
+  @override
+  String get reservationMeasurementConfirmed => 'تم التأكيد';
+
+  @override
+  String get reservationCapacityHint => 'مثال: 2 000';
+
+  @override
+  String reservationPhotosCount(int count, int total) {
+    return '$count/$total صورة';
+  }
+
+  @override
+  String reservationPhotosMissing(int count) {
+    return 'ينقص $count صورة';
+  }
+
+  @override
+  String reservationMissingFieldsSummary(String fields) {
+    return 'حقول ناقصة: $fields';
+  }
 
   @override
   String get cancelBack => 'رجوع';

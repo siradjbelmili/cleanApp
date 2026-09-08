@@ -33,14 +33,11 @@ class AuthState {
         return null;
       }
 
-      await _tokenStorage.saveTokens(
-        refreshed,
-        fullName: await _tokenStorage.readFullName(),
-      );
-      return AuthSession(
-        tokens: refreshed,
-        fullName: await _tokenStorage.readFullName(),
-      );
+      // A token refresh never changes the user's name; reuse the stored
+      // one (single read, no redundant rewrite of the same value).
+      final fullName = await _tokenStorage.readFullName();
+      await _tokenStorage.saveTokens(refreshed);
+      return AuthSession(tokens: refreshed, fullName: fullName);
     }
 
     return AuthSession(

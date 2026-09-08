@@ -17,6 +17,10 @@ import {
   registerUserRoutes,
   type UserRouteDependencies,
 } from './modules/user/user-routes.js';
+import {
+  registerWorkerRoutes,
+  type WorkerRouteDependencies,
+} from './modules/worker/worker-routes.js';
 
 export const authSensitiveLogPaths = [
   'req.headers.authorization',
@@ -35,7 +39,13 @@ export interface BuildAppOptions {
   reservation?: ReservationRouteDependencies;
   uploads?: UploadRouteDependencies;
   user?: UserRouteDependencies;
+  worker?: WorkerRouteDependencies;
   prisma?: PrismaClient;
+}
+
+function isAllowedDevelopmentOrigin(origin: string | undefined): boolean {
+  if (process.env.NODE_ENV === 'production' || !origin) return false;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
@@ -54,6 +64,21 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
       fileSize: 20 * 1024 * 1024,
       files: 1,
     },
+  });
+
+  app.addHook('onRequest', async (request, reply) => {
+    const origin = request.headers.origin;
+    if (!isAllowedDevelopmentOrigin(origin)) return;
+
+    reply.header('access-control-allow-origin', origin);
+    reply.header('vary', 'Origin');
+
+    if (request.method === 'OPTIONS') {
+      reply
+        .header('access-control-allow-methods', 'GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS')
+        .header('access-control-allow-headers', 'Content-Type, Authorization');
+      await reply.code(204).send();
+    }
   });
 
   app.get('/health', async () => ({
@@ -98,6 +123,10 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
 
   if (options.user) {
     registerUserRoutes(app, options.user);
+  }
+
+  if (options.worker) {
+    registerWorkerRoutes(app, options.worker);
   }
 
   app.setErrorHandler((error: FastifyError, request, reply) => {

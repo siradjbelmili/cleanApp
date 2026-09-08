@@ -51,6 +51,7 @@ class AppColors {
   static Color statusConfirmedBg = statusConfirmed.withValues(alpha: 0.12);
   static Color infoAccentBg = infoAccent.withValues(alpha: 0.12);
   static Color statusCancelledBg = statusCancelled.withValues(alpha: 0.12);
+  static Color statusCompletedBg = statusCompleted.withValues(alpha: 0.12);
   static Color primaryBg = primary.withValues(alpha: 0.08);
   static Color primaryDarkBg = primaryDark.withValues(alpha: 0.10);
 

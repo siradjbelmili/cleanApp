@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart' show MediaType;
 import '../models/reservation.dart';
@@ -387,6 +388,50 @@ class ReservationApiService {
       if (e is ReservationApiException) rethrow;
       throw ReservationApiException(
         message: 'Failed to load reservation',
+        statusCode: response.statusCode,
+      );
+    }
+  }
+
+  /// Fetches a single reservation photo (raw image bytes) via the
+  /// authenticated `GET /reservations/:id/photos/:photoId` endpoint.
+  ///
+  /// The endpoint is owner-protected: the server only serves photos
+  /// belonging to a reservation owned by the access-token user, and
+  /// never exposes storage keys or filesystem paths. Because it requires
+  /// the Bearer token, the client fetches bytes here and renders them
+  /// with `Image.memory` — plain `Image.network` cannot attach the
+  /// Authorization header.
+  Future<Uint8List> fetchReservationPhotoBytes({
+    required String reservationId,
+    required String photoId,
+    required String accessToken,
+  }) async {
+    final uri = Uri.parse(
+      '$_baseUrl/reservations/$reservationId/photos/$photoId',
+    );
+
+    final response = await _client.get(
+      uri,
+      headers: {
+        'Authorization': 'Bearer $accessToken',
+      },
+    );
+
+    if (response.statusCode == 200) return response.bodyBytes;
+
+    try {
+      final json = jsonDecode(response.body) as Map<String, dynamic>;
+      final message =
+          json['message'] as String? ?? 'Failed to load photo';
+      throw ReservationApiException(
+        message: message,
+        statusCode: response.statusCode,
+      );
+    } catch (e) {
+      if (e is ReservationApiException) rethrow;
+      throw ReservationApiException(
+        message: 'Failed to load photo',
         statusCode: response.statusCode,
       );
     }

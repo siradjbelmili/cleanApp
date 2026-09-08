@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:start/models/user_profile.dart';
 import 'package:start/services/auth_api_service.dart';
@@ -131,6 +133,24 @@ class FakeApiService implements AuthApiService {
     required String accessToken,
     String? fullName,
     String? preferredLanguage,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<String> uploadAvatar({
+    required List<int> fileBytes,
+    required String filename,
+    required String contentType,
+    required String accessToken,
+  }) async => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAvatar({required String accessToken}) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<Uint8List> fetchAvatarBytes({
+    required String avatarUrl,
+    required String accessToken,
   }) async => throw UnimplementedError();
 }
 

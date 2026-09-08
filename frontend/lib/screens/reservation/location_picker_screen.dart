@@ -241,9 +241,10 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   // ── confirm ──────────────────────────────────────────────────────────
 
   void _confirm() {
+    final l10n = AppLocalizations.of(context)!;
     final address = (_selectedAddress?.trim().isNotEmpty ?? false)
         ? _selectedAddress!.trim()
-        : 'Position sélectionnée';
+        : l10n.locationSelectedPosition;
     final result = SelectedLocation(
       address: address,
       latitude: _selectedPoint.latitude,
@@ -269,7 +270,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         child: Column(
           children: [
             AppHeader(
-              title: 'Où se trouve votre réservoir d’eau ?',
+              title: l10n.locationTitle,
               onBackTap: () => Navigator.of(context).pop(),
             ),
             Expanded(
@@ -295,8 +296,8 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                             : () => _useCurrentLocation(),
                         actionLabel: _permission ==
                                 LocationPermissionState.permanentlyDenied
-                            ? 'Paramètres'
-                            : 'Activer',
+                            ? l10n.locationOpenSettings
+                            : l10n.locationEnableAction,
                       ),
                     ),
                   Positioned(
@@ -560,6 +561,7 @@ class _BottomConfirmCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
@@ -593,7 +595,7 @@ class _BottomConfirmCard extends StatelessWidget {
                           ),
                           const SizedBox(width: AppSpacing.sm),
                           Text(
-                            'Recherche de l’adresse…',
+                            l10n.locationResolvingAddress,
                             style: AppTextStyles.sectionHelperText,
                           ),
                         ],
@@ -601,7 +603,7 @@ class _BottomConfirmCard extends StatelessWidget {
                     : Text(
                         hasAddress
                             ? address!
-                            : 'Position sélectionnée',
+                            : l10n.locationSelectedPosition,
                         style: AppTextStyles.inputText,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -611,7 +613,7 @@ class _BottomConfirmCard extends StatelessWidget {
                 onPressed: onEditSearch,
                 icon: const Icon(Icons.edit_outlined),
                 color: AppColors.textSecondary,
-                tooltip: 'Modifier',
+                tooltip: l10n.locationEditAction,
               ),
             ],
           ),
@@ -662,6 +664,7 @@ class _SearchSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Positioned.fill(
       child: Material(
         color: AppColors.surface,
@@ -714,7 +717,7 @@ class _SearchSheet extends StatelessWidget {
                     const SizedBox(width: AppSpacing.sm),
                     TextButton(
                       onPressed: () => onSubmit(controller.text),
-                      child: const Text('Rechercher'),
+                      child: Text(l10n.locationSearchButton),
                     ),
                   ],
                 ),
@@ -728,7 +731,7 @@ class _SearchSheet extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Text(
-                    'Saisissez une adresse puis appuyez sur « Rechercher ».',
+                    l10n.locationSearchHint,
                     style: AppTextStyles.sectionHelperText,
                     textAlign: TextAlign.center,
                   ),

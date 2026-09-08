@@ -7,8 +7,10 @@ import {
   FilterType,
   LocationSource,
 } from '@prisma/client';
+import { createReadStream, promises as fs } from 'node:fs';
 import { createAuthenticationPreHandler } from '../../middleware/authenticate-request.js';
 import { SessionService } from '../auth/session-service.js';
+import type { PhotoStorage } from '../uploads/photo-storage.js';
 import {
   ReservationService,
   InvalidServiceError,
@@ -63,6 +65,10 @@ export interface ReservationRouteDependencies {
   prisma: PrismaClient;
   reservationService: ReservationService;
   sessionService: SessionService;
+  /// Optional until the reservation-photo retrieval endpoint is mounted.
+  /// When omitted (e.g. older isolated tests), the photo route below is
+  /// simply not registered.
+  photoStorage?: PhotoStorage;
 }
 
 const invalidRequestResponse = {
@@ -74,6 +80,15 @@ const authenticationFailedResponse = {
   status: 'error',
   message: 'Authentication required',
 } as const;
+
+function isNodeNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: unknown }).code === 'ENOENT'
+  );
+}
 
 function parseBody<T extends z.ZodType>(
   schema: T,
@@ -88,11 +103,21 @@ function parseBody<T extends z.ZodType>(
   return parsed.data;
 }
 
+/// Content type served for a stored image, keyed by the extension chosen
+/// from the fixed allow-list at store time. Mirrors the avatar serving
+/// logic in the uploads module.
+const CONTENT_TYPE_BY_EXTENSION: Readonly<Record<string, string>> = {
+  jpg: 'image/jpeg',
+  png: 'image/png',
+  webp: 'image/webp',
+};
+
 export function registerReservationRoutes(
   app: FastifyInstance,
   dependencies: ReservationRouteDependencies,
 ): void {
-  const { prisma, reservationService, sessionService } = dependencies;
+  const { prisma, reservationService, sessionService, photoStorage } =
+    dependencies;
 
   const authenticationPreHandler = createAuthenticationPreHandler(
     prisma,
@@ -234,6 +259,99 @@ export function registerReservationRoutes(
       });
     },
   );
+
+  // Authenticated reservation-photo retrieval. Registered only when a
+  // photo storage backend is wired in (production app and new tests).
+  // The photo must belong to a reservation owned by the authenticated
+  // user; "not found" and "not yours" are indistinguishable (404).
+  if (photoStorage !== undefined) {
+    app.get<{ Params: { id: string; photoId: string } }>(
+      '/reservations/:id/photos/:photoId',
+      { preHandler: authenticationPreHandler },
+      async (request, reply) => {
+        const authenticatedUser = request.authenticatedUser;
+        if (!authenticatedUser) {
+          await reply.code(401).send(authenticationFailedResponse);
+          return;
+        }
+
+        const { id: reservationId, photoId } = request.params;
+        if (
+          typeof reservationId !== 'string' ||
+          !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+            reservationId,
+          ) ||
+          typeof photoId !== 'string' ||
+          !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(
+            photoId,
+          )
+        ) {
+          await reply.code(404).send({
+            status: 'error',
+            message: 'Photo not found',
+          });
+          return;
+        }
+
+        // Authorization is derived exclusively from the token: the photo
+        // must belong to a reservation owned by the authenticated user.
+        // "not found" and "not ours" are indistinguishable (404).
+        const photo = await prisma.reservationPhoto.findFirst({
+          where: {
+            id: photoId,
+            reservationId,
+            reservation: { clientId: authenticatedUser.id },
+          },
+          select: { storageKey: true },
+        });
+        if (!photo) {
+          await reply.code(404).send({
+            status: 'error',
+            message: 'Photo not found',
+          });
+          return;
+        }
+
+        // Serve the stored file directly from the storage backend. The
+        // storage key is never exposed to the client: the URL carries
+        // only the opaque ReservationPhoto id.
+        let absolutePath: string;
+        try {
+          absolutePath = photoStorage.resolveAbsolutePath(photo.storageKey);
+        } catch {
+          await reply.code(404).send({
+            status: 'error',
+            message: 'Photo not found',
+          });
+          return;
+        }
+
+        let fileHandle;
+        try {
+          fileHandle = await fs.open(absolutePath, 'r');
+        } catch (error) {
+          if (isNodeNotFoundError(error)) {
+            await reply.code(404).send({
+              status: 'error',
+              message: 'Photo not found',
+            });
+            return;
+          }
+          throw error;
+        }
+        await fileHandle.close();
+
+        const extension = photo.storageKey.split('.').pop() ?? '';
+        const contentType =
+          CONTENT_TYPE_BY_EXTENSION[extension] ?? 'image/jpeg';
+        await reply
+          .code(200)
+          .header('Content-Type', contentType)
+          .header('Cache-Control', 'private, max-age=3600')
+          .send(createReadStream(absolutePath));
+      },
+    );
+  }
 
   app.post<{ Params: { id: string } }>(
     '/reservations/:id/cancel',
@@ -384,6 +502,15 @@ function serializeReservation(
     base['scheduledTime'] = formatTimeOfDay(at);
   }
 
+  // Real completion timestamp, recorded server-side when the
+  // reservation became TERMINEE. Exposed as an ISO value plus a
+  // pre-formatted French short date; omitted entirely when absent so
+  // the client never mistakes a derived value for the real one.
+  if (reservation.completedAt !== null) {
+    base['completedAt'] = reservation.completedAt.toISOString();
+    base['completedDate'] = formatFrenchShortDate(reservation.completedAt);
+  }
+
   return base;
 }
 
@@ -423,6 +550,9 @@ function serializeReservationDetail(
     capacityLabel: reservation.capacityLabel,
     additionalInfo: reservation.additionalInfo,
     photoCount: reservation._count.photos,
+    // Opaque photo IDs (never storage keys) so the client can fetch
+    // each image through the authenticated photo endpoint below.
+    photoIds: reservation.photos.map((p) => p.id),
     services: reservation.services.map((s) => ({
       key: s.service.key,
       name: s.service.name,
@@ -439,6 +569,12 @@ function serializeReservationDetail(
     base['scheduledAt'] = at.toISOString();
     base['scheduledDate'] = formatFrenchShortDate(at);
     base['scheduledTime'] = formatTimeOfDay(at);
+  }
+
+  // Same completion fields as the list serializer.
+  if (reservation.completedAt !== null) {
+    base['completedAt'] = reservation.completedAt.toISOString();
+    base['completedDate'] = formatFrenchShortDate(reservation.completedAt);
   }
 
   return base;

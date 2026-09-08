@@ -30,6 +30,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get seeAll => 'Voir tout';
 
   @override
+  String get homeNoReservations => 'Aucune réservation pour le moment';
+
+  @override
   String get needHelpTitle => 'Besoin d\'aide ?';
 
   @override
@@ -286,15 +289,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get summaryEditButton => 'Modifier ma réservation';
 
   @override
-  String get confirmationTitle => 'Nous avons bien reçu\nvotre demande';
+  String get confirmationTitle => 'Demande enregistrée';
 
   @override
   String get confirmationBodyLine1 =>
-      'Notre équipe recherche actuellement le prestataire le plus adapté à votre demande.';
+      'Votre demande est bien enregistrée. Nous préparons votre intervention et nous vous informerons dès que votre équipe sera confirmée.';
 
   @override
   String get confirmationBodyLine2 =>
-      'Vous recevrez une notification dès que votre réservation sera prise en charge.';
+      'Vous pourrez suivre l\'avancement de votre intervention à tout moment.';
 
   @override
   String get confirmationTrackButton => 'Suivre ma réservation';
@@ -312,6 +315,116 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reservationFilterToutes => 'Toutes';
+
+  @override
+  String get commonRetry => 'Réessayer';
+
+  @override
+  String get errorSessionExpired =>
+      'Session expirée. Veuillez vous reconnecter.';
+
+  @override
+  String get errorLoadReservations => 'Impossible de charger vos réservations.';
+
+  @override
+  String get errorLoadReservationsConnection =>
+      'Impossible de charger vos réservations. Vérifiez votre connexion.';
+
+  @override
+  String get errorLoadDetails =>
+      'Impossible de charger les détails de la réservation.';
+
+  @override
+  String get errorLoadDetailsConnection =>
+      'Impossible de charger les détails de la réservation. Vérifiez votre connexion.';
+
+  @override
+  String get errorCancelConnection =>
+      'Impossible d\'annuler la réservation. Vérifiez votre connexion.';
+
+  @override
+  String get reservationHistoryEmpty => 'Aucune réservation pour le moment';
+
+  @override
+  String get errorUnexpectedRetry =>
+      'Une erreur est survenue. Veuillez réessayer.';
+
+  @override
+  String get errorUnexpectedConnection =>
+      'Une erreur est survenue. Veuillez vérifier votre connexion et réessayer.';
+
+  @override
+  String get errorCreateReservation =>
+      'Impossible de créer la réservation. Veuillez réessayer.';
+
+  @override
+  String get errorServicesUnavailable =>
+      'Services non disponibles. Veuillez réessayer.';
+
+  @override
+  String get errorInvalidPhone =>
+      'Veuillez entrer un numéro de téléphone valide.';
+
+  @override
+  String get errorDialogTitle => 'Erreur';
+
+  @override
+  String get commonOk => 'OK';
+
+  @override
+  String get summaryTankCardTitle => 'Réservoir';
+
+  @override
+  String get summaryCoordinatesRow => 'Coordonnées';
+
+  @override
+  String get summaryServicesCardTitle => 'Services sélectionnés';
+
+  @override
+  String get summaryAdditionalInfoCardTitle => 'Informations complémentaires';
+
+  @override
+  String get summaryPhotosCardTitle => 'Photos';
+
+  @override
+  String get summaryFinalPriceNote =>
+      'Le prix final sera confirmé après validation par notre équipe.';
+
+  @override
+  String get summaryUploadingPhotos => 'Envoi des photos…';
+
+  @override
+  String summaryUploadingPhotosProgress(Object current, Object total) {
+    return 'Envoi des photos… ($current/$total)';
+  }
+
+  @override
+  String get summaryConfirming => 'Confirmation de la réservation…';
+
+  @override
+  String get locationTitle => 'Où se trouve votre réservoir d’eau ?';
+
+  @override
+  String get locationSearchButton => 'Rechercher';
+
+  @override
+  String get locationSelectedPosition => 'Position sélectionnée';
+
+  @override
+  String get locationOpenSettings => 'Paramètres';
+
+  @override
+  String get locationSearchHint =>
+      'Saisissez une adresse puis appuyez sur « Rechercher ».';
+
+  @override
+  String get locationEnableAction => 'Activer';
+
+  @override
+  String get locationResolvingAddress => 'Recherche de l’adresse…';
+
+  @override
+  String get locationEditAction => 'Modifier';
 
   @override
   String get reservationFilterEnRecherche => 'En recherche';
@@ -367,6 +480,104 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get profileAbout => 'À propos';
+
+  @override
+  String get helpFaqTitle => 'Questions fréquentes';
+
+  @override
+  String get helpContactTitle => 'Contacter le support';
+
+  @override
+  String get helpWhatsAppTitle => 'Discuter avec nous';
+
+  @override
+  String get helpWhatsAppSubtitle => 'Réponses rapides via WhatsApp';
+
+  @override
+  String get helpWhatsAppUnavailable =>
+      'WhatsApp n\'est pas disponible sur cet appareil.';
+
+  @override
+  String get helpCallTitle => 'Appeler le support';
+
+  @override
+  String get helpCallSubtitle => 'Parlez directement avec notre équipe';
+
+  @override
+  String get helpCallUnavailable =>
+      'Les appels téléphoniques ne sont pas disponibles sur cet appareil.';
+
+  @override
+  String get helpEmailTitle => 'Envoyer un email';
+
+  @override
+  String get helpEmailSubtitle => 'Obtenez de l\'aide par email';
+
+  @override
+  String get helpEmailUnavailable =>
+      'Les emails ne sont pas disponibles sur cet appareil.';
+
+  @override
+  String get helpSupportHoursTitle => 'Horaires de support';
+
+  @override
+  String get helpSupportHours => '7j/7 de 8h à 20h';
+
+  @override
+  String get helpVersionInfo =>
+      'Besoin de plus d\'aide ? Contactez-nous à tout moment.';
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsEmptyTitle => 'Aucune notification';
+
+  @override
+  String get notificationsEmptySubtitle =>
+      'Vous recevrez ici les mises à jour sur vos réservations.';
+
+  @override
+  String get helpQ1 => 'Comment réserver un nettoyage ?';
+
+  @override
+  String get helpQ2 => 'Comment suivre ma réservation ?';
+
+  @override
+  String get helpQ3 => 'Puis-je annuler ma réservation ?';
+
+  @override
+  String get helpQ4 => 'Combien coûte un nettoyage ?';
+
+  @override
+  String get helpQ5 => 'Où proposez-vous vos services ?';
+
+  @override
+  String get helpQ6 => 'Comment contacter le support ?';
+
+  @override
+  String get helpA1 =>
+      'Allez à l\'écran d\'accueil et appuyez sur \"Réserver maintenant\". Remplissez les détails de votre réservoir, sélectionnez les services dont vous avez besoin, et confirmez votre réservation. Vous recevrez une confirmation une fois la demande soumise.';
+
+  @override
+  String get helpA2 =>
+      'Ouvrez l\'application et allez dans \"Mes réservations\" via la navigation en bas. Vous verrez le statut de chaque réservation : en recherche, confirmée, en cours, ou terminée.';
+
+  @override
+  String get helpA3 =>
+      'Oui, vous pouvez annuler une réservation depuis l\'écran des détails. Appuyez sur \"Annuler la réservation\" et sélectionnez une raison. Notez que les annulations peuvent ne pas être possibles après le début du service.';
+
+  @override
+  String get helpA4 =>
+      'Le prix dépend du type de réservoir, de la capacité et des services sélectionnés. Vous verrez un prix estimé avant de confirmer votre réservation. Le paiement s\'effectue après le service.';
+
+  @override
+  String get helpA5 =>
+      'Nous opérons actuellement en Algérie. Entrez votre adresse lors de la réservation et nous confirmerons si nous pouvons desservir votre lieu.';
+
+  @override
+  String get helpA6 =>
+      'Vous pouvez contacter notre équipe de support via les options sur cet écran. Nous sommes disponibles 7j/7 pour vous aider.';
 
   @override
   String get settingsNotificationsTitle => 'Notifications';
@@ -431,6 +642,64 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le nom complet doit contenir au moins un caractère.';
 
   @override
+  String get profileFirstNameLabel => 'Prénom';
+
+  @override
+  String get profileFirstNamePlaceholder => 'Entrez votre prénom';
+
+  @override
+  String get profileLastNameLabel => 'Nom';
+
+  @override
+  String get profileLastNamePlaceholder => 'Entrez votre nom';
+
+  @override
+  String get profileInvalidFirstName => 'Le prénom est obligatoire.';
+
+  @override
+  String get profileInvalidNameLength =>
+      'Le nom complet ne doit pas dépasser 120 caractères.';
+
+  @override
+  String get profilePhoneReadOnlyHint =>
+      'Le numéro de téléphone ne peut pas être modifié.';
+
+  @override
+  String get profileFallbackName => 'Utilisateur';
+
+  @override
+  String get profileAvatarImageLabel => 'Photo de profil';
+
+  @override
+  String get profileAvatarEditLabel => 'Modifier la photo de profil';
+
+  @override
+  String get profileAvatarGalleryAction => 'Choisir depuis la galerie';
+
+  @override
+  String get profileAvatarRemoveAction => 'Retirer la photo';
+
+  @override
+  String get profileAvatarCancelAction => 'Annuler';
+
+  @override
+  String get profileAvatarSaved => 'Photo de profil mise à jour';
+
+  @override
+  String get profileAvatarRemoved => 'Photo de profil retirée';
+
+  @override
+  String get profileAvatarSaveError =>
+      'Impossible de charger cette photo. Veuillez réessayer.';
+
+  @override
+  String get profileAvatarUploading => 'Envoi de la photo…';
+
+  @override
+  String get profileAvatarRemoveError =>
+      'Impossible de retirer la photo. Veuillez réessayer.';
+
+  @override
   String get profileLogout => 'Déconnexion';
 
   @override
@@ -443,6 +712,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reservationCleanedOn => 'Nettoyé le';
+
+  @override
+  String reservationScheduledAt(String date, String time) {
+    return 'Prévu le $date à $time';
+  }
 
   @override
   String get reservationDetailsTitle => 'Détails de la réservation';
@@ -477,7 +751,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get reservationTrackingRequestSent => 'Demande envoyée';
 
   @override
-  String get reservationTrackingSearching => 'Recherche d\'un prestataire';
+  String get reservationTrackingSearching => 'Votre équipe se prépare';
 
   @override
   String get reservationTrackingProviderAssigned => 'Prestataire attribué';
@@ -493,7 +767,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get reservationTrackingSearchingHint =>
-      'Nous recherchons actuellement un prestataire disponible.';
+      'Nous organisons votre intervention avec une équipe adaptée à votre demande.';
 
   @override
   String reservationPhotosMore(int count) {
@@ -527,6 +801,67 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get cancelConfirm => 'Confirmer l\'annulation';
+
+  @override
+  String get reservationErrorAddressRequired => 'Adresse requise';
+
+  @override
+  String get reservationErrorCapacityRequired => 'Capacité requise';
+
+  @override
+  String get reservationErrorServiceRequired => 'Service requis';
+
+  @override
+  String get reservationErrorFilterTypeRequired => 'Type de filtre requis';
+
+  @override
+  String get reservationErrorPaintDimensions =>
+      'Dimensions de peinture requises';
+
+  @override
+  String get reservationErrorSelectService =>
+      'Sélectionnez au moins un service';
+
+  @override
+  String reservationErrorPhotosMinimum(int count) {
+    return 'Ajoutez au moins $count photos du réservoir';
+  }
+
+  @override
+  String get reservationPaintSectionTitle => 'Dimensions du revêtement';
+
+  @override
+  String get reservationLengthLabel => 'Longueur';
+
+  @override
+  String get reservationWidthLabel => 'Largeur';
+
+  @override
+  String get reservationHeightLabel => 'Hauteur';
+
+  @override
+  String get reservationMeasurementConfirm => 'Confirmer';
+
+  @override
+  String get reservationMeasurementConfirmed => 'Confirmé';
+
+  @override
+  String get reservationCapacityHint => 'Exemple: 2 000';
+
+  @override
+  String reservationPhotosCount(int count, int total) {
+    return '$count/$total photos';
+  }
+
+  @override
+  String reservationPhotosMissing(int count) {
+    return 'Il manque $count photo(s)';
+  }
+
+  @override
+  String reservationMissingFieldsSummary(String fields) {
+    return 'Champs manquants : $fields';
+  }
 
   @override
   String get cancelBack => 'Retour';

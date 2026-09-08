@@ -111,6 +111,26 @@ describe('authentication HTTP routes', () => {
     });
   });
 
+  it('allows the development web client to preflight auth requests', async () => {
+    const { app } = await createAuthApp();
+    const response = await app.inject({
+      method: 'OPTIONS',
+      url: '/auth/otp/request',
+      headers: {
+        origin: 'http://localhost:1546',
+        'access-control-request-method': 'POST',
+        'access-control-request-headers': 'content-type',
+      },
+    });
+
+    expect(response.statusCode).toBe(204);
+    expect(response.headers['access-control-allow-origin']).toBe(
+      'http://localhost:1546',
+    );
+    expect(response.headers['access-control-allow-methods']).toContain('POST');
+    await app.close();
+  });
+
   it('requests an OTP with a generic minimal response', async () => {
     const { app } = await createAuthApp();
     const response = await requestOtp(app, testPhone('40000001'));

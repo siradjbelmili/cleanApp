@@ -142,10 +142,11 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
   Future<void> _confirmReservation() async {
     if (_isSubmitting) return;
 
+    final l10n = AppLocalizations.of(context)!;
     setState(() {
       _isSubmitting = true;
       _submittingStatus = widget.selectedPhotos.isNotEmpty
-          ? 'Envoi des photos…'
+          ? l10n.summaryUploadingPhotos
           : '';
     });
 
@@ -158,7 +159,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
             _isSubmitting = false;
             _submittingStatus = '';
           });
-          _showErrorDialog('Session expirée. Veuillez vous reconnecter.');
+          _showErrorDialog(l10n.errorSessionExpired);
         }
         return;
       }
@@ -170,8 +171,10 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
         final file = widget.selectedPhotos[i];
         if (mounted) {
           setState(() {
-            _submittingStatus =
-                'Envoi des photos… (${i + 1}/${widget.selectedPhotos.length})';
+            _submittingStatus = l10n.summaryUploadingPhotosProgress(
+              i + 1,
+              widget.selectedPhotos.length,
+            );
           });
         }
 
@@ -203,7 +206,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
             _isSubmitting = false;
             _submittingStatus = '';
           });
-          _showErrorDialog('Services non disponibles. Veuillez réessayer.');
+          _showErrorDialog(l10n.errorServicesUnavailable);
         }
         return;
       }
@@ -231,7 +234,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
       );
 
       if (mounted) {
-        setState(() => _submittingStatus = 'Confirmation de la réservation…');
+        setState(() => _submittingStatus = l10n.summaryConfirming);
       }
 
       // Submit reservation
@@ -263,11 +266,9 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
           _submittingStatus = '';
         });
         if (e.statusCode == 401) {
-          _showErrorDialog('Session expirée. Veuillez vous reconnecter.');
+          _showErrorDialog(l10n.errorSessionExpired);
         } else {
-          _showErrorDialog(
-            'Impossible de créer la réservation. Veuillez réessayer.',
-          );
+          _showErrorDialog(l10n.errorCreateReservation);
         }
       }
     } catch (_) {
@@ -276,9 +277,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
           _isSubmitting = false;
           _submittingStatus = '';
         });
-        _showErrorDialog(
-          'Une erreur est survenue. Veuillez vérifier votre connexion et réessayer.',
-        );
+        _showErrorDialog(l10n.errorUnexpectedConnection);
       }
     }
   }
@@ -305,15 +304,16 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
   }
 
   void _showErrorDialog(String message) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Erreur'),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.errorDialogTitle),
         content: Text(message),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('OK'),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.commonOk),
           ),
         ],
       ),
@@ -341,9 +341,12 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                     title: l10n.addressLabel,
                     icon: Icons.location_on_outlined,
                     children: [
-                      _InfoRow(label: 'Adresse', value: widget.location.address),
                       _InfoRow(
-                        label: 'Coordonnées',
+                        label: l10n.addressLabel,
+                        value: widget.location.address,
+                      ),
+                      _InfoRow(
+                        label: l10n.summaryCoordinatesRow,
                         value: '${widget.location.latitude.toStringAsFixed(5)}, '
                             '${widget.location.longitude.toStringAsFixed(5)}',
                       ),
@@ -351,7 +354,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _SummaryCard(
-                    title: 'Réservoir',
+                    title: l10n.summaryTankCardTitle,
                     icon: Icons.water_drop_outlined,
                     children: [
                       _InfoRow(
@@ -360,7 +363,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                       ),
                       if (widget.tankType == TankType.citerne)
                         _InfoRow(
-                          label: 'Orientation',
+                          label: l10n.summaryOrientationRow,
                           value: _orientationLabel(l10n),
                         ),
                       _InfoRow(
@@ -371,23 +374,29 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                   ),
                   const SizedBox(height: AppSpacing.md),
                   _SummaryCard(
-                    title: 'Services sélectionnés',
+                    title: l10n.summaryServicesCardTitle,
                     icon: Icons.build_outlined,
                     children: widget.selectedServices
                         .map(
                           (service) => Padding(
                             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                             child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  _serviceIcon(service),
-                                  size: 20,
-                                  color: AppColors.primary,
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Icon(
+                                    _serviceIcon(service),
+                                    size: 20,
+                                    color: AppColors.primary,
+                                  ),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  _serviceLabel(service, l10n),
-                                  style: AppTextStyles.inputText,
+                                Expanded(
+                                  child: Text(
+                                    _serviceLabel(service, l10n),
+                                    style: AppTextStyles.inputText,
+                                  ),
                                 ),
                               ],
                             ),
@@ -398,7 +407,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                   if (widget.additionalInfo.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     _SummaryCard(
-                      title: 'Informations complémentaires',
+                      title: l10n.summaryAdditionalInfoCardTitle,
                       icon: Icons.info_outline,
                       children: [
                         Text(
@@ -411,7 +420,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                   if (widget.selectedPhotos.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     _SummaryCard(
-                      title: 'Photos',
+                      title: l10n.summaryPhotosCardTitle,
                       icon: Icons.photo_library_outlined,
                       children: [
                         SizedBox(
@@ -451,7 +460,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Prix estimé',
+                          l10n.estimatedPriceLabel,
                           style: AppTextStyles.sectionTitle.copyWith(
                             color: AppColors.primary,
                           ),
@@ -467,7 +476,7 @@ class _ReservationSummaryScreenState extends State<ReservationSummaryScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Le prix final sera confirmé après validation par notre équipe.',
+                    l10n.summaryFinalPriceNote,
                     style: AppTextStyles.helperHint.copyWith(
                       color: AppColors.textSecondary,
                     ),

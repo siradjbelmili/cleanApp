@@ -10,15 +10,24 @@ import '../../theme/app_text_styles.dart';
 
 /// Personal Information screen.
 ///
-/// Allows the user to view and edit their full name.
-/// Phone number is displayed but not editable.
+/// Edits the user's name through two fields (Prénom / Nom) which are
+/// combined back into the backend's single `fullName` field on save —
+/// the backend does not (yet) store independent firstName/lastName
+/// columns. Phone number is displayed full-width but protected from
+/// editing.
 class PersonalInformationScreen extends StatefulWidget {
   const PersonalInformationScreen({
     super.key,
     required this.accessToken,
+    this.api,
   });
 
   final String accessToken;
+
+  /// Test seam: lets widget tests inject a fake [AuthApiService]
+  /// (typically backed by `MockClient`). Production code never sets
+  /// this; the default constructor builds a real one.
+  final AuthApiService? api;
 
   @override
   State<PersonalInformationScreen> createState() =>
@@ -26,23 +35,32 @@ class PersonalInformationScreen extends StatefulWidget {
 }
 
 class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
+  late final AuthApiService _api = widget.api ?? AuthApiService();
+
   UserProfile? _profile;
   bool _isLoading = true;
   bool _isSaving = false;
   String? _errorMessage;
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _fullNameController;
+  late final TextEditingController _firstNameController;
+  late final TextEditingController _lastNameController;
+
+  /// The last successfully saved profile, returned to the caller when
+  /// this screen is popped so the Profile hero can refresh immediately.
+  UserProfile? _savedProfile;
 
   @override
   void initState() {
     super.initState();
-    _fullNameController = TextEditingController();
+    _firstNameController = TextEditingController();
+    _lastNameController = TextEditingController();
     _loadProfile();
   }
 
   @override
   void dispose() {
-    _fullNameController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
     super.dispose();
   }
 
@@ -54,14 +72,14 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     });
 
     try {
-      final profile = await AuthApiService().getCurrentUserProfile(
+      final profile = await _api.getCurrentUserProfile(
         accessToken: widget.accessToken,
       );
       if (!mounted) return;
       setState(() {
         _profile = profile;
         _isLoading = false;
-        _fullNameController.text = profile.fullName ?? '';
+        _applyFullName(profile.fullName);
       });
     } on AuthApiException catch (e) {
       if (!mounted) return;
@@ -72,23 +90,40 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     }
   }
 
+  /// Splits the backend `fullName` into first name + last name so the
+  /// two editable fields are pre-populated. Multi-word names are
+  /// preserved (everything after the first token becomes the last name).
+  void _applyFullName(String? fullName) {
+    final parts = ProfileName.split(fullName);
+    _firstNameController.text = parts.first;
+    _lastNameController.text = parts.last;
+  }
+
+  /// Combines both fields back into the single `fullName` the backend
+  /// expects (PATCH /users/me), trimming and avoiding double spaces.
+  String get _combinedFullName => ProfileName.combine(
+        first: _firstNameController.text,
+        last: _lastNameController.text,
+      );
+
   Future<void> _saveFullName() async {
     if (!_formKey.currentState!.validate()) return;
     if (_isSaving) return;
 
-    final trimmedName = _fullNameController.text.trim();
-    if (trimmedName.isEmpty) return;
+    final fullName = _combinedFullName;
+    if (fullName.isEmpty) return;
 
     setState(() => _isSaving = true);
 
     try {
-      final updatedProfile = await AuthApiService().updateCurrentUserProfile(
+      final updatedProfile = await _api.updateCurrentUserProfile(
         accessToken: widget.accessToken,
-        fullName: trimmedName,
+        fullName: fullName,
       );
       if (!mounted) return;
       setState(() {
         _profile = updatedProfile;
+        _savedProfile = updatedProfile;
         _isSaving = false;
         _showSuccessMessage();
       });
@@ -126,18 +161,29 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l10n.profilePersonalInfoTitle),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
+    return PopScope<void>(
+      // System back / gesture is intercepted so the saved profile is
+      // returned to the Profile screen even without tapping the app-bar
+      // button. The app-bar button pops directly with the result.
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && !(ModalRoute.of(context)?.isFirst ?? true)) {
+          Navigator.of(context).pop(_savedProfile);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: Text(l10n.profilePersonalInfoTitle),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: () => Navigator.of(context).pop(_savedProfile),
+          ),
         ),
+        body: _buildBody(l10n),
       ),
-      body: _buildBody(l10n),
     );
   }
 
@@ -161,7 +207,35 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildFullNameField(l10n),
+            _buildNameField(
+              key: const ValueKey('first-name-field'),
+              controller: _firstNameController,
+              label: l10n.profileFirstNameLabel,
+              placeholder: l10n.profileFirstNamePlaceholder,
+              validator: (value) {
+                if (value == null || value.trim().isEmpty) {
+                  return l10n.profileInvalidFirstName;
+                }
+                if (_combinedFullName.length > 120) {
+                  return l10n.profileInvalidNameLength;
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            _buildNameField(
+              key: const ValueKey('last-name-field'),
+              controller: _lastNameController,
+              label: l10n.profileLastNameLabel,
+              placeholder: l10n.profileLastNamePlaceholder,
+              isLastField: true,
+              validator: (value) {
+                if (_combinedFullName.length > 120) {
+                  return l10n.profileInvalidNameLength;
+                }
+                return null;
+              },
+            ),
             const SizedBox(height: AppSpacing.lg),
             _buildPhoneField(l10n),
             const SizedBox(height: AppSpacing.xl),
@@ -172,36 +246,37 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     );
   }
 
-  Widget _buildFullNameField(AppLocalizations l10n) {
+  Widget _buildNameField({
+    required Key key,
+    required TextEditingController controller,
+    required String label,
+    required String placeholder,
+    required FormFieldValidator<String> validator,
+    bool isLastField = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.profileFullNameLabel,
-          style: AppTextStyles.inputFieldLabel,
-        ),
+        Text(label, style: AppTextStyles.inputFieldLabel),
         const SizedBox(height: AppSpacing.sm),
         TextFormField(
-          controller: _fullNameController,
+          key: key,
+          controller: controller,
+          keyboardType: TextInputType.name,
+          textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
-            hintText: l10n.profileFullNamePlaceholder,
+            hintText: placeholder,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppRadii.lg),
             ),
             filled: true,
             fillColor: AppColors.surface,
           ),
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => _saveFullName(),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return l10n.profileInvalidFullName;
-            }
-            if (value.length > 120) {
-              return 'Le nom ne doit pas dépasser 120 caractères';
-            }
-            return null;
-          },
+          textInputAction:
+              isLastField ? TextInputAction.done : TextInputAction.next,
+          onFieldSubmitted:
+              isLastField ? (_) => _saveFullName() : null,
+          validator: validator,
         ),
       ],
     );
@@ -211,27 +286,34 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.profilePhoneLabel,
-          style: AppTextStyles.inputFieldLabel,
-        ),
+        Text(l10n.profilePhoneLabel, style: AppTextStyles.inputFieldLabel),
         const SizedBox(height: AppSpacing.sm),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
+        // Full-width read-only field: disabled so it cannot be edited,
+        // greyed fill to communicate that the number is fixed.
+        TextFormField(
+          key: const ValueKey('phone-field'),
+          initialValue: _profile!.phone,
+          enabled: false,
+          style: AppTextStyles.inputText.copyWith(
+            color: AppColors.textSecondary,
           ),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadii.lg),
-            border: Border.all(color: AppColors.border, width: 1.5),
-          ),
-          child: Text(
-            _profile!.phone,
-            style: AppTextStyles.inputText.copyWith(
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(AppRadii.lg),
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceMuted,
+            suffixIcon: const Icon(
+              Icons.lock_outline_rounded,
+              size: 16,
               color: AppColors.textSecondary,
             ),
           ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l10n.profilePhoneReadOnlyHint,
+          style: AppTextStyles.helperHint,
         ),
       ],
     );

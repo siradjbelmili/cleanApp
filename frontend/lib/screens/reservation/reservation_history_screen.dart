@@ -8,6 +8,7 @@ import '../../services/token_storage.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
+import '../../utils/reservation_formatters.dart';
 import '../../widgets/reservation/reservation_card.dart';
 import '../../widgets/reservation/reservation_filter_bar.dart';
 import 'reservation_details_screen.dart';
@@ -92,10 +93,11 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
       final tokens = await _tokenStorage.readTokens();
       if (tokens == null) {
         if (!mounted) return;
+        final l10n = AppLocalizations.of(context)!;
         setState(() {
           _isLoading = false;
           _isSessionExpired = true;
-          _errorMessage = 'Session expirée. Veuillez vous reconnecter.';
+          _errorMessage = l10n.errorSessionExpired;
           _reservations = const [];
         });
         return;
@@ -113,24 +115,23 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
       });
     } on ReservationApiException catch (e) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       final expired = e.statusCode == 401;
       setState(() {
         _reservations = const [];
         _isLoading = false;
         _isSessionExpired = expired;
         _errorMessage = expired
-            ? 'Session expirée. Veuillez vous reconnecter.'
-            : (e.message.isNotEmpty
-                ? e.message
-                : 'Impossible de charger vos réservations.');
+            ? l10n.errorSessionExpired
+            : (e.message.isNotEmpty ? e.message : l10n.errorLoadReservations);
       });
     } catch (_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
         _reservations = const [];
         _isLoading = false;
-        _errorMessage =
-            'Impossible de charger vos réservations. Vérifiez votre connexion.';
+        _errorMessage = l10n.errorLoadReservationsConnection;
       });
     }
   }
@@ -151,38 +152,6 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
         ReservationStatus.completed: l10n.reservationFilterTerminees,
         ReservationStatus.cancelled: l10n.reservationFilterAnnulees,
       };
-
-  String _statusLabel(AppLocalizations l10n, ReservationStatus status) {
-    return switch (status) {
-      ReservationStatus.searching => l10n.reservationStatusSearching,
-      ReservationStatus.confirmed => l10n.reservationStatusConfirmed,
-      ReservationStatus.completed => l10n.reservationStatusCompleted,
-      ReservationStatus.cancelled => l10n.reservationStatusCancelled,
-    };
-  }
-
-  /// Returns the localized date label + date/time values to render for a
-  /// reservation, which depend on its status. EN RECHERCHE and ANNULÉE
-  /// return nothing (no date is shown).
-  ({String? label, String? date, String? time}) _dateInfo(
-    AppLocalizations l10n,
-    Reservation reservation,
-  ) {
-    return switch (reservation.status) {
-      ReservationStatus.confirmed => (
-        label: l10n.reservationScheduledCleaning,
-        date: reservation.scheduledDate,
-        time: reservation.scheduledTime,
-      ),
-      ReservationStatus.completed => (
-        label: l10n.reservationCleanedOn,
-        date: reservation.completedDate,
-        time: null,
-      ),
-      ReservationStatus.searching ||
-      ReservationStatus.cancelled => (label: null, date: null, time: null),
-    };
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +219,7 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Text(
-            l10n.reservationFilterToutes,
+            l10n.reservationHistoryEmpty,
             textAlign: TextAlign.center,
             style: AppTextStyles.authSubtitle,
           ),
@@ -263,10 +232,10 @@ class _ReservationHistoryScreenState extends State<ReservationHistoryScreen> {
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {
         final reservation = filtered[index];
-        final dateInfo = _dateInfo(l10n, reservation);
+        final dateInfo = reservationDateInfo(l10n, reservation);
         return ReservationCard(
           reservation: reservation,
-          statusLabel: _statusLabel(l10n, reservation.status),
+          statusLabel: reservationStatusLabel(l10n, reservation.status),
           dateLabel: dateInfo.label,
           dateValue: dateInfo.date,
           timeValue: dateInfo.time,
@@ -319,24 +288,34 @@ class _BlueHeader extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                l10n.reservationsTitle,
-                style: AppTextStyles.screenHeaderTitle,
+              Flexible(
+                child: Text(
+                  l10n.reservationsTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.screenHeaderTitle,
+                ),
               ),
               if (showCount)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.heroOverlay,
-                    borderRadius: BorderRadius.circular(AppRadii.pill),
-                  ),
-                  child: Text(
-                    l10n.reservationsCount(count),
-                    style: AppTextStyles.chipText.copyWith(
-                      color: AppColors.onPrimary,
+                const SizedBox(width: AppSpacing.sm),
+              if (showCount)
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.heroOverlay,
+                      borderRadius: BorderRadius.circular(AppRadii.pill),
+                    ),
+                    child: Text(
+                      l10n.reservationsCount(count),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.chipText.copyWith(
+                        color: AppColors.onPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -361,6 +340,7 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -385,7 +365,7 @@ class _ErrorState extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Réessayer',
+                  l10n.commonRetry,
                   style: AppTextStyles.ctaButton,
                 ),
               ),

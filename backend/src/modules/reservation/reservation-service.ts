@@ -175,6 +175,7 @@ export class ReservationService {
         address: true,
         createdAt: true,
         scheduledAt: true,
+        completedAt: true,
         tankType: true,
         tankOrientation: true,
         capacityLabel: true,
@@ -184,6 +185,10 @@ export class ReservationService {
           select: {
             service: { select: { key: true, name: true } },
           },
+        },
+        photos: {
+          select: { id: true },
+          orderBy: { createdAt: 'asc' },
         },
         _count: { select: { photos: true } },
       },
@@ -205,6 +210,7 @@ export class ReservationService {
         address: true,
         createdAt: true,
         scheduledAt: true,
+        completedAt: true,
         tankType: true,
         tankOrientation: true,
         capacityLabel: true,
@@ -217,6 +223,51 @@ export class ReservationService {
       },
     });
     return rows;
+  }
+
+  /// Transition a reservation to TERMINEE and record the REAL completion
+  /// timestamp.
+  ///
+  /// The timestamp is generated server-side at call time — the client
+  /// can never supply it — and the transition is atomic: the status
+  /// guard (`IN (EN_RECHERCHE, CONFIRMEE)`) inside the single
+  /// `updateMany` means duplicate or concurrent completions match zero
+  /// rows and leave the original `completedAt` untouched, and a
+  /// cancelled reservation can never be completed.
+  ///
+  /// There is deliberately no HTTP route for this yet: the worker/admin
+  /// completion workflow is not implemented (see the deferred WORKERS
+  /// backlog). The future worker or admin completion action should call
+  /// this method; reservation statuses stay client-owned on the read
+  /// side until then.
+  async completeReservation(
+    reservationId: string,
+  ): Promise<{ id: string; status: ReservationStatus; completedAt: Date } | null> {
+    const updated = await this.prisma.reservation.updateMany({
+      where: {
+        id: reservationId,
+        status: {
+          in: [ReservationStatus.EN_RECHERCHE, ReservationStatus.CONFIRMEE],
+        },
+      },
+      data: {
+        status: ReservationStatus.TERMINEE,
+        completedAt: new Date(),
+      },
+    });
+
+    if (updated.count === 0) {
+      return null;
+    }
+
+    const row = await this.prisma.reservation.findUnique({
+      where: { id: reservationId },
+      select: { id: true, status: true, completedAt: true },
+    });
+
+    return row?.completedAt != null
+      ? { id: row.id, status: row.status, completedAt: row.completedAt }
+      : null;
   }
 
   /// The statuses a client may cancel. Kept next to the service method
@@ -283,6 +334,7 @@ export interface ReservationListItem {
   address: string;
   createdAt: Date;
   scheduledAt: Date | null;
+  completedAt: Date | null;
   tankType: TankType;
   tankOrientation: TankOrientation | null;
   capacityLabel: string;
@@ -300,14 +352,19 @@ export interface ReservationDetailItem {
   address: string;
   createdAt: Date;
   scheduledAt: Date | null;
+  completedAt: Date | null;
   tankType: TankType;
   tankOrientation: TankOrientation | null;
   capacityLabel: string;
   additionalInfo: string | null;
   wilaya: { nameFr: string } | null;
   services: { service: { key: string; name: string } }[];
+  // Client-uploaded photo IDs (ordered by creation) so the details UI
+  // can fetch each image through the authenticated photo endpoint.
+  // Storage keys are never exposed.
+  photos: { id: string }[];
   // Server-aggregated photo count for the details UI strip. Includes
   // both client-uploaded (RESERVATION) and worker-uploaded (BEFORE/AFTER)
-  // photos; the route does not expose individual storage keys.
+  // photos.
   _count: { photos: number };
 }

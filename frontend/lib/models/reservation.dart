@@ -48,6 +48,17 @@ class Reservation {
   final String id;
   final ReservationStatus status;
   final String serviceName;
+
+  /// Individual selected services (names returned by the backend),
+  /// used to render the card title as "primary service + N". The full
+  /// list stays visible on the Reservation Details screen.
+  final List<String> services;
+
+  /// Backend service keys (`NETTOYAGE`, `FILTRE`, ...) aligned with
+  /// [services]. Used to resolve the canonical localized service label
+  /// on cards/details. Empty for legacy/manually-built reservations.
+  final List<String> serviceKeys;
+
   final String reservoirType;
   final String capacity;
   final String location;
@@ -60,6 +71,8 @@ class Reservation {
     required this.id,
     required this.status,
     required this.serviceName,
+    this.services = const [],
+    this.serviceKeys = const [],
     required this.reservoirType,
     required this.capacity,
     required this.location,
@@ -69,18 +82,33 @@ class Reservation {
     this.worker,
   });
 
+  /// Card title: the first/primary selected service, with ` +N` appended
+  /// when additional services were selected (e.g. `Nettoyage et
+  /// désinfection  +2`). Falls back to [serviceName] when the individual
+  /// service list is empty.
+  String get serviceSummary {
+    if (services.isEmpty) return serviceName;
+    final extra = services.length - 1;
+    return extra > 0 ? '${services.first}  +$extra' : services.first;
+  }
+
   /// Build a [Reservation] from a `GET /reservations` JSON entry. The
   /// backend response carries:
   ///   id, status, price, createdAt, address, wilayaName, location,
   ///   tankType, tankOrientation, capacityLabel, services, serviceName,
-  ///   scheduledDate?, scheduledTime?
+  ///   scheduledDate?, scheduledTime?, completedDate?
   /// Unknown fields are ignored. Missing required fields throw.
   factory Reservation.fromJson(Map<String, dynamic> json) {
-    final services = (json['services'] as List<dynamic>? ?? const [])
+    final entries = (json['services'] as List<dynamic>? ?? const [])
         .whereType<Map<String, dynamic>>()
-        .map((s) => (s['name'] as String?) ?? '')
-        .where((name) => name.isNotEmpty)
+        .map((s) => (
+              key: (s['key'] as String?) ?? '',
+              name: (s['name'] as String?) ?? '',
+            ))
+        .where((e) => e.name.isNotEmpty)
         .toList();
+    final services = [for (final e in entries) e.name];
+    final serviceKeys = [for (final e in entries) e.key];
 
     final serviceName = (json['serviceName'] as String?) ??
         (services.isNotEmpty ? services.join(' + ') : '');
@@ -91,6 +119,8 @@ class Reservation {
         json['status'] as String?,
       ),
       serviceName: serviceName,
+      services: services,
+      serviceKeys: serviceKeys,
       reservoirType: _tankTypeLabel(json['tankType'] as String?),
       capacity: (json['capacityLabel'] as String?) ?? '',
       location: (json['location'] as String?) ??
@@ -100,7 +130,11 @@ class Reservation {
           ].whereType<String>().join(', ')),
       scheduledDate: json['scheduledDate'] as String?,
       scheduledTime: json['scheduledTime'] as String?,
-      completedDate: null,
+      // Real completion date, server-recorded when the reservation
+      // became TERMINEE (backend provides it as a pre-formatted French
+      // short date). Null for every other status — never derived or
+      // faked client-side.
+      completedDate: json['completedDate'] as String?,
       worker: null,
     );
   }

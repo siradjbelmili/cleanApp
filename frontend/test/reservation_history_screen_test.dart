@@ -157,6 +157,55 @@ void main() {
   );
 
   testWidgets(
+    'confirmed reservation card renders "Prévu le {date} à {time}"',
+    (tester) async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'reservations': [
+              {
+                'id': 'res-confirmed',
+                'status': 'CONFIRMEE',
+                'price': 7500,
+                'createdAt': '2026-08-30T10:00:00.000Z',
+                'address': 'Rue A',
+                'wilayaName': 'Alger',
+                'location': 'Rue A, Alger',
+                'tankType': 'CITERNE',
+                'tankOrientation': 'VERTICALE',
+                'capacityLabel': '1500 - 5000 L',
+                'services': [
+                  {'key': 'NETTOYAGE', 'name': 'Nettoyage et désinfection'},
+                ],
+                'serviceName': 'Nettoyage et désinfection',
+                'scheduledDate': '12 sept. 2026',
+                'scheduledTime': '10:00',
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      await _pumpWithLocalizations(
+        tester,
+        ReservationHistoryScreen(
+          api: _serviceWith(client),
+          tokenStorage: _FakeTokenStorage(accessToken: 'token'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ReservationCard), findsOneWidget);
+      expect(find.text('Prévu le 12 sept. 2026 à 10:00'), findsOneWidget);
+      // No raw backend enum or joined service names on the card.
+      expect(find.textContaining('CONFIRMEE'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'history screen shows an empty state when the API returns no reservations',
     (tester) async {
       final client = MockClient((request) async {

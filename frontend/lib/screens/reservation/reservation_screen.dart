@@ -131,25 +131,25 @@ class _ReservationScreenState extends State<ReservationScreen> {
         : null,
   );
 
-  List<String> get _missingFields {
+  List<String> _missingFields(AppLocalizations l10n) {
     final missing = <String>[];
 
     if (_selectedLocation == null) {
-      missing.add('Adresse requise');
+      missing.add(l10n.reservationErrorAddressRequired);
     }
 
     if (_tankType == TankType.bacheAEau &&
         _bacheCapacityController.text.trim().isEmpty) {
-      missing.add('Capacité requise');
+      missing.add(l10n.reservationErrorCapacityRequired);
     }
 
     if (_selectedServices.isEmpty) {
-      missing.add('Service requis');
+      missing.add(l10n.reservationErrorServiceRequired);
     }
 
     if (_selectedServices.contains(ServiceKind.installationFiltre) &&
         _selectedFilterType == null) {
-      missing.add('Type de filtre requis');
+      missing.add(l10n.reservationErrorFilterTypeRequired);
     }
 
     if (_selectedServices.contains(ServiceKind.peinture) &&
@@ -157,17 +157,18 @@ class _ReservationScreenState extends State<ReservationScreen> {
             _paintLengthController.text.trim().isEmpty ||
             _paintWidthController.text.trim().isEmpty ||
             _paintHeightController.text.trim().isEmpty)) {
-      missing.add('Dimensions de peinture requises');
+      missing.add(l10n.reservationErrorPaintDimensions);
     }
 
     if (_selectedPhotos.length < _minReservationPhotos) {
-      missing.add('Ajoutez au moins $_minReservationPhotos photos du réservoir');
+      missing.add(l10n.reservationErrorPhotosMinimum(_minReservationPhotos));
     }
 
     return missing;
   }
 
-  bool get _hasMissingFields => _missingFields.isNotEmpty;
+  bool _hasMissingFields(AppLocalizations l10n) =>
+      _missingFields(l10n).isNotEmpty;
 
   void _confirmPaintMeasurements() {
     final hasAllMeasurements =
@@ -189,6 +190,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
   }
 
   Widget _paintingDetails() {
+    final l10n = AppLocalizations.of(context)!;
     final hasMissingMeasurement =
         (_showValidationWarnings || _showPaintMeasurementWarnings) &&
         (!_paintMeasurementsConfirmed ||
@@ -212,7 +214,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Dimensions du revêtement',
+            l10n.reservationPaintSectionTitle,
             style: AppTextStyles.formSectionLabel,
           ),
           const SizedBox(height: AppSpacing.md),
@@ -221,7 +223,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
               Expanded(
                 child: _MeasurementInput(
                   controller: _paintLengthController,
-                  label: 'Longueur',
+                  label: l10n.reservationLengthLabel,
                   hasError:
                       (_showValidationWarnings ||
                           _showPaintMeasurementWarnings) &&
@@ -233,7 +235,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
               Expanded(
                 child: _MeasurementInput(
                   controller: _paintWidthController,
-                  label: 'Largeur',
+                  label: l10n.reservationWidthLabel,
                   hasError:
                       (_showValidationWarnings ||
                           _showPaintMeasurementWarnings) &&
@@ -245,7 +247,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
               Expanded(
                 child: _MeasurementInput(
                   controller: _paintHeightController,
-                  label: 'Hauteur',
+                  label: l10n.reservationHeightLabel,
                   hasError:
                       (_showValidationWarnings ||
                           _showPaintMeasurementWarnings) &&
@@ -265,7 +267,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
                 size: 16,
               ),
               label: Text(
-                _paintMeasurementsConfirmed ? 'Confirmé' : 'Confirmer',
+                _paintMeasurementsConfirmed
+                    ? l10n.reservationMeasurementConfirmed
+                    : l10n.reservationMeasurementConfirm,
               ),
               style: FilledButton.styleFrom(
                 backgroundColor: _paintMeasurementsConfirmed
@@ -329,7 +333,8 @@ class _ReservationScreenState extends State<ReservationScreen> {
   bool _isLeaveDialogOpen = false;
 
   void _onContinue() {
-    if (_hasMissingFields) {
+    final l10n = AppLocalizations.of(context)!;
+    if (_hasMissingFields(l10n)) {
       setState(() => _showValidationWarnings = true);
       return;
     }
@@ -474,7 +479,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                 top: AppSpacing.sm,
                               ),
                               child: Text(
-                                'Adresse requise',
+                                l10n.reservationErrorAddressRequired,
                                 style: AppTextStyles.sectionHelperText.copyWith(
                                   color: AppColors.statusCancelled,
                                 ),
@@ -549,7 +554,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                               selectedLabel: _capacity,
                               isTextField: _tankType == TankType.bacheAEau,
                               controller: _bacheCapacityController,
-                              hintText: 'Exemple: 2 000',
+                              hintText: l10n.reservationCapacityHint,
                               hasError:
                                   _showValidationWarnings &&
                                   _tankType == TankType.bacheAEau &&
@@ -570,7 +575,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                 top: AppSpacing.sm,
                               ),
                               child: Text(
-                                'Capacité requise',
+                                l10n.reservationErrorCapacityRequired,
                                 style: AppTextStyles.sectionHelperText.copyWith(
                                   color: AppColors.statusCancelled,
                                 ),
@@ -645,8 +650,8 @@ class _ReservationScreenState extends State<ReservationScreen> {
                               ),
                               child: Text(
                                 _selectedServices.isEmpty
-                                    ? 'Sélectionnez au moins un service'
-                                    : 'Type de filtre requis',
+                                    ? l10n.reservationErrorSelectService
+                                    : l10n.reservationErrorFilterTypeRequired,
                                 style: AppTextStyles.sectionHelperText.copyWith(
                                   color: AppColors.statusCancelled,
                                 ),
@@ -665,7 +670,7 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                 top: AppSpacing.sm,
                               ),
                               child: Text(
-                                'Dimensions de peinture requises',
+                                l10n.reservationErrorPaintDimensions,
                                 style: AppTextStyles.sectionHelperText.copyWith(
                                   color: AppColors.statusCancelled,
                                 ),
@@ -692,8 +697,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                       const SizedBox(width: 6),
                                       Expanded(
                                         child: Text(
-                                          'Ajoutez au moins '
-                                          '$_minReservationPhotos photos du réservoir',
+                                          l10n.reservationErrorPhotosMinimum(
+                                            _minReservationPhotos,
+                                          ),
                                           style: AppTextStyles.sectionHelperText,
                                         ),
                                       ),
@@ -711,16 +717,20 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                   children: [
                                     Expanded(
                                       child: Text(
-                                        '${_selectedPhotos.length}/'
-                                        '$_maxReservationPhotos photos',
+                                        l10n.reservationPhotosCount(
+                                          _selectedPhotos.length,
+                                          _maxReservationPhotos,
+                                        ),
                                         style: AppTextStyles.uploadHint,
                                       ),
                                     ),
                                     if (_selectedPhotos.length <
                                         _minReservationPhotos)
                                       Text(
-                                        'Il manque '
-                                        '${_minReservationPhotos - _selectedPhotos.length} photo(s)',
+                                        l10n.reservationPhotosMissing(
+                                          _minReservationPhotos -
+                                              _selectedPhotos.length,
+                                        ),
                                         style: AppTextStyles.uploadHint
                                             .copyWith(
                                           color: AppColors.statusCancelled,
@@ -737,8 +747,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
                                       top: AppSpacing.sm,
                                     ),
                                     child: Text(
-                                      'Ajoutez au moins '
-                                      '$_minReservationPhotos photos du réservoir',
+                                      l10n.reservationErrorPhotosMinimum(
+                                        _minReservationPhotos,
+                                      ),
                                       style:
                                           AppTextStyles.sectionHelperText.copyWith(
                                         color: AppColors.statusCancelled,
@@ -776,7 +787,8 @@ class _ReservationScreenState extends State<ReservationScreen> {
                       ),
                     ),
                     const SizedBox(height: AppSpacing.section),
-                    if (_showValidationWarnings && _hasMissingFields)
+                    if (_showValidationWarnings &&
+                        _hasMissingFields(l10n))
                       Container(
                         margin: const EdgeInsets.only(bottom: AppSpacing.md),
                         padding: const EdgeInsets.symmetric(
@@ -794,7 +806,9 @@ class _ReservationScreenState extends State<ReservationScreen> {
                           ),
                         ),
                         child: Text(
-                          'Champs manquants : ${_missingFields.join(', ')}',
+                          l10n.reservationMissingFieldsSummary(
+                            _missingFields(l10n).join(', '),
+                          ),
                           style: AppTextStyles.sectionHelperText.copyWith(
                             color: AppColors.statusCancelled,
                           ),

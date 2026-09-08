@@ -39,7 +39,11 @@ void main() {
         paintHeight: '4',
       );
 
-      expect(total, 1850 * 24);
+      // Mirrors the server-authoritative formula (backend
+      // pricing.ts): totalSurface = 2 * (length + width + height),
+      // then × the painting unit rate (1850). For 2/3/4 that is
+      // 2*(2+3+4)=18 -> 18 * 1850.
+      expect(total, 1850 * 18);
     });
   });
 }

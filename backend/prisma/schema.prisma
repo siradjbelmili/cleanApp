@@ -51,6 +51,16 @@ enum WorkerRequestStatus {
   EXPIRED
 }
 
+/// Lifecycle of a WorkerProfile. The profile record also serves as the
+/// worker application: a client's application starts PENDING and only
+/// admin-controlled server logic (future flow) may move it to APPROVED
+/// (and promote the User to WORKER) or REJECTED. Never client-editable.
+enum WorkerVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 /// Distinguishes the three distinct photo moments in the product flow:
 /// client-submitted photos at booking time, and the worker's before/after
 /// photos at job execution.
@@ -126,7 +136,21 @@ model User {
   id                String            @id @default(uuid())
   phone             String            @unique
   role              UserRole
+  // Single display name — kept for backward compatibility with the
+  // existing client contract. `fullName` is derived as
+  // `combine(firstName, lastName)` and kept in sync by the user
+  // service on every profile write.
   fullName          String?
+  // Structured name parts. Nullable in the schema for migration
+  // compatibility (existing rows backfilled from `fullName`; legacy
+  // rows without a name keep NULL); the API enforces a non-empty
+  // firstName on every write.
+  firstName         String?
+  lastName          String?
+  // Opaque server-generated storage key of the user's avatar image,
+  // managed by the avatar service. Never a client-supplied filename
+  // or a filesystem path.
+  avatarStorageKey  String?
   isActive          Boolean           @default(true)
   preferredLanguage PreferredLanguage @default(FR)
   createdAt         DateTime          @default(now())
@@ -193,18 +217,42 @@ model RegistrationProof {
   @@index([expiresAt])
 }
 
+/// A user's worker profile. Also serves as the worker application
+/// record (see [WorkerVerificationStatus]) so the future flow is
+/// CLIENT applies (PENDING) -> ADMIN approves (APPROVED + role
+/// promoted to WORKER) or rejects, without a parallel model.
+///
+/// Identity fields (phone/firstName/lastName/avatar) stay on User —
+/// never duplicated here.
 model WorkerProfile {
-  id          String   @id @default(uuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id])
-  wilayaId    Int
-  wilaya      Wilaya   @relation(fields: [wilayaId], references: [id])
-  isVerified  Boolean  @default(false)
-  isAvailable Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
 
-  @@index([wilayaId, isVerified, isAvailable])
+  // Every worker profile belongs to exactly one Wilaya.
+  wilayaId Int
+  wilaya   Wilaya @relation(fields: [wilayaId], references: [id])
+
+  // Only admin-controlled server logic may change this — never the
+  // profile owner through the public API.
+  verificationStatus WorkerVerificationStatus @default(PENDING)
+
+  // Simple availability flag. Being available does NOT mean the worker
+  // receives reservations yet (dispatch/matching is a later phase); it
+  // only records the worker's stated state.
+  isAvailable Boolean @default(true)
+
+  // Server-maintained aggregates — foundation for the future rating
+  // system. Only server logic may update them; clients can never write
+  // ratingAverage/ratingCount/completedJobsCount directly.
+  ratingAverage      Float @default(0)
+  ratingCount        Int   @default(0)
+  completedJobsCount Int   @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([wilayaId, verificationStatus, isAvailable])
 }
 
 model Reservation {
@@ -245,6 +293,10 @@ model Reservation {
   price          Int // server-calculated total, authoritative — never trusted from the client
   status         ReservationStatus @default(EN_RECHERCHE)
   scheduledAt    DateTime?
+  // Real completion timestamp, set server-side only when the
+  // reservation actually becomes TERMINEE. Never derived from
+  // createdAt/updatedAt/scheduledAt and never client-supplied.
+  completedAt    DateTime?
   cancelReason   String?
 
   createdAt DateTime @default(now())

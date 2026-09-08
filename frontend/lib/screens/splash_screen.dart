@@ -27,6 +27,39 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _restoreOrContinue() async {
+    // Overall timeout for splash initialization (10 seconds).
+    // This ensures the app never hangs permanently on splash due to
+    // network issues (wrong API URL, unreachable backend, etc.).
+    await _runWithTimeout(_doRestoreOrContinue, const Duration(seconds: 10));
+  }
+
+  Future<void> _runWithTimeout(Future<void> Function() action, Duration timeout) async {
+    try {
+      await action().timeout(timeout);
+    } on TimeoutException {
+      _logDevelopment('Splash initialization timed out after ${timeout.inSeconds}s');
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+        );
+      }
+    } catch (e) {
+      _logDevelopment('Splash initialization failed: $e');
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+        );
+      }
+    }
+  }
+
+  void _logDevelopment(String message) {
+    if (const bool.fromEnvironment('dart.vm.product') == false) {
+      debugPrint('[SplashScreen] $message');
+    }
+  }
+
+  Future<void> _doRestoreOrContinue() async {
     await Future.delayed(const Duration(seconds: 2));
 
     if (!mounted) return;

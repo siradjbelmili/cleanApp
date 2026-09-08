@@ -43,15 +43,34 @@ function testPhone(suffix: string): string {
   return phone;
 }
 
+/// Splits a combined name the same way the backend backfill does, so
+/// directly-created test users are consistent with the new schema.
+function splitName(fullName: string | undefined): {
+  firstName: string | null;
+  lastName: string | null;
+} {
+  const trimmed = (fullName ?? '').trim();
+  if (!trimmed) return { firstName: null, lastName: null };
+  const idx = trimmed.search(/\s+/);
+  if (idx === -1) return { firstName: trimmed, lastName: null };
+  return {
+    firstName: trimmed.slice(0, idx),
+    lastName: trimmed.slice(idx).trim() || null,
+  };
+}
+
 async function createUser(
   phone: string,
   options: { fullName?: string; role?: UserRole } = {},
 ): Promise<string> {
+  const parts = splitName(options.fullName);
   const user = await prisma.user.create({
     data: {
       phone,
       role: options.role ?? UserRole.CLIENT,
       fullName: options.fullName ?? null,
+      firstName: parts.firstName,
+      lastName: parts.lastName,
     },
     select: { id: true },
   });
@@ -194,7 +213,10 @@ describe('user preferred language preference', () => {
         user: {
           id: expect.any(String),
           phone,
+          firstName: 'Lang',
+          lastName: 'User',
           fullName: 'Lang User',
+          avatarUrl: null,
           role: 'CLIENT',
           isActive: true,
           preferredLanguage: language,
@@ -290,7 +312,10 @@ describe('user preferred language preference', () => {
       user: {
         id: expect.any(String),
         phone,
+        firstName: 'New',
+        lastName: 'Name',
         fullName: 'New Name',
+        avatarUrl: null,
         role: 'CLIENT',
         isActive: true,
         preferredLanguage: 'AR',

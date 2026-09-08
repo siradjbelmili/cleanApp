@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -1151,6 +1153,56 @@ void main() {
       await expectLater(
         service.cancelReservation(id: 'res-1', reason: 'x', accessToken: 't'),
         throwsA(isNot(isA<ReservationApiException>())),
+      );
+    });
+
+    test('fetchReservationPhotoBytes GETs the owner-protected photo '
+        'endpoint with the Bearer token', () async {
+      late http.Request capturedRequest;
+      final bytes = Uint8List.fromList([1, 2, 3, 4]);
+      final client = MockClient((request) async {
+        capturedRequest = request;
+        return http.Response.bytes(bytes, 200);
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      final result = await service.fetchReservationPhotoBytes(
+        reservationId: 'res-1',
+        photoId: 'photo-1',
+        accessToken: 'token-1',
+      );
+
+      expect(capturedRequest.method, 'GET');
+      expect(
+        capturedRequest.url.path,
+        '/reservations/res-1/photos/photo-1',
+      );
+      expect(capturedRequest.headers['Authorization'], 'Bearer token-1');
+      expect(result, bytes);
+    });
+
+    test('fetchReservationPhotoBytes throws on a non-200 response', () async {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({'status': 'error', 'message': 'Photo not found'}),
+          404,
+        );
+      });
+      final service =
+          ReservationApiService(client: client, baseUrl: 'http://localhost');
+
+      await expectLater(
+        service.fetchReservationPhotoBytes(
+          reservationId: 'res-1',
+          photoId: 'photo-1',
+          accessToken: 'token-1',
+        ),
+        throwsA(
+          isA<ReservationApiException>()
+              .having((e) => e.statusCode, 'statusCode', 404)
+              .having((e) => e.message, 'message', 'Photo not found'),
+        ),
       );
     });
   });

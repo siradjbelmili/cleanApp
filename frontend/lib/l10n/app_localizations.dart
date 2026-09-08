@@ -136,6 +136,12 @@ abstract class AppLocalizations {
   /// **'Voir tout'**
   String get seeAll;
 
+  /// Empty state for the recent bookings section on Home.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réservation pour le moment'**
+  String get homeNoReservations;
+
   /// Heading above the support/help card on Home.
   ///
   /// In fr, this message translates to:
@@ -586,7 +592,7 @@ abstract class AppLocalizations {
   /// **'Type'**
   String get summaryTypeRow;
 
-  /// No description provided for @summaryOrientationRow.
+  /// Summary row label for tank orientation.
   ///
   /// In fr, this message translates to:
   /// **'Orientation'**
@@ -637,19 +643,19 @@ abstract class AppLocalizations {
   /// No description provided for @confirmationTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Nous avons bien reçu\nvotre demande'**
+  /// **'Demande enregistrée'**
   String get confirmationTitle;
 
   /// No description provided for @confirmationBodyLine1.
   ///
   /// In fr, this message translates to:
-  /// **'Notre équipe recherche actuellement le prestataire le plus adapté à votre demande.'**
+  /// **'Votre demande est bien enregistrée. Nous préparons votre intervention et nous vous informerons dès que votre équipe sera confirmée.'**
   String get confirmationBodyLine1;
 
   /// No description provided for @confirmationBodyLine2.
   ///
   /// In fr, this message translates to:
-  /// **'Vous recevrez une notification dès que votre réservation sera prise en charge.'**
+  /// **'Vous pourrez suivre l\'avancement de votre intervention à tout moment.'**
   String get confirmationBodyLine2;
 
   /// No description provided for @confirmationTrackButton.
@@ -681,6 +687,198 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Toutes'**
   String get reservationFilterToutes;
+
+  /// Retry button on error states.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get commonRetry;
+
+  /// Error shown when the session has expired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Session expirée. Veuillez vous reconnecter.'**
+  String get errorSessionExpired;
+
+  /// Error when the reservation history cannot be loaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos réservations.'**
+  String get errorLoadReservations;
+
+  /// Offline/connection error loading the reservation history.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger vos réservations. Vérifiez votre connexion.'**
+  String get errorLoadReservationsConnection;
+
+  /// Error when reservation details cannot be loaded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les détails de la réservation.'**
+  String get errorLoadDetails;
+
+  /// Offline/connection error loading reservation details.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger les détails de la réservation. Vérifiez votre connexion.'**
+  String get errorLoadDetailsConnection;
+
+  /// Offline/connection error cancelling a reservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'annuler la réservation. Vérifiez votre connexion.'**
+  String get errorCancelConnection;
+
+  /// Empty state on the reservation history screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune réservation pour le moment'**
+  String get reservationHistoryEmpty;
+
+  /// Generic error asking the user to try again.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Veuillez réessayer.'**
+  String get errorUnexpectedRetry;
+
+  /// Generic error mentioning the connection.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une erreur est survenue. Veuillez vérifier votre connexion et réessayer.'**
+  String get errorUnexpectedConnection;
+
+  /// Error when the reservation cannot be created.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de créer la réservation. Veuillez réessayer.'**
+  String get errorCreateReservation;
+
+  /// Error when no cleaning services are available.
+  ///
+  /// In fr, this message translates to:
+  /// **'Services non disponibles. Veuillez réessayer.'**
+  String get errorServicesUnavailable;
+
+  /// Validation error for an invalid phone number.
+  ///
+  /// In fr, this message translates to:
+  /// **'Veuillez entrer un numéro de téléphone valide.'**
+  String get errorInvalidPhone;
+
+  /// Title of the generic error dialog.
+  ///
+  /// In fr, this message translates to:
+  /// **'Erreur'**
+  String get errorDialogTitle;
+
+  /// OK button of the generic error dialog.
+  ///
+  /// In fr, this message translates to:
+  /// **'OK'**
+  String get commonOk;
+
+  /// Summary card heading: reservoir tank.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réservoir'**
+  String get summaryTankCardTitle;
+
+  /// Summary row label for GPS coordinates.
+  ///
+  /// In fr, this message translates to:
+  /// **'Coordonnées'**
+  String get summaryCoordinatesRow;
+
+  /// Summary card heading: selected services.
+  ///
+  /// In fr, this message translates to:
+  /// **'Services sélectionnés'**
+  String get summaryServicesCardTitle;
+
+  /// Summary card heading: additional information.
+  ///
+  /// In fr, this message translates to:
+  /// **'Informations complémentaires'**
+  String get summaryAdditionalInfoCardTitle;
+
+  /// Summary card heading: photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get summaryPhotosCardTitle;
+
+  /// Note under the estimated price on the summary screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix final sera confirmé après validation par notre équipe.'**
+  String get summaryFinalPriceNote;
+
+  /// Status while reservation photos upload.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi des photos…'**
+  String get summaryUploadingPhotos;
+
+  /// Status while reservation photos upload, with progress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi des photos… ({current}/{total})'**
+  String summaryUploadingPhotosProgress(Object current, Object total);
+
+  /// Status while the reservation is created.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmation de la réservation…'**
+  String get summaryConfirming;
+
+  /// Heading of the location picker screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où se trouve votre réservoir d’eau ?'**
+  String get locationTitle;
+
+  /// Search button of the location picker.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher'**
+  String get locationSearchButton;
+
+  /// Label of the currently selected map position.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position sélectionnée'**
+  String get locationSelectedPosition;
+
+  /// Button opening the app settings when permission is denied.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres'**
+  String get locationOpenSettings;
+
+  /// Helper text for the address search field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Saisissez une adresse puis appuyez sur « Rechercher ».'**
+  String get locationSearchHint;
+
+  /// Banner button enabling location when permission is not granted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activer'**
+  String get locationEnableAction;
+
+  /// Loading label while the selected address is reverse-geocoded.
+  ///
+  /// In fr, this message translates to:
+  /// **'Recherche de l’adresse…'**
+  String get locationResolvingAddress;
+
+  /// Tooltip of the edit-address button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier'**
+  String get locationEditAction;
 
   /// Filter chip: searching.
   ///
@@ -790,6 +988,180 @@ abstract class AppLocalizations {
   /// **'À propos'**
   String get profileAbout;
 
+  /// Section header for FAQ.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions fréquentes'**
+  String get helpFaqTitle;
+
+  /// Section header for contact options.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacter le support'**
+  String get helpContactTitle;
+
+  /// WhatsApp contact option title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Discuter avec nous'**
+  String get helpWhatsAppTitle;
+
+  /// WhatsApp contact option subtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réponses rapides via WhatsApp'**
+  String get helpWhatsAppSubtitle;
+
+  /// Error message when WhatsApp cannot be launched.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp n\'est pas disponible sur cet appareil.'**
+  String get helpWhatsAppUnavailable;
+
+  /// Phone call contact option title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appeler le support'**
+  String get helpCallTitle;
+
+  /// Phone call contact option subtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parlez directement avec notre équipe'**
+  String get helpCallSubtitle;
+
+  /// Error message when phone calls cannot be launched.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les appels téléphoniques ne sont pas disponibles sur cet appareil.'**
+  String get helpCallUnavailable;
+
+  /// Email contact option title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer un email'**
+  String get helpEmailTitle;
+
+  /// Email contact option subtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Obtenez de l\'aide par email'**
+  String get helpEmailSubtitle;
+
+  /// Error message when email cannot be launched.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les emails ne sont pas disponibles sur cet appareil.'**
+  String get helpEmailUnavailable;
+
+  /// Support hours section title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Horaires de support'**
+  String get helpSupportHoursTitle;
+
+  /// Support hours text.
+  ///
+  /// In fr, this message translates to:
+  /// **'7j/7 de 8h à 20h'**
+  String get helpSupportHours;
+
+  /// Helper text at the bottom of the help screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Besoin de plus d\'aide ? Contactez-nous à tout moment.'**
+  String get helpVersionInfo;
+
+  /// Title of the notifications screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// Empty state heading on the notifications screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification'**
+  String get notificationsEmptyTitle;
+
+  /// Empty state subtitle on the notifications screen.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous recevrez ici les mises à jour sur vos réservations.'**
+  String get notificationsEmptySubtitle;
+
+  /// FAQ question 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment réserver un nettoyage ?'**
+  String get helpQ1;
+
+  /// FAQ question 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment suivre ma réservation ?'**
+  String get helpQ2;
+
+  /// FAQ question 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Puis-je annuler ma réservation ?'**
+  String get helpQ3;
+
+  /// FAQ question 4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Combien coûte un nettoyage ?'**
+  String get helpQ4;
+
+  /// FAQ question 5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Où proposez-vous vos services ?'**
+  String get helpQ5;
+
+  /// FAQ question 6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment contacter le support ?'**
+  String get helpQ6;
+
+  /// FAQ answer 1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Allez à l\'écran d\'accueil et appuyez sur \"Réserver maintenant\". Remplissez les détails de votre réservoir, sélectionnez les services dont vous avez besoin, et confirmez votre réservation. Vous recevrez une confirmation une fois la demande soumise.'**
+  String get helpA1;
+
+  /// FAQ answer 2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrez l\'application et allez dans \"Mes réservations\" via la navigation en bas. Vous verrez le statut de chaque réservation : en recherche, confirmée, en cours, ou terminée.'**
+  String get helpA2;
+
+  /// FAQ answer 3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Oui, vous pouvez annuler une réservation depuis l\'écran des détails. Appuyez sur \"Annuler la réservation\" et sélectionnez une raison. Notez que les annulations peuvent ne pas être possibles après le début du service.'**
+  String get helpA3;
+
+  /// FAQ answer 4.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prix dépend du type de réservoir, de la capacité et des services sélectionnés. Vous verrez un prix estimé avant de confirmer votre réservation. Le paiement s\'effectue après le service.'**
+  String get helpA4;
+
+  /// FAQ answer 5.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nous opérons actuellement en Algérie. Entrez votre adresse lors de la réservation et nous confirmerons si nous pouvons desservir votre lieu.'**
+  String get helpA5;
+
+  /// FAQ answer 6.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vous pouvez contacter notre équipe de support via les options sur cet écran. Nous sommes disponibles 7j/7 pour vous aider.'**
+  String get helpA6;
+
   /// Section header for notification settings.
   ///
   /// In fr, this message translates to:
@@ -898,6 +1270,114 @@ abstract class AppLocalizations {
   /// **'Le nom complet doit contenir au moins un caractère.'**
   String get profileInvalidFullName;
 
+  /// Label for the first name field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get profileFirstNameLabel;
+
+  /// Placeholder for the first name field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre prénom'**
+  String get profileFirstNamePlaceholder;
+
+  /// Label for the last name field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get profileLastNameLabel;
+
+  /// Placeholder for the last name field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre nom'**
+  String get profileLastNamePlaceholder;
+
+  /// Error message when the first name is empty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le prénom est obligatoire.'**
+  String get profileInvalidFirstName;
+
+  /// Error message when the combined full name exceeds 120 characters.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le nom complet ne doit pas dépasser 120 caractères.'**
+  String get profileInvalidNameLength;
+
+  /// Helper text under the read-only phone field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le numéro de téléphone ne peut pas être modifié.'**
+  String get profilePhoneReadOnlyHint;
+
+  /// Fallback display name shown when the user has no stored name.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateur'**
+  String get profileFallbackName;
+
+  /// Accessibility label for the profile avatar.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil'**
+  String get profileAvatarImageLabel;
+
+  /// Accessibility label and tooltip for the avatar edit button.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier la photo de profil'**
+  String get profileAvatarEditLabel;
+
+  /// Bottom-sheet action: pick an avatar from the gallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir depuis la galerie'**
+  String get profileAvatarGalleryAction;
+
+  /// Bottom-sheet action: remove the current avatar photo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retirer la photo'**
+  String get profileAvatarRemoveAction;
+
+  /// Bottom-sheet action: dismiss the avatar options.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get profileAvatarCancelAction;
+
+  /// Snackbar when the avatar is saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil mise à jour'**
+  String get profileAvatarSaved;
+
+  /// Snackbar when the avatar is removed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de profil retirée'**
+  String get profileAvatarRemoved;
+
+  /// Snackbar when the avatar cannot be read or saved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de charger cette photo. Veuillez réessayer.'**
+  String get profileAvatarSaveError;
+
+  /// Accessibility label while the avatar is uploading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi de la photo…'**
+  String get profileAvatarUploading;
+
+  /// Snackbar when the avatar removal fails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible de retirer la photo. Veuillez réessayer.'**
+  String get profileAvatarRemoveError;
+
   /// Profile button: log out of the account.
   ///
   /// In fr, this message translates to:
@@ -921,6 +1401,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nettoyé le'**
   String get reservationCleanedOn;
+
+  /// Scheduled cleaning date and time on a confirmed reservation card.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prévu le {date} à {time}'**
+  String reservationScheduledAt(String date, String time);
 
   /// Title of the reservation details / tracking screen.
   ///
@@ -985,7 +1471,7 @@ abstract class AppLocalizations {
   /// Tracking step: searching for a provider.
   ///
   /// In fr, this message translates to:
-  /// **'Recherche d\'un prestataire'**
+  /// **'Votre équipe se prépare'**
   String get reservationTrackingSearching;
 
   /// Tracking step: provider assigned.
@@ -1015,7 +1501,7 @@ abstract class AppLocalizations {
   /// Hint shown under the searching tracking step.
   ///
   /// In fr, this message translates to:
-  /// **'Nous recherchons actuellement un prestataire disponible.'**
+  /// **'Nous organisons votre intervention avec une équipe adaptée à votre demande.'**
   String get reservationTrackingSearchingHint;
 
   /// Overlay on the last photo thumbnail when more photos exist.
@@ -1077,6 +1563,108 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Confirmer l\'annulation'**
   String get cancelConfirm;
+
+  /// Inline validation error: address missing on the reservation form.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse requise'**
+  String get reservationErrorAddressRequired;
+
+  /// Inline validation error: tank capacity missing on the reservation form.
+  ///
+  /// In fr, this message translates to:
+  /// **'Capacité requise'**
+  String get reservationErrorCapacityRequired;
+
+  /// Validation error: no cleaning service selected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Service requis'**
+  String get reservationErrorServiceRequired;
+
+  /// Validation error: filter type not chosen while the filter service is selected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Type de filtre requis'**
+  String get reservationErrorFilterTypeRequired;
+
+  /// Validation error: paint measurements missing while the painting service is selected.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dimensions de peinture requises'**
+  String get reservationErrorPaintDimensions;
+
+  /// Validation error prompting to select at least one service.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sélectionnez au moins un service'**
+  String get reservationErrorSelectService;
+
+  /// Validation/helper message requiring a minimum number of tank photos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoutez au moins {count} photos du réservoir'**
+  String reservationErrorPhotosMinimum(int count);
+
+  /// Section title for the paint/coating measurement inputs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dimensions du revêtement'**
+  String get reservationPaintSectionTitle;
+
+  /// Input label for the tank length measurement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Longueur'**
+  String get reservationLengthLabel;
+
+  /// Input label for the tank width measurement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Largeur'**
+  String get reservationWidthLabel;
+
+  /// Input label for the tank height measurement.
+  ///
+  /// In fr, this message translates to:
+  /// **'Hauteur'**
+  String get reservationHeightLabel;
+
+  /// Button confirming the paint measurements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get reservationMeasurementConfirm;
+
+  /// Button state label once paint measurements are confirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmé'**
+  String get reservationMeasurementConfirmed;
+
+  /// Hint text for the custom tank capacity field.
+  ///
+  /// In fr, this message translates to:
+  /// **'Exemple: 2 000'**
+  String get reservationCapacityHint;
+
+  /// Photo counter below the upload box.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count}/{total} photos'**
+  String reservationPhotosCount(int count, int total);
+
+  /// Hint under the photo counter when fewer than the minimum photos were added.
+  ///
+  /// In fr, this message translates to:
+  /// **'Il manque {count} photo(s)'**
+  String reservationPhotosMissing(int count);
+
+  /// Banner listing the fields still missing before submitting the reservation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Champs manquants : {fields}'**
+  String reservationMissingFieldsSummary(String fields);
 
   /// Dismiss the cancel reservation bottom sheet.
   ///

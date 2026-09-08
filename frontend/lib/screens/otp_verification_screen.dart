@@ -116,8 +116,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       });
     } catch (_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
-        _errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+        _errorMessage = l10n.errorUnexpectedRetry;
       });
     } finally {
       if (mounted) {
@@ -152,8 +153,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       });
     } catch (_) {
       if (!mounted) return;
+      final l10n = AppLocalizations.of(context)!;
       setState(() {
-        _errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+        _errorMessage = l10n.errorUnexpectedRetry;
       });
     } finally {
       if (mounted) {

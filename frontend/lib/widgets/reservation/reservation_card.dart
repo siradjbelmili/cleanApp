@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../models/reservation.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_spacing.dart';
 import '../../theme/app_text_styles.dart';
+import '../../utils/reservation_formatters.dart';
 import 'reservation_status_badge.dart';
 
 /// A single reservation card on the "Mes réservations" screen.
@@ -43,9 +45,11 @@ class ReservationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final title = reservationCardTitle(l10n, reservation);
     final hasWorker =
         reservation.worker != null && reservation.worker!.isNotEmpty;
-    final showDate = dateValue != null && dateLabel != null;
+    final showDate = dateValue != null && dateValue!.isNotEmpty;
 
     return Material(
       color: AppColors.surface,
@@ -91,7 +95,7 @@ class ReservationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      reservation.serviceName,
+                      title,
                       style: AppTextStyles.cardTitle,
                     ),
                     const SizedBox(height: AppSpacing.grouped),
@@ -113,7 +117,7 @@ class ReservationCard extends StatelessWidget {
                     if (showDate) ...[
                       const SizedBox(height: AppSpacing.sm),
                       _ScheduledDate(
-                        dateLabel: dateLabel!,
+                        dateLabel: dateLabel,
                         dateValue: dateValue!,
                         timeValue: timeValue,
                       ),
@@ -138,12 +142,14 @@ class ReservationCard extends StatelessWidget {
 }
 
 class _ScheduledDate extends StatelessWidget {
-  final String dateLabel;
+  /// Optional label line above the value (e.g. "Nettoyé le"). Null when
+  /// the value is a self-contained sentence (e.g. "Prévu le … à …").
+  final String? dateLabel;
   final String dateValue;
   final String? timeValue;
 
   const _ScheduledDate({
-    required this.dateLabel,
+    this.dateLabel,
     required this.dateValue,
     this.timeValue,
   });
@@ -166,8 +172,10 @@ class _ScheduledDate extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(dateLabel, style: AppTextStyles.helperHint),
-              const SizedBox(height: 1),
+              if (dateLabel != null) ...[
+                Text(dateLabel!, style: AppTextStyles.helperHint),
+                const SizedBox(height: 1),
+              ],
               Text(
                 timeValue == null ? dateValue : '$dateValue  •  $timeValue',
                 style: AppTextStyles.metaTextDark,
