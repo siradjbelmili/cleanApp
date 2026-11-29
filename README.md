@@ -1,0 +1,115 @@
+# 💧 TempClean — Water Tank Cleaning on Demand
+
+**TempClean** is a full-stack mobile app that lets people in Algeria book a professional water-tank cleaning in a few taps, and lets verified technicians receive and manage those jobs.
+
+> Built solo, end to end — Flutter mobile app + TypeScript REST API + PostgreSQL.
+
+---
+
+## ✨ Features
+
+**For clients**
+- 📱 **Passwordless login** with phone number + one-time code (OTP)
+- 🧾 **Smart booking form** — tank type (citerne / bâche à eau), orientation, capacity, and extra services (filter install, pump maintenance, painting, manhole cover)
+- 💰 **Live price estimate** calculated from tank type, capacity and selected services
+- 📍 **Location picker** — type an address, use current GPS position, or drop a pin on the map (OpenStreetMap)
+- 📸 **Photo upload** of the tank (up to 5 photos) so the technician can prepare
+- 🔄 **Reservation tracking** — searching → confirmed → completed / cancelled, with history and details
+- 🌍 **Three languages** — French, English and Arabic
+- 👤 **Profile** with avatar, personal info and language preference
+
+**For technicians (workers)**
+- Worker profiles with a **verification flow** (pending → approved / rejected)
+- Before / after photos for each job
+- Ratings from clients
+
+---
+
+## 🛠 Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Mobile app | **Flutter** (Dart), flutter_map, geolocator, image_picker, flutter_secure_storage, i18n (ARB) |
+| Backend API | **Node.js 20**, **TypeScript**, **Fastify 5**, Zod validation, JOSE (JWT) |
+| Database | **PostgreSQL** with **Prisma ORM** (versioned migrations + seed data) |
+| Quality | **Vitest** (backend), **flutter_test** (app), ESLint, Prettier |
+
+---
+
+## 🏗 Architecture
+
+```
+cleanApp/
+├── backend/                 # TypeScript REST API
+│   ├── prisma/              # Schema, migrations, seed (58 wilayas, services)
+│   ├── src/
+│   │   ├── config/          # Env validation
+│   │   ├── middleware/      # Auth guard, rate limiting
+│   │   └── modules/
+│   │       ├── auth/        # OTP, registration, sessions (access + refresh tokens)
+│   │       ├── reservation/ # Booking, pricing, status lifecycle
+│   │       ├── uploads/     # Reservation photos & avatars
+│   │       ├── user/        # Profile & language preference
+│   │       └── worker/      # Worker profiles & verification
+│   └── tests/               # 16 API & service test suites
+└── frontend/                # Flutter app
+    ├── lib/
+    │   ├── screens/         # Home, reservation flow, history, profile, auth
+    │   ├── services/        # API clients, auth state, location, storage
+    │   ├── models/          # Reservation, pricing, user profile…
+    │   ├── widgets/         # Reusable UI components
+    │   └── l10n/            # FR / EN / AR translations
+    └── test/                # 20+ widget & unit tests
+```
+
+### Security highlights
+- OTP codes are **hashed with a server-side pepper**, expire, and have attempt limits and resend cooldowns
+- Short-lived **access tokens + rotating refresh tokens**; tokens stored in secure storage on device
+- **Rate limiting** on authentication routes
+- All request bodies validated with **Zod**; uploaded files get server-generated keys (no user-controlled paths)
+
+---
+
+## 🚀 Getting Started
+
+### Backend
+```bash
+cd backend
+cp .env.example .env        # fill in your PostgreSQL URL and secrets
+npm install
+npx prisma migrate dev      # create the database schema
+npx prisma db seed          # load wilayas & services
+npm run dev                 # API on http://127.0.0.1:3000
+```
+
+Run the tests:
+```bash
+npm test
+```
+
+### Mobile app
+```bash
+cd frontend
+flutter pub get
+flutter run
+```
+
+---
+
+## 📸 Screenshots
+
+<!-- Add screenshots here, e.g.:
+<p float="left">
+  <img src="docs/home.png" width="220" />
+  <img src="docs/booking.png" width="220" />
+  <img src="docs/tracking.png" width="220" />
+</p>
+-->
+
+_Coming soon._
+
+---
+
+## 👤 Author
+
+**Siradj Belmili** — [@siradjbelmili](https://github.com/siradjbelmili)
