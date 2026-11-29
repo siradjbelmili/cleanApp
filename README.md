@@ -8,6 +8,8 @@
 
 🌐 **Project page:** https://siradjbelmili.github.io/cleanApp/
 
+<p align="center"><img src="docs/screenshots/showcase.webp" alt="TempClean app screens" width="100%"></p>
+
 **TempClean** is a full-stack mobile app that lets people in Algeria book a professional water-tank cleaning in a few taps, and lets verified technicians receive and manage those jobs.
 
 > Built solo, end to end — Flutter mobile app + TypeScript REST API + PostgreSQL.
@@ -106,15 +108,11 @@ flutter run
 
 ## 📸 Screenshots
 
-<!-- Add screenshots here, e.g.:
-<p float="left">
-  <img src="docs/home.png" width="220" />
-  <img src="docs/booking.png" width="220" />
-  <img src="docs/tracking.png" width="220" />
-</p>
--->
-
-_Coming soon._
+| Home | Booking | My reservations |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/home.webp" width="230" alt="Home screen"> | <img src="docs/screenshots/booking.webp" width="230" alt="Booking form"> | <img src="docs/screenshots/reservations.webp" width="230" alt="Reservations list"> |
+| **Reservation tracking** | **Booking confirmed** | **Technician view** |
+| <img src="docs/screenshots/details.webp" width="230" alt="Reservation details"> | <img src="docs/screenshots/confirmation.webp" width="230" alt="Confirmation"> | <img src="docs/screenshots/technician.webp" width="230" alt="Technician job details"> |
 
 ---
 
