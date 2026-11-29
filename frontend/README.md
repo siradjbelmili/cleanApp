@@ -1,17 +1,38 @@
-# start
+# TempClean — Flutter app
 
-A new Flutter project.
+The mobile client for [TempClean](../README.md): book a professional water-tank cleaning in Algeria, get a live price estimate and track your reservation.
 
-## Getting Started
+## Highlights
 
-This project is a starting point for a Flutter application.
+- Phone number + OTP login, tokens kept in secure storage
+- Reservation flow: tank type, orientation, capacity, services, photos and location (address, GPS or map pin)
+- Reservation history, details and live status tracking
+- Profile with avatar and language preference
+- French, English and Arabic (`lib/l10n`)
 
-A few resources to get you started if this is your first Flutter project:
+## Project structure
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```
+lib/
+├── screens/     # Home, reservation flow, history, profile, auth
+├── services/    # API clients, auth state, location, storage
+├── models/      # Reservation, pricing, user profile
+├── widgets/     # Reusable UI components
+├── theme/       # Colors, spacing, typography
+└── l10n/        # FR / EN / AR translations
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Run it
+
+```bash
+flutter pub get
+flutter run
+```
+
+The app talks to the API in [`../backend`](../backend) — start it first (see the main README).
+
+## Tests
+
+```bash
+flutter test
+```
