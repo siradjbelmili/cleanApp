@@ -1,5 +1,13 @@
 # 💧 TempClean — Water Tank Cleaning on Demand
 
+[![Tests](https://github.com/siradjbelmili/cleanApp/actions/workflows/tests.yml/badge.svg)](https://github.com/siradjbelmili/cleanApp/actions/workflows/tests.yml)
+![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-000000?logo=fastify&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+
+🌐 **Project page:** https://siradjbelmili.github.io/cleanApp/
+
 **TempClean** is a full-stack mobile app that lets people in Algeria book a professional water-tank cleaning in a few taps, and lets verified technicians receive and manage those jobs.
 
 > Built solo, end to end — Flutter mobile app + TypeScript REST API + PostgreSQL.
@@ -32,7 +40,7 @@
 | Mobile app | **Flutter** (Dart), flutter_map, geolocator, image_picker, flutter_secure_storage, i18n (ARB) |
 | Backend API | **Node.js 20**, **TypeScript**, **Fastify 5**, Zod validation, JOSE (JWT) |
 | Database | **PostgreSQL** with **Prisma ORM** (versioned migrations + seed data) |
-| Quality | **Vitest** (backend), **flutter_test** (app), ESLint, Prettier |
+| Quality | **Vitest** (backend), **flutter_test** (app), ESLint, Prettier, **GitHub Actions** CI on every push |
 
 ---
 
